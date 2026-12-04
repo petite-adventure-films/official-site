@@ -1,10 +1,10 @@
-// Enable only after the dedicated two-user Access application is verified.
+// Protected by the dedicated two-user Access application; preview URLs stay disabled.
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "paf-site-migration",
   "account_id": "53b7ac20e59cefa91e5b88831768a248",
   "compatibility_date": "2026-07-02",
-  "workers_dev": false,
+  "workers_dev": true,
   "preview_urls": false,
   "assets": {
     "directory": "./.wrangler/deploy/migration-site",
