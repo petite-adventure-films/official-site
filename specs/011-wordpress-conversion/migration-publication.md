@@ -35,7 +35,7 @@ CMS originが対象と一致し、有効化フラグと秘密値が揃ったと�
 
 専用サイトは記事を含まない初期ページで作成し（初回version `e491450b-6b1a-464c-98c8-57aa0871c4f0`、外部経路無効）、2026-12-05の利用者承認後にAccessを保存した。アプリID `e7a0a751-f816-48d7-81da-d94b83847b3c`。一覧と再読込した編集画面で対象Worker `paf-site-migration`、既存の監督・開発担当2人限定Allow、One-time PINのみ、24時間を確認。共有ポリシーは変更していない。Service AuthやBypassは追加していない。
 
-保存済み保護を確認後、記事なしの同じ初期ページでworkers.dev経路だけを有効化した。previewは無効を維持。稼働version `3d6c4895-0094-43b7-a86e-1db968c8e35b`。匿名の `/`・`/__release.json`・`/migration-target-check/` はすべてHTTP 302で所定のAccessログインへ転送された。Git対象外0600の `site-access-anonymous-20261205.json` に集計を保全。合成記事のビルド出力や実記事は配備していない。
+保存済み保護を確認後、記事なしの同じ初期ページでworkers.dev経路だけを有効化した。previewは無効を維持。稼働version `3d6c4895-0094-43b7-a86e-1db968c8e35b`。匿名の `/`・`/__release.json`・`/migration-target-check/` はすべてHTTP 302で所定のAccessログインへ転送された。Git対象外0600の `site-access-anonymous-20261205.json` に集計を保全。合成記事のビルド出力や実記事は配備していない。開発担当でCMS閲覧済みの同じブラウザーから専用サイトを開くと、既存の認証セッションで「移行検証準備中」が表示された。新しいPIN入力や監督のログイン確認を代用しない。
 
 受付・Builds・専用サービス認証の実設定と代表記事公開は未実施。T038/T039およびT036全体は未完了。許可済み2人の専用サイト実ログインと許可外実アカウント拒否も別途必要。問題があれば専用サイトのworkers_devをfalseに戻して初期ページで再配備し、Accessを外さず経路を閉じる。
 
