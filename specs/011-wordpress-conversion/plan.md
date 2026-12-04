@@ -41,3 +41,7 @@ CMSは既存BodyEditorを継続する（Figma `153:166`、2026-11-28 MCPで定�
 ## 残12件の解消（ #492 、2026-11-28）
 
 ブランチ `codex/issue-492-remaining-body-exceptions` は最新 `version-4` から分岐し同じ統合先へ戻す。strong内リンクはpreservedStrongノード、隣接リンクは保存用legacyBoundaryで境界を維持する。内部マーカーは公開HTMLへ出さない。記号の読み上げ名はpreservedInlineのariaLabelに保持し、role=img付きspanで出す。iframe loadingはlazy/eagerだけ許可する。未知属性・構造差の停止条件は維持する。CMSは既存BodyEditor（Figma `153:166`、2026-11-28 MCP確認）を継続し、操作部品や外観を追加しない。全件保存validatorと代表編集・再表示・ローカル公開で検証する。[結果と未完了](body-exceptions-20261128.md)。
+
+## 記事取込（ #495 ）
+
+`codex/issue-495-resumable-article-import` を最新 `version-4` から分岐し同じ統合先へ戻す。0015で原文付き行台帳と入力metadata台帳を追加する。記事作成は行台帳INSERTのtrigger内で行い、失敗時には双方をロールバックする。旧IDの一意制約と行hashで再送を判別する。CLIは実行対象hashを必須とし、既定はread-only事前検証、書込には明示applyと件数上限を要求する。現行CMSの保存・参照validatorを再利用する。リモート書込前に専用D1をSQL保全し、独立ローカル復元を検査する。CMSの外部経路は閉じたまま、既存stagingと本番には触れない。UI変更なし。
