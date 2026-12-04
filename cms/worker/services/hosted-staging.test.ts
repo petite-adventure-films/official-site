@@ -103,3 +103,17 @@ test('event candidate is queued and confirmed through the hosted route without p
   expect(await service.history(saved.id)).toHaveLength(1);
   expect((await drafts.get(saved.id))?.payload.title).toBe('配信中の編集');
 });
+
+test('migration report and reconciliation both verify the dedicated site', async () => {
+  const media = await fixture.runtime.getR2Bucket('MEDIA') as unknown as MediaBucket;
+  coordinator = new HostedStaging({ DB: fixture.db, MEDIA: media, PUBLICATION_TARGET: 'migration',
+    STAGING_SITE_ACCESS_ID: 'migration', STAGING_SITE_ACCESS_SECRET: 'dedicated' }, fetcher);
+  await enqueue(); const claim = (await coordinator.claim())!;
+  expect(await coordinator.report('activate', { ...claim, versionId, releaseHash })).toBe(true);
+  fetcher.mockImplementation(async () => Response.json({ releaseId: `${delivery.operationId}-1`, hash: releaseHash }));
+  expect(await coordinator.report('succeed', { ...claim, versionId, releaseHash, deploymentId })).toBe(true);
+  await coordinator.reconcile();
+  expect((await service.get(delivery.operationId)).state).toBe('succeeded');
+  expect(fetcher).toHaveBeenCalledTimes(2);
+  for (const [url] of fetcher.mock.calls) expect(new URL(String(url)).origin).toBe('https://paf-site-migration.petiteadventurefilms2.workers.dev');
+});

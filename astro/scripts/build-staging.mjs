@@ -1,10 +1,12 @@
+import { publicationTarget } from '../../cms/scripts/publication-target.mjs';
 import { execFileSync } from 'node:child_process';
 import { renameSync, statSync, rmSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const root = new URL('../', import.meta.url);
-const out = fileURLToPath(new URL('.wrangler/deploy/staging-site/', root));
-const video = fileURLToPath(new URL('.wrangler/deploy/staging-site/assets/video/home.mp4', root));
+const target = publicationTarget(process.env.PUBLICATION_TARGET);
+const out = fileURLToPath(new URL(target.outputDirectory + '/', root));
+const video = fileURLToPath(new URL(target.outputDirectory + '/assets/video/home.mp4', root));
 const temporary = video + '.staging.mp4';
 const limit = 25 * 1024 * 1024;
 

@@ -1,3 +1,4 @@
+import { publicationTarget } from './publication-target.mjs';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
@@ -8,16 +9,17 @@ import { runHostedStagingJob } from './hosted-staging-job.mjs';
 import { stagingDiagnostic } from './staging-diagnostics.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
-const coordinator = 'https://paf-publication-staging.petiteadventurefilms2.workers.dev';
-const site = 'https://paf-site-staging.petiteadventurefilms2.workers.dev';
+const target = publicationTarget(process.env.PUBLICATION_TARGET);
+const coordinator = target.coordinatorOrigin;
+const site = target.siteOrigin;
 const { STAGING_BUILD_SECRET, STAGING_SITE_ACCESS_ID, STAGING_SITE_ACCESS_SECRET, CLOUDFLARE_API_TOKEN } = process.env;
 if (!STAGING_BUILD_SECRET || !STAGING_SITE_ACCESS_ID || !STAGING_SITE_ACCESS_SECRET || !CLOUDFLARE_API_TOKEN) throw new Error('Missing hosted staging credentials');
-if (process.env.WRANGLER_CI_OVERRIDE_NAME && process.env.WRANGLER_CI_OVERRIDE_NAME !== 'paf-site-staging') throw new Error('Unexpected build target');
+if (process.env.WRANGLER_CI_OVERRIDE_NAME && process.env.WRANGLER_CI_OVERRIDE_NAME !== target.siteWorker) throw new Error('Unexpected build target');
 const exec = promisify(execFile);
 const access = { 'CF-Access-Client-Id': STAGING_SITE_ACCESS_ID, 'CF-Access-Client-Secret': STAGING_SITE_ACCESS_SECRET };
 const buildEnv = { ...process.env };
 for (const key of ['STAGING_BUILD_SECRET','STAGING_SITE_ACCESS_ID','STAGING_SITE_ACCESS_SECRET','CLOUDFLARE_API_TOKEN']) delete buildEnv[key];
-const wrangler = (...args) => exec('pnpm', ['--dir','cms','exec','wrangler',...args,'--config','../astro/wrangler.staging.jsonc'], {
+const wrangler = (...args) => exec('pnpm', ['--dir','cms','exec','wrangler',...args,'--config',target.siteConfig], {
   cwd: root, env: { ...process.env, CLOUDFLARE_ACCOUNT_ID: '53b7ac20e59cefa91e5b88831768a248', CI: '1' }, timeout: 300_000, maxBuffer: 4 * 1024 * 1024,
 });
 async function call(action, input = {}) {

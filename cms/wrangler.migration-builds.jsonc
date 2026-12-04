@@ -1,0 +1,14 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "paf-publication-migration",
+  "account_id": "53b7ac20e59cefa91e5b88831768a248",
+  "main": "worker/staging-builds.ts",
+  "compatibility_date": "2026-07-02",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "workers_dev": false,
+  "preview_urls": false,
+  "d1_databases": [{"binding":"DB","database_name":"paf-cms-migration-db","database_id":"be43518c-b1b2-4a08-b04a-1703dee825f2","migrations_dir":"migrations"}],
+  "r2_buckets": [{"binding":"MEDIA","bucket_name":"paf-cms-migration-media"}],
+  "vars": {"PUBLICATION_TARGET":"migration"},
+  "triggers": {"crons":["* * * * *"]}
+}

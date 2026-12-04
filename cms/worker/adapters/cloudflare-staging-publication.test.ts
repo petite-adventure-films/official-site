@@ -62,3 +62,18 @@ test('ignores a report from another attempt without requesting the live site', a
   await expect(adapter.inspect(delivery)).resolves.toEqual({ status: 'unknown' });
   expect(fetchSite).not.toHaveBeenCalled();
 });
+
+test('migration confirms only its dedicated marker and never requests staging', async () => {
+  const fetchSite = vi.fn<typeof fetch>().mockResolvedValue(Response.json(marker));
+  const adapter = new CloudflareStagingPublication({} as Database, {} as MediaBucket,
+    { fetch: async () => Response.json(report) }, { id: 'migration', secret: 'dedicated' }, fetchSite, 'migration');
+  await expect(adapter.inspect(delivery)).resolves.toMatchObject({ status: 'succeeded' });
+  expect(adapter.localSiteOrigin).toBe('https://paf-site-migration.petiteadventurefilms2.workers.dev');
+  expect(new URL(String(fetchSite.mock.calls[0][0])).origin).toBe(adapter.localSiteOrigin);
+  expect(fetchSite.mock.calls[0][1]).toMatchObject({ redirect: 'manual', headers: { 'CF-Access-Client-Id': 'migration' } });
+});
+
+test('an unknown publication target is rejected before any request', () => {
+  expect(() => new CloudflareStagingPublication({} as Database, {} as MediaBucket,
+    { fetch: vi.fn() }, { id: 'id', secret: 'secret' }, vi.fn(), 'production')).toThrow('invalid_publication_target');
+});

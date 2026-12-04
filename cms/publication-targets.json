@@ -1,0 +1,18 @@
+{
+  "staging": {
+    "cmsOrigin": "https://paf-cms-staging.petiteadventurefilms2.workers.dev",
+    "siteOrigin": "https://paf-site-staging.petiteadventurefilms2.workers.dev",
+    "coordinatorOrigin": "https://paf-publication-staging.petiteadventurefilms2.workers.dev",
+    "siteWorker": "paf-site-staging",
+    "siteConfig": "../astro/wrangler.staging.jsonc",
+    "outputDirectory": ".wrangler/deploy/staging-site"
+  },
+  "migration": {
+    "cmsOrigin": "https://paf-cms-migration.petiteadventurefilms2.workers.dev",
+    "siteOrigin": "https://paf-site-migration.petiteadventurefilms2.workers.dev",
+    "coordinatorOrigin": "https://paf-publication-migration.petiteadventurefilms2.workers.dev",
+    "siteWorker": "paf-site-migration",
+    "siteConfig": "../astro/wrangler.migration.jsonc",
+    "outputDirectory": ".wrangler/deploy/migration-site"
+  }
+}
