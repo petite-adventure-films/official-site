@@ -1,3 +1,4 @@
+import { publicationTarget } from './publication-target.mjs';
 import { validateStagingManifest } from './staging-manifest.mjs';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -8,8 +9,9 @@ import { fileURLToPath } from 'node:url';
 import { checkBlogPaths, checkArticlePaths, writeBlogAssets } from './publication-runner.mjs';
 
 const astro = fileURLToPath(new URL('../../astro/', import.meta.url));
-const output = join(astro, '.wrangler/deploy/staging-site');
-const siteOrigin = 'https://paf-site-staging.petiteadventurefilms2.workers.dev';
+const target = publicationTarget(process.env.PUBLICATION_TARGET);
+const output = join(astro, target.outputDirectory);
+const siteOrigin = target.siteOrigin;
 const hash = value => createHash('sha256').update(JSON.stringify(value)).digest('hex');
 const manifestPath = process.argv[2];
 if (!manifestPath || process.argv.length !== 3) throw new Error('Usage: node cms/scripts/prepare-staging-release.mjs <manifest.json>');

@@ -19,6 +19,7 @@
   "r2_buckets": [
     { "binding": "MEDIA", "bucket_name": "paf-cms-migration-media" },
   ],
+  "vars": { "PUBLICATION_TARGET": "migration" },
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",

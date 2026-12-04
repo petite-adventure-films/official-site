@@ -1,3 +1,4 @@
+import { publicationTarget } from './publication-target';
 import type { Database } from '../repositories/content-drafts';
 import type { MediaBucket } from '../routes/media';
 import type { Delivery } from './publication';
@@ -6,12 +7,12 @@ import { CloudflareStagingPublication } from '../adapters/cloudflare-staging-pub
 
 type Job = { operation_id: string; attempt: number; content_hash: string; manifest_key: string;
   state: string; claim_token: string | null; version_id: string | null; release_hash: string | null; deployment_id: string | null };
-export type HostedEnvironment = { DB: Database; MEDIA: MediaBucket; STAGING_BUILD_SECRET?: string;
+export type HostedEnvironment = { PUBLICATION_TARGET?: string; DB: Database; MEDIA: MediaBucket; STAGING_BUILD_SECRET?: string;
   STAGING_DEPLOY_HOOK?: string; STAGING_SITE_ACCESS_ID?: string; STAGING_SITE_ACCESS_SECRET?: string };
 const uuid = (v: unknown): v is string => typeof v === 'string' && /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(v);
 const hash = (v: unknown): v is string => typeof v === 'string' && /^[a-f0-9]{64}$/.test(v);
 export class HostedStaging {
-  constructor(private env: HostedEnvironment, private fetcher: typeof fetch = (...args) => fetch(...args)) {}
+  constructor(private env: HostedEnvironment, private fetcher: typeof fetch = (...args) => fetch(...args)) { publicationTarget(env.PUBLICATION_TARGET); }
   private async job(operationId: string, attempt: number) {
     return this.env.DB.prepare('SELECT * FROM hosted_staging_jobs WHERE operation_id = ? AND attempt = ?')
       .bind(operationId, attempt).first<Job>();
@@ -83,7 +84,7 @@ export class HostedStaging {
     if (action !== 'succeed' || !uuid(input.deploymentId) || input.versionId !== row.version_id || input.releaseHash !== row.release_hash) return false;
     if (row.state === 'succeeded') return row.deployment_id === input.deploymentId;
     if (row.state !== 'activating') return false;
-    const live = await this.fetcher(`https://paf-site-staging.petiteadventurefilms2.workers.dev/__release.json?attempt=${row.operation_id}-${row.attempt}`, {
+    const live = await this.fetcher(`${publicationTarget(this.env.PUBLICATION_TARGET).siteOrigin}/__release.json?attempt=${row.operation_id}-${row.attempt}`, {
       redirect: 'manual', cache: 'no-store', headers: { 'CF-Access-Client-Id': this.env.STAGING_SITE_ACCESS_ID!, 'CF-Access-Client-Secret': this.env.STAGING_SITE_ACCESS_SECRET! },
     });
     if (!live.ok || !live.headers.get('Content-Type')?.includes('application/json')) return false;
@@ -99,7 +100,7 @@ export class HostedStaging {
       ON j.operation_id = p.id AND j.attempt = p.attempt WHERE p.state IN ('delivering','unknown') AND j.state IN ('succeeded','failed')`).all<{id: string}>();
     const adapter = new CloudflareStagingPublication(this.env.DB, this.env.MEDIA, this, {
       id: this.env.STAGING_SITE_ACCESS_ID!, secret: this.env.STAGING_SITE_ACCESS_SECRET!,
-    }, this.fetcher);
+    }, this.fetcher, this.env.PUBLICATION_TARGET);
     for (const row of rows.results) await new PublicationService(this.env.DB).reconcile(row.id, adapter);
   }
 }

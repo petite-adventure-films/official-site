@@ -1,3 +1,4 @@
+import { publicationTarget } from '../services/publication-target';
 import type { Database } from '../repositories/content-drafts';
 import type { MediaBucket } from '../routes/media';
 import type { Delivery, DeliveryResult, PublicationDelivery } from '../services/publication';
@@ -35,7 +36,7 @@ const unknown = { status: 'unknown' } as const;
 
 export class CloudflareStagingPublication implements PublicationDelivery {
   readonly supportsLocalBlog = true;
-  readonly localSiteOrigin = stagingSiteOrigin;
+  readonly localSiteOrigin: string;
 
   constructor(
     private db: Database,
@@ -43,7 +44,8 @@ export class CloudflareStagingPublication implements PublicationDelivery {
     private runner: Fetcher,
     private access: { id: string; secret: string },
     private fetchSite: typeof fetch = (...args) => fetch(...args),
-  ) {}
+    target?: string,
+  ) { this.localSiteOrigin = publicationTarget(target).siteOrigin; }
 
   async deploy(delivery: Delivery): Promise<DeliveryResult> {
     let manifest;
