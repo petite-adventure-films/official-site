@@ -49,7 +49,7 @@ node cms/scripts/import-wordpress-articles.mjs \
 
 ## 専用D1での少数実行結果（2026-12-04）
 
-修正後の `articles-first5-fixed-20261204.json` で先頭5件を作成。同じ入力・上限の `articles-first5-replay-20261204.json` は追加0件・既存5件でCMS IDが全件一致した。対象は元公開記事5件で、新CMSでは未公開。残り859件（非公開27件を含む）の実取込はまだ行っていない。全864件の参照検証は専用D1の実asset/分類に対して成功した。
+修正後の `articles-first5-fixed-20261204.json` で先頭5件を作成。同じ入力・上限の `articles-first5-replay-20261204.json` は追加0件・既存5件でCMS IDが全件一致した。対象は元公開記事5件で、新CMSでは未公開。この少数試験後、残り859件（非公開27件を含む）の実取込を [全件リハーサル](rehearsal-20261204.md) で実施した。全864件の参照検証は専用D1の実asset/分類に対して成功した。
 
 取込後書出し `migration-after-first5-20261204.sql` は12,296,113 bytes、SHA-256 `3a85b0300333af42cfb4c76d10a829850a8ed528f2ab4c8a0744d9a93c842442`。別SQLiteへの復元で、台帳5件・記事5件・入力metadata1件、公開操作/公開状態/旧ID紐付け0件を確認した。5件の原文付き行・行hash・原文hash・保存payloadが入力に一致し、version=1のまま。integrity_check=ok、外部キー違反0。添付6,472件・URL台帳6,820件も維持した。添付Workerの `/api/contents` は匿名HTTP 404。これは2人の実ログイン・非公開記事の認証境界確認の代わりにはしない。集計は `articles-first5-audit-20261204.json` に保存。いずれもGit対象外・0600。
 
@@ -57,4 +57,4 @@ node cms/scripts/import-wordpress-articles.mjs \
 
 ## 未完了
 
-専用CMSの到達経路と許可済み2人の認証境界、全件実取込・5種類の代表再編集、旧URLと元公開日を公開経路へ接続する受入、最終同期・英語等、40MiB公開manifest制限、独立バックアップ/復元。本番環境の適用と移行可否判定は未実施。残作業・外部待ちの時間見積は未確認。
+全件未公開取込の結果は [全件リハーサル](rehearsal-20261204.md) を参照。専用CMSの到達経路と許可済み2人の認証境界、5種類の代表再編集、旧URLと元公開日を公開経路へ接続する受入、最終同期・英語等、40MiB公開manifest制限、独立バックアップ/復元。本番環境の適用と移行可否判定は未実施。残作業・外部待ちの時間見積は未確認。
