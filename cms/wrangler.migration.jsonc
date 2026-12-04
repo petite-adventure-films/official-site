@@ -1,4 +1,4 @@
-// Dedicated migration rehearsal storage. No reachable CMS Worker until Access is configured.
+// Dedicated migration CMS. Worker-scoped Access and application JWT checks are required.
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "paf-cms-migration",
@@ -6,7 +6,7 @@
   "compatibility_date": "2026-07-02",
   "compatibility_flags": ["nodejs_compat"],
   "account_id": "53b7ac20e59cefa91e5b88831768a248",
-  "workers_dev": false,
+  "workers_dev": true,
   "preview_urls": false,
   "d1_databases": [
     {
