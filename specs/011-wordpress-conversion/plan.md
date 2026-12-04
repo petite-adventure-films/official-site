@@ -49,3 +49,7 @@ CMSは既存BodyEditorを継続する（Figma `153:166`、2026-11-28 MCPで定�
 ## 全件未公開リハーサル（ #496 ）
 
 `codex/issue-496-migration-rehearsal` は最新 `version-4` から分岐し同じ統合先へ戻す。直前DB書出しの復元検査後、既存の固定範囲CLIで864行まで対象を拡大し、同じ範囲の再送で追加0件を確認する。取込後のDB書出しを独立SQLiteへ復元し、全原文・元状態・日時・URL・候補payload・添付参照と既存5件の不変を検査する。Web経路を閉じたDB取込と、Access/許可済み2人の実確認・代表画面再編集を別々の完了条件にする。認証設定が未確認のままWeb経路を開けない。
+
+## 専用CMSの認証接続（ #496 ）
+
+`codex/issue-496-migration-access` でT035を進める。既存実装の認証を用い、専用Workerを外部経路無効で配置してからWorker限定のAccessを設定する。許可対象は合意済み2人に限定し、既存stagingのルール・DBは変更しない。[順序と実環境確認](migration-access.md)。
