@@ -59,4 +59,13 @@ Cloudflare Buildsはuser tokenのみ対応し、単一Worker限定のaccount tok
 
 GitHub environment `paf-migration-publication` は `version-4` ブランチだけを許可し、専用の配備トークン・受付キー・サイトService Authを登録済み。GITHUB_TOKENはcontents readだけ、checkout資格情報は永続化しない。依存インストールには配備用秘密値を渡さず、候補処理ステップだけに渡す。push登録ジョブは秘密値に触れず配備もしない。実行の並行中断を禁止し、結果不明の配備を再実行しない。
 
-初回登録後にAPI/CLIから `version-4` へdispatchできることを実確認する（[GitHubイベント仕様](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#workflow_dispatch)）。default branchへの変更は行わない。CMS/受付の `MIGRATION_ACTIONS_TOKEN` とCMS公開有効化、代表記事の公開は未実施。Actionsの空実行は検証待ち。
+初回登録後にAPI/CLIから `version-4` へdispatchできることを実確認する（[GitHubイベント仕様](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#workflow_dispatch)）。default branchへの変更は行わない。CMS/受付の `MIGRATION_ACTIONS_TOKEN` とCMS公開有効化、代表記事の公開は未実施。Actionsの空実行は成功（下記）。
+
+
+## Actions実接続の確認
+
+ PR #529 統合コミット `5b1dfbeaa95e82b3b7d35a92d2598a35ba91ef1f` で登録ジョブ [47512878689](https://github.com/petite-adventure-films/official-site/actions/runs/47512878689) が成功。mainへファイルを追加せず、APIのworkflow名指定とref=version-4でdispatchした [47512911323](https://github.com/petite-adventure-films/official-site/actions/runs/47512911323) は27秒で成功し、claim完了後 `Hosted staging publication: idle` を確認した。直前DBは公開操作0・待機ジョブ0。候補がないためビルド生成・upload/activate・リリース照合は実行されず、空実行を配備成功と扱わない。
+
+専用account tokenのWorkers versions API参照は対象サイト200、専用CMS403。Node 24.23.0で型検査・CMSビルド、起動/候補保持10検査、Node運用15検査成功。GitHub environmentのブランチ制限はversion-4だけ、秘密値4名を再照合した。
+
+CMS起動用fine-grained tokenの作成画面はGitHubのConfirm access（本人確認）で停止。まだ発行していない。予定範囲はofficial-siteだけのActions writeと必須metadata read、期限30日。発行・保存先は専用CMSと受付Workerのみ。対象workflow/refは実装で固定するが、GitHub権限自体はリポジトリ内の他Actions操作も許す点を発行時に確認する。T038/T039は未完了。
