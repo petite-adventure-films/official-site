@@ -5,6 +5,7 @@ import schema from '../../../packages/content-schema/schemas/content/event-publi
 import type { CmsEventSnapshot, CmsEventTag } from '../../../packages/content-schema/types/cms-events';
 import type { EventPublication } from '../../../packages/content-schema/types/event-publication';
 import type { Database } from '../repositories/content-drafts';
+import { importedPublicationDates } from './imported-publication-dates';
 
 const validate = new Ajv({ strictTypes: false }).addSchema(eventTextSchema).compile<EventPublication>(schema);
 type Row = {
@@ -13,7 +14,7 @@ type Row = {
   payload: string | null; slug: string | null;
 };
 /** Read-only current publication set. A single SQL statement observes one DB snapshot. */
-export async function exportPublishedEvents(db: Database): Promise<CmsEventSnapshot> {
+export async function exportPublishedEvents(db: Database, importedDates?: ReadonlyMap<string, string>): Promise<CmsEventSnapshot> {
   const result = await db.prepare(`SELECT
     (SELECT json_group_array(json_object(
       'id', s.content_id, 'version', s.version, 'hash', s.content_hash,
@@ -27,6 +28,7 @@ export async function exportPublishedEvents(db: Database): Promise<CmsEventSnaps
   `).first<{ events: string; tags: string }>();
   if (!result) throw new Error('publication_export_unavailable');
   const rows: Row[] = JSON.parse(result.events);
+  const dates = importedDates ?? await importedPublicationDates(db);
   const tags: (CmsEventTag & { kind: string })[] = JSON.parse(result.tags);
   const events: CmsEventSnapshot['events'] = [];
   for (const row of rows) {
@@ -38,7 +40,7 @@ export async function exportPublishedEvents(db: Database): Promise<CmsEventSnaps
     const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(row.payload));
     const hash = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('');
     if (hash !== row.hash) throw new Error('invalid_publication_hash');
-    events.push({ id: row.id, publishedAt: row.publishedAt, payload });
+    events.push({ id: row.id, publishedAt: dates.get(row.id) ?? row.publishedAt, payload });
   }
   events.sort((a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
   function usedTags(kind: string, ids: string[]): CmsEventTag[] {

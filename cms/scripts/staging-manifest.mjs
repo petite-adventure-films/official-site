@@ -9,12 +9,17 @@ export function validateStagingManifest(manifest) {
       ![blogs, articles, assets, redirects].every(Array.isArray)) throw new Error('Invalid publication manifest');
   const validPath = value => typeof value === 'string' && /^\/(?!\/)[^\s\\?#*]+\/$/.test(value);
   const path = delivery.routes?.canonicalPath;
-  const validCandidate = delivery.payload.type === 'news' ? /^\/news\/#cms-[a-f0-9-]{36}$/i.test(path) : validPath(path);
+  const validCandidate = delivery.payload.type === 'news' ? /^\/news\/#cms-[a-f0-9-]{36}$/i.test(path) && path === `/news/#cms-${delivery.contentId}` : validPath(path);
   const included = delivery.payload.type === 'event'
     ? snapshot?.schemaVersion === 'cms-events/v1' && Array.isArray(snapshot.events) &&
       path === `/events/${encodeURIComponent(delivery.payload.slug)}/` &&
       snapshot.events.some(event => event.id === delivery.contentId && hash(event.payload) === delivery.hash)
-    : [...blogs, ...articles].some(entry => entry.path === path);
+    : delivery.payload.type === 'news'
+      ? articles.some(entry => entry.type === 'news' &&
+        /^\/news\/(?:page\/(?:[2-9]|[1-9]\d+)\/)?#cms-[a-f0-9-]{36}$/i.test(entry.path) &&
+        entry.path.split('#')[1] === path.split('#')[1] &&
+        hash(entry.content) === hash(delivery.payload.content))
+      : [...blogs, ...articles].some(entry => entry.path === path);
   if (!validCandidate || !included || redirects.some(({ from, to }) => !validPath(from) || !validPath(to))) {
     throw new Error('Invalid staging site routes');
   }

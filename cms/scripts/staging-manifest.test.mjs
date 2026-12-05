@@ -24,8 +24,27 @@ test('continues to accept blog and news candidates and rejects missing routes', 
     const m = eventManifest(); m.delivery.payload = { type, content: { title: 'Article' } };
     m.delivery.hash = createHash('sha256').update(JSON.stringify(m.delivery.payload)).digest('hex');
     m.delivery.routes.canonicalPath = path;
-    const entries = type === 'blog' ? m.blogs : m.articles; entries.push({ path });
+    const entries = type === 'blog' ? m.blogs : m.articles; entries.push({ path, type, content: m.delivery.payload.content });
     assert.doesNotThrow(() => validateStagingManifest(m));
     entries.pop(); assert.throws(() => validateStagingManifest(m));
   }
+});
+
+test('news candidates retain their identity and content after moving to a later page', () => {
+  const m = eventManifest();
+  m.delivery.payload = { type: 'news', content: { title: 'Old news' } };
+  m.delivery.hash = createHash('sha256').update(JSON.stringify(m.delivery.payload)).digest('hex');
+  m.delivery.routes.canonicalPath = `/news/#cms-${m.delivery.contentId}`;
+  m.articles = [{ type: 'news', path: `/news/page/2/#cms-${m.delivery.contentId}`, content: { title: 'Old news' } }];
+  assert.doesNotThrow(() => validateStagingManifest(m));
+  for (const path of ['/news/page/1/', '/other/', '//other.example/news/']) {
+    const copy = structuredClone(m); copy.articles[0].path = `${path}#cms-${m.delivery.contentId}`;
+    assert.throws(() => validateStagingManifest(copy));
+  }
+  const altered = structuredClone(m); altered.articles[0].content.title = 'Changed';
+  assert.throws(() => validateStagingManifest(altered));
+  const wrongIdentity = structuredClone(m); wrongIdentity.delivery.contentId = 'cccccccc-cccc-cccc-cccc-cccccccccccc';
+  assert.throws(() => validateStagingManifest(wrongIdentity));
+  const other = structuredClone(m); other.articles[0].path = '/news/page/2/#cms-cccccccc-cccc-cccc-cccc-cccccccccccc';
+  assert.throws(() => validateStagingManifest(other));
 });
