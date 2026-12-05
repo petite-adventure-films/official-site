@@ -165,26 +165,45 @@ export async function wpGetList<T>(
     case 'blog':
       records = filterBlogs(query);
       break;
-    case 'news':
-      records = [...(await releasedCmsArticles('news')), ...snapshot.content.news];
+    case 'news': {
+      const released = await releasedCmsArticles('news');
+      records = [
+        ...released,
+        ...snapshot.content.news.filter((r) => !released.some((c) => c.legacySourceId === r.id)),
+      ];
       break;
-    case 'media':
-      records = [...(await releasedCmsArticles('pressCoverage')), ...snapshot.content.media];
+    }
+    case 'media': {
+      const released = await releasedCmsArticles('pressCoverage');
+      records = [
+        ...released,
+        ...snapshot.content.media.filter((r) => !released.some((c) => c.legacySourceId === r.id)),
+      ];
       break;
-    case 'channel':
-      records = [...(await releasedCmsArticles('video')), ...snapshot.content.channels];
+    }
+    case 'channel': {
+      const released = await releasedCmsArticles('video');
+      records = [
+        ...released,
+        ...snapshot.content.channels.filter(
+          (r) => !released.some((c) => c.legacySourceId === r.id),
+        ),
+      ];
       break;
-    case 'events_archive':
-      records = snapshot.content.events.filter((event) =>
-        event.date_from?.startsWith(query?.year ?? ''),
+    }
+    case 'events_archive': {
+      const allReleased = await releasedEventSummaries();
+      records = snapshot.content.events.filter(
+        (event) =>
+          !allReleased.some((c) => c.legacySourceId === event.id) &&
+          event.date_from?.startsWith(query?.year ?? ''),
       );
-      const released = (await releasedEventSummaries()).filter((event) =>
-        event.date_from.startsWith(query?.year ?? ''),
-      );
+      const released = allReleased.filter((event) => event.date_from.startsWith(query?.year ?? ''));
       return {
         data: [...records, ...released] as T[],
         total_pages: records.length + released.length > 0 ? 1 : 0,
       };
+    }
     case 'dvd':
       records = [];
       break;
@@ -228,8 +247,12 @@ export async function wpGetDetail<T>(
 
 export async function wpGetCustom<T>(endpoint: WpEndpoint): Promise<T | null> {
   if (endpoint !== 'events') return null;
-  const released = (await releasedEventSummaries()).filter(
+  const allReleased = await releasedEventSummaries();
+  const released = allReleased.filter(
     (event) => Number(event.date_from.slice(0, 4)) >= new Date().getFullYear(),
   );
-  return groupEventsByMonth([...getCurrentEvents(), ...released]) as T;
+  return groupEventsByMonth([
+    ...getCurrentEvents().filter((e) => !allReleased.some((c) => c.legacySourceId === e.id)),
+    ...released,
+  ]) as T;
 }

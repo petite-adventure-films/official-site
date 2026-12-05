@@ -39,7 +39,7 @@ export async function checkBlogPaths(out, blogs, redirects) {
   }
 }
 export async function checkArticlePaths(out, articles) {
-  for (const { type, path } of articles) {
+  for (const { type, path, imported } of articles) {
     const newsMatch = type === 'news' && typeof path === 'string' ? path.match(/^(\/news\/(?:page\/[1-9][0-9]*\/)?)#cms-([a-f0-9-]{36})$/i) : null;
     if (type === 'news' && !newsMatch) throw new Error('invalid_article_path');
     const prefix = type === 'news' ? newsMatch?.[1] + '#cms-' : { pressCoverage: '/media/', video: '/channel/' }[type];
@@ -50,6 +50,7 @@ export async function checkArticlePaths(out, articles) {
     const pathname = type === 'news' ? newsMatch[1].slice(1) : prefix.slice(1) + decoded;
     const html = await readFile(join(out, pathname, 'index.html'), 'utf8');
     if (!html.includes(`data-cms-article="${Buffer.from(path).toString('hex')}"`)) throw new Error('article_url_reserved');
+    if (imported?.anchor && html.split(`id="${imported.anchor}"`).length !== 2) throw new Error('imported_anchor_missing_or_duplicate');
   }
 }
 /** Local static hosting. Releases survive restart; incomplete builds never become visible. */

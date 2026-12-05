@@ -54,6 +54,18 @@ export function parseCmsEvents(
   for (const tags of [snapshot.filmTags, snapshot.eventTags])
     if (new Set(tags.map((tag) => tag.id)).size !== tags.length)
       throw new Error('Duplicate tag ID');
+  const replaced = new Set<number>();
+  for (const event of snapshot.events) {
+    if (!event.imported) continue;
+    if (
+      event.imported.contentId !== event.id ||
+      event.imported.path !== `/events/${String(event.imported.sourceId)}/` ||
+      replaced.has(event.imported.sourceId)
+    )
+      throw new Error('Invalid imported event identity');
+    replaced.add(event.imported.sourceId);
+  }
+  legacy = legacy.filter((event) => !replaced.has(event.id));
   const ids = new Set<string>();
   const slugs = new Set(legacy.map((event) => String(event.id)));
   for (const event of snapshot.events) {
