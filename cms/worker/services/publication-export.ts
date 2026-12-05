@@ -5,6 +5,7 @@ import schema from '../../../packages/content-schema/schemas/content/event-publi
 import type { CmsEventSnapshot, CmsEventTag } from '../../../packages/content-schema/types/cms-events';
 import type { EventPublication } from '../../../packages/content-schema/types/event-publication';
 import type { Database } from '../repositories/content-drafts';
+import { publishedImportedRoutes } from './imported-routes';
 import { importedPublicationDates } from './imported-publication-dates';
 
 const validate = new Ajv({ strictTypes: false }).addSchema(eventTextSchema).compile<EventPublication>(schema);
@@ -28,6 +29,7 @@ export async function exportPublishedEvents(db: Database, importedDates?: Readon
   `).first<{ events: string; tags: string }>();
   if (!result) throw new Error('publication_export_unavailable');
   const rows: Row[] = JSON.parse(result.events);
+  const imported = new Map((await publishedImportedRoutes(db)).map(r => [r.contentId, r]));
   const dates = importedDates ?? await importedPublicationDates(db);
   const tags: (CmsEventTag & { kind: string })[] = JSON.parse(result.tags);
   const events: CmsEventSnapshot['events'] = [];
@@ -40,7 +42,7 @@ export async function exportPublishedEvents(db: Database, importedDates?: Readon
     const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(row.payload));
     const hash = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('');
     if (hash !== row.hash) throw new Error('invalid_publication_hash');
-    events.push({ id: row.id, publishedAt: dates.get(row.id) ?? row.publishedAt, payload });
+    events.push({ ...(imported.has(row.id) ? { imported: imported.get(row.id)! } : {}), id: row.id, publishedAt: dates.get(row.id) ?? row.publishedAt, payload });
   }
   events.sort((a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
   function usedTags(kind: string, ids: string[]): CmsEventTag[] {

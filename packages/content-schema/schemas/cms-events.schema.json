@@ -41,6 +41,37 @@
           },
           "payload": {
             "$ref": "https://www.petiteadventurefilms.com/schemas/content/event-publication/v1"
+          },
+          "imported": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "sourceId",
+              "contentId",
+              "type",
+              "path",
+              "anchor"
+            ],
+            "properties": {
+              "sourceId": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "contentId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "type": {
+                "const": "event"
+              },
+              "path": {
+                "type": "string",
+                "pattern": "^/events/[1-9][0-9]*/$"
+              },
+              "anchor": {
+                "type": "null"
+              }
+            }
           }
         }
       }

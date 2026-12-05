@@ -48,3 +48,22 @@ test('news candidates retain their identity and content after moving to a later 
   const other = structuredClone(m); other.articles[0].path = '/news/page/2/#cms-cccccccc-cccc-cccc-cccc-cccccccccccc';
   assert.throws(() => validateStagingManifest(other));
 });
+
+test('generated news requires exactly one retained legacy anchor', async () => {
+  const { mkdtemp, mkdir, writeFile, rm } = await import('node:fs/promises');
+  const { tmpdir } = await import('node:os');
+  const { join } = await import('node:path');
+  const { checkArticlePaths } = await import('./publication-runner.mjs');
+  const root = await mkdtemp(join(tmpdir(), 'paf-news-anchor-'));
+  try {
+    await mkdir(join(root, 'news'));
+    const path = '/news/#cms-bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb';
+    const entry = { type: 'news', path, imported: { anchor: 'news-123' } };
+    const marker = `<article data-cms-article="${Buffer.from(path).toString('hex')}">`;
+    for (const count of [0, 1, 2]) {
+      await writeFile(join(root, 'news/index.html'), marker + '<span id="news-123"></span>'.repeat(count));
+      if (count === 1) await assert.doesNotReject(checkArticlePaths(root, [entry]));
+      else await assert.rejects(checkArticlePaths(root, [entry]), /imported_anchor_missing_or_duplicate/);
+    }
+  } finally { await rm(root, { recursive: true, force: true }); }
+});

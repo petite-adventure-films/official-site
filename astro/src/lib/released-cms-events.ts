@@ -10,6 +10,7 @@ export async function releasedCmsEvents() {
 export async function releasedEventSummaries(): Promise<EventSummary[]> {
   return (await releasedCmsEvents()).map((event) => ({
     id: event.payload.slug,
+    legacySourceId: event.imported?.sourceId,
     title: event.payload.title,
     no: event.no,
     date_from: event.payload.startDate.replaceAll('-', '/'),

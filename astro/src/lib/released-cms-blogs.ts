@@ -27,6 +27,7 @@ type Node = {
   marks?: Node[];
 };
 type Entry = {
+  imported?: import('../../../packages/content-schema/types/cms-events').ImportedRoute;
   path: string;
   legacy?: { id: number; slug: string; publishedAt: string };
   publishedAt: string;
@@ -212,8 +213,8 @@ export async function releasedCmsBlogs() {
       throw new Error('invalid_legacy_blog_release');
     seen.add(source.id);
   }
-  return blogs.map(({ content, publishedAt, legacy }) => ({
-    legacySourceId: legacy?.id,
+  return blogs.map(({ content, publishedAt, legacy, imported }) => ({
+    legacySourceId: imported?.sourceId ?? legacy?.id,
     id: `cms:${content.slug}`,
     name: content.slug,
     cmsSlug: content.slug,

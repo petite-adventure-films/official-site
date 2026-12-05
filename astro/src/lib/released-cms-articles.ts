@@ -2,6 +2,7 @@ import type { ArticleDraft, ArticleType } from '../../../cms/src/features/articl
 import { readCmsRelease } from './released-cms-blogs';
 import snapshot from '../../data/wordpress-export.json';
 export type ArticleEntry = {
+  imported?: import('../../../packages/content-schema/types/cms-events').ImportedRoute;
   type: ArticleType;
   path: string;
   publishedAt: string;
@@ -25,7 +26,9 @@ export async function releasedCmsArticles(type: ArticleType) {
         b.publishedAt.localeCompare(a.publishedAt) ||
         (a.path.split('#cms-').at(-1) ?? '').localeCompare(b.path.split('#cms-').at(-1) ?? ''),
     )
-    .map(({ content, path, publishedAt }) => ({
+    .map(({ content, path, publishedAt, imported }) => ({
+      legacySourceId: imported?.sourceId,
+      legacyAnchor: imported?.anchor ?? undefined,
       id: type === 'news' ? path.split('#cms-')[1] : (content.slug ?? ''),
       title: content.title,
       content: render(content.body.doc),
