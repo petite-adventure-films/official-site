@@ -59,7 +59,7 @@ Cloudflare Buildsはuser tokenのみ対応し、単一Worker限定のaccount tok
 
 GitHub environment `paf-migration-publication` は `version-4` ブランチだけを許可し、専用の配備トークン・受付キー・サイトService Authを登録済み。GITHUB_TOKENはcontents readだけ、checkout資格情報は永続化しない。依存インストールには配備用秘密値を渡さず、候補処理ステップだけに渡す。push登録ジョブは秘密値に触れず配備もしない。実行の並行中断を禁止し、結果不明の配備を再実行しない。
 
-初回登録後にAPI/CLIから `version-4` へdispatchできることを実確認する（[GitHubイベント仕様](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#workflow_dispatch)）。default branchへの変更は行わない。CMS/受付の `MIGRATION_ACTIONS_TOKEN` とCMS公開有効化は完了。代表記事の公開は未実施。Actionsの空実行は成功（下記）。
+初回登録後にAPI/CLIから `version-4` へdispatchできることを実確認する（[GitHubイベント仕様](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#workflow_dispatch)）。default branchへの変更は行わない。CMS/受付の `MIGRATION_ACTIONS_TOKEN` とCMS公開有効化は完了。代表記事の公開・再公開は[代表検証](publication-rehearsal-20261205.md)で完了。Actionsの空実行は成功（下記）。
 
 
 ## Actions実接続の確認
@@ -80,4 +80,4 @@ Node 24.23.0でCMS型検査・ビルド、起動と候補保持の10検査成功
 
 配備後の実HTTP検査はCMS匿名API302、サイト匿名302、受付匿名/不正キー401、正しい受付キー200/null、サイトService Auth200（記事なし初期ページ）。集計はGit対象外0600の `migration-actions-trigger-check-20261205.json`。公開操作・待機ジョブ・公開状態は配備前後とも各0件で、記事公開は行っていない。
 
-T038の設定・空実行は完了。CMSで実候補を作成してからの起動・配備・履歴確定はT039で確認する。許可済み2人の実ログインと許可外実アカウント拒否の受入も未完了のため、T038/T039のチェックは未完了を維持する。資格情報は期限前に更新し、不要になれば失効させる。有効化を戻す場合は専用CMSのフラグをfalseにして再配備し、Accessを外さない。
+T038の設定・空実行は完了。CMSで実候補を作成してからの起動・配備・履歴確定は[代表検証](publication-rehearsal-20261205.md)で完了。許可済み2人の実ログインと許可外実アカウント拒否の受入も未完了のため、T038のチェックは未完了を維持する。T039は完了。資格情報は期限前に更新し、不要になれば失効させる。有効化を戻す場合は専用CMSのフラグをfalseにして再配備し、Accessを外さない。
