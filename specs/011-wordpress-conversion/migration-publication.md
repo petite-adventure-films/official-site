@@ -37,12 +37,16 @@ CMS originが対象と一致し、有効化フラグと秘密値が揃ったと�
 
 保存済み保護を確認後、記事なしの同じ初期ページでworkers.dev経路だけを有効化した。previewは無効を維持。稼働version `3d6c4895-0094-43b7-a86e-1db968c8e35b`。匿名の `/`・`/__release.json`・`/migration-target-check/` はすべてHTTP 302で所定のAccessログインへ転送された。Git対象外0600の `site-access-anonymous-20261205.json` に集計を保全。合成記事のビルド出力や実記事は配備していない。開発担当でCMS閲覧済みの同じブラウザーから専用サイトを開くと、既存の認証セッションで「移行検証準備中」が表示された。新しいPIN入力や監督のログイン確認を代用しない。
 
-受付Worker `paf-publication-migration` を専用D1/R2・migration選択で配置済み（version `603e48fb-8199-4588-91ea-2384b35f3065`）。workers_dev/previewは無効。cronは配置済みだが、サービス認証未設定時は処理しない。受付キーは未登録、HTTPは設定不足時に拒否する。サイト専用Service Token `paf-migration-publication` は利用者承認後、有効期限720時間（30日）で発行済み。専用サイトだけにService Authポリシー `cc7bf58d-bd26-4135-bcb9-10135771d52d` を関連付け、Includeはこの個別トークンだけとした。既存の2人限定Allowは維持。秘密値はGit対象外・0600で保管した。
+受付Worker `paf-publication-migration` を専用D1/R2・migration選択で配置済み（version `603e48fb-8199-4588-91ea-2384b35f3065`）。専用受付キーとサイトService Authを登録後、workers_devだけを有効化した（version `084cd105-5159-491d-a141-4777421c3fb5`）。previewは無効。匿名・不正キーのPOST /claimは401、正しいキーは200/null（候補なし）を確認。直前の公開操作・待機ジョブは各0件。集計はGit対象外0600の `migration-coordinator-check-20261205.json` に保全。サイト専用Service Token `paf-migration-publication` は利用者承認後、有効期限720時間（30日）で発行済み。専用サイトだけにService Authポリシー `cc7bf58d-bd26-4135-bcb9-10135771d52d` を関連付け、Includeはこの個別トークンだけとした。既存の2人限定Allowは維持。秘密値はGit対象外・0600で保管した。
 
-アプリ設定の保存完了後、curlで匿名302（所定のAccessログイン）、正しいサービス認証200（記事なし初期ページ）、不正secret401、同じサービス認証によるCMSアクセス403を確認。Git対象外0600の `site-service-auth-check-20261205.json` に集計を保存。初回のポリシー作成だけではアプリへの関連付けが保存されておらず403となったため、関連付けを保存し直して4条件を再検証した。受付への秘密値登録・Builds接続と代表記事公開は未実施。T038/T039およびT036全体は未完了。許可済み2人の専用サイト実ログインと許可外実アカウント拒否も別途必要。問題があれば専用サイトのworkers_devをfalseに戻して初期ページで再配備し、Accessを外さず経路を閉じる。
+アプリ設定の保存完了後、curlで匿名302（所定のAccessログイン）、正しいサービス認証200（記事なし初期ページ）、不正secret401、同じサービス認証によるCMSアクセス403を確認。Git対象外0600の `site-service-auth-check-20261205.json` に集計を保存。初回のポリシー作成だけではアプリへの関連付けが保存されておらず403となったため、関連付けを保存し直して4条件を再検証した。受付の秘密値登録と候補なし応答確認は完了。Builds接続と代表記事公開は未実施。T038/T039およびT036全体は未完了。許可済み2人の専用サイト実ログインと許可外実アカウント拒否も別途必要。問題があれば専用サイトのworkers_devをfalseに戻して初期ページで再配備し、Accessを外さず経路を閉じる。
 
 40MiBのmanifest制限、元公開日/旧URLの公開経路接続、最終入力確定・差分同期、本番配備と画面受入はこの環境分離では解消しない。設定を閉じたまま保つことと実接続成功を区別する。
 
 ## ローカル確認
 
-CMS型検査・ビルド、配信adapter 6件・受付サービス6件、Nodeの候補検査/ジョブ/対象選択18件に成功。受付WorkerのWrangler dry-runは専用D1/R2とmigration選択を確認した。受付Workerの実配備は上記のとおり完了し、外部経路は閉じている。CMS回帰は分割実行で169成功・3skip、実公開統合2件成功（計171成功・3skip）。Node運用検査は34成功。初回の制限環境ではローカルlistenが拒否されたため、対象検査を許可済みの制限外環境で再実行した。全体コマンドの待機を成功扱いせず、分割した各検査の終了を確認した。合成記事1件のmigration用実ビルドも成功し、専用出力先・canonical origin・本文・リリースマーカーを照合した。
+CMS型検査・ビルド、配信adapter 6件・受付サービス6件、Nodeの候補検査/ジョブ/対象選択18件に成功。受付WorkerのWrangler dry-runは専用D1/R2とmigration選択を確認した。受付Workerの実配備と認証必須の外部経路の確認は上記のとおり完了。CMS回帰は分割実行で169成功・3skip、実公開統合2件成功（計171成功・3skip）。Node運用検査は34成功。初回の制限環境ではローカルlistenが拒否されたため、対象検査を許可済みの制限外環境で再実行した。全体コマンドの待機を成功扱いせず、分割した各検査の終了を確認した。合成記事1件のmigration用実ビルドも成功し、専用出力先・canonical origin・本文・リリースマーカーを照合した。
+
+## Builds接続の準備
+
+`codex/issue-496-migration-build-connect` は PR #527 統合後の最新 `version-4` から分岐。専用サイトのGit接続フォームで `petite-adventure-films/official-site` と `version-4` を確認した。Disable buildsでの接続はCloudflareの内部エラーとなり、未保存。自動トークンはアカウントのD1/R2等にも編集権限が及ぶため発行せずキャンセルした。Worker設定には単一Workerに配備できるアカウントAPIトークンの作成機能があり、これを先に準備する。利用者から専用Worker限定トークンの発行・設定承認を得たが、Create tokenを開くとCloudflareが「No access」「You don’t have permission to view this page」を返し、発行フォームへ進めなかった。トークンは未発行。アカウント管理者による対応が必要であり、広い権限の自動トークンへ切り替えない。Hook・ビルド変数・CMS有効化は未設定。受付だけの候補なし応答をBuildsのidle成功とは扱わない。
