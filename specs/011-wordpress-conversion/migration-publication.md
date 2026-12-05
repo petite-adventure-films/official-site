@@ -25,8 +25,8 @@ CMS originが対象と一致し、有効化フラグと秘密値が揃ったと�
 2. 専用サイトは記事を含まない初期ページ、受付は専用D1/R2 bindingで、外部経路無効のまま作成。
 3. 専用サイトに2人限定Accessを設定。ビルドのマーカー照合にはサイト専用Service Authを設定する。資格情報・権限設定の確定はツールの確認ポリシーに従う。
 4. Access保存と対象Workerを確認してからサイト経路を有効化し、匿名拒否・許可対象の閲覧・サービス認証を実確認。preview URLは無効を維持。
-5. 受付用の専用秘密値を登録し、認証拒否を確認。専用サイトのBuildsは `version-4`、自動push/preview配備は無効、Deploy Hookだけを使用する。
-6. ビルドコマンドは既存のNode 24/ffmpeg手順を使い、公開コマンドは `PUBLICATION_TARGET=migration node cms/scripts/run-hosted-staging.mjs`。専用配備資格情報、受付キー、サイトService Authを設定。CMSと受付のHookも専用値にする。
+5. 受付用の専用秘密値を登録し、認証拒否を確認。配備はGitHub Actionsの `migration-publication.yml`、実行ブランチは `version-4` に固定する。pushでは登録用ジョブだけを実行し、配備はworkflow_dispatchだけで行う。
+6. ビルドコマンドは既存のNode 24/ffmpeg手順を使い、公開コマンドは `PUBLICATION_TARGET=migration node cms/scripts/run-hosted-staging.mjs`。専用配備資格情報、受付キー、サイトService AuthをGitHubの `paf-migration-publication` environmentに設定する。同環境は `version-4` ブランチだけを許可する。CMSと受付の起動認証は対象リポジトリのActions writeだけを持つ `MIGRATION_ACTIONS_TOKEN` とする。既存stagingのDeploy Hookは維持する。
 7. 候補なしのidle実行で接続を確認してから、専用CMSに常設公開を有効化する。直前DB保全の後、元publish代表だけで公開・再公開・結果照合を行う。
 
 既存の候補固定・単回配備許可・unknown時停止を維持する。一般公開の代替としてAccessを外さない。添付の既存直接URL公開は合意済みの別経路であり、今回変更しない。
@@ -50,3 +50,13 @@ CMS型検査・ビルド、配信adapter 6件・受付サービス6件、Nodeの
 ## Builds接続の準備
 
 `codex/issue-496-migration-build-connect` は PR #527 統合後の最新 `version-4` から分岐。専用サイトのGit接続フォームで `petite-adventure-films/official-site` と `version-4` を確認した。Disable buildsでの接続はCloudflareの内部エラーとなり、未保存。自動トークンはアカウントのD1/R2等にも編集権限が及ぶため発行せずキャンセルした。Worker設定には単一Workerに配備できるアカウントAPIトークンの作成機能があり、これを先に準備する。利用者から専用Worker限定トークンの発行・設定承認を得たが、Create tokenを開くとCloudflareが「No access」「You don’t have permission to view this page」を返し、発行フォームへ進めなかった。トークンは未発行。アカウント管理者による対応が必要であり、広い権限の自動トークンへ切り替えない。Hook・ビルド変数・CMS有効化は未設定。受付だけの候補なし応答をBuildsのidle成功とは扱わない。
+
+## GitHub Actionsへの切替（利用者承認済み）
+
+Cloudflare Buildsはuser tokenのみ対応し、単一Worker限定のaccount tokenを選択できない（[公式仕様](https://developers.cloudflare.com/workers/ci-cd/builds/configuration/)）。管理者Chromeで `paf-migration-builds` を発行済み。スコープは `paf-site-migration`、Individual Workers Editor、30日。秘密値はGit対象外0600で保全。発行前に止まっていたNo accessは管理者ログインで解消した。Cloudflare BuildsのGit接続は未保存で、自動発行の広いトークンや既存サイトのトークンは使用しない。
+
+`codex/issue-496-migration-actions` は PR #528 統合後の `version-4` から分岐。既存の候補固定・単回配備・不明時停止を再利用する。migrationだけ起動先をGitHubの固定repo/workflow/refへ切り替え、トークン不足時にstaging Hookへfallbackしない。起動失敗時も待機候補を保持し、既存60秒抑制後に再試行する。失敗応答本文・認証・候補本文はログへ出さない。
+
+GitHub environment `paf-migration-publication` は `version-4` ブランチだけを許可し、専用の配備トークン・受付キー・サイトService Authを登録済み。GITHUB_TOKENはcontents readだけ、checkout資格情報は永続化しない。依存インストールには配備用秘密値を渡さず、候補処理ステップだけに渡す。push登録ジョブは秘密値に触れず配備もしない。実行の並行中断を禁止し、結果不明の配備を再実行しない。
+
+初回登録後にAPI/CLIから `version-4` へdispatchできることを実確認する（[GitHubイベント仕様](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#workflow_dispatch)）。default branchへの変更は行わない。CMS/受付の `MIGRATION_ACTIONS_TOKEN` とCMS公開有効化、代表記事の公開は未実施。Actionsの空実行は検証待ち。

@@ -1,3 +1,4 @@
+import { publicationTrigger } from './publication-trigger';
 import { publicationTarget } from './publication-target';
 import type { Database } from '../repositories/content-drafts';
 import type { MediaBucket } from '../routes/media';
@@ -8,7 +9,7 @@ import { CloudflareStagingPublication } from '../adapters/cloudflare-staging-pub
 type Job = { operation_id: string; attempt: number; content_hash: string; manifest_key: string;
   state: string; claim_token: string | null; version_id: string | null; release_hash: string | null; deployment_id: string | null };
 export type HostedEnvironment = { PUBLICATION_TARGET?: string; DB: Database; MEDIA: MediaBucket; STAGING_BUILD_SECRET?: string;
-  STAGING_DEPLOY_HOOK?: string; STAGING_SITE_ACCESS_ID?: string; STAGING_SITE_ACCESS_SECRET?: string };
+  STAGING_DEPLOY_HOOK?: string; MIGRATION_ACTIONS_TOKEN?: string; STAGING_SITE_ACCESS_ID?: string; STAGING_SITE_ACCESS_SECRET?: string };
 const uuid = (v: unknown): v is string => typeof v === 'string' && /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(v);
 const hash = (v: unknown): v is string => typeof v === 'string' && /^[a-f0-9]{64}$/.test(v);
 export class HostedStaging {
@@ -46,12 +47,15 @@ export class HostedStaging {
       releaseHash: row.release_hash, deploymentId: row.deployment_id });
   }
   async trigger() {
-    const hook = this.env.STAGING_DEPLOY_HOOK;
-    if (!hook || !/^https:\/\/api\.cloudflare\.com\/client\/v4\/workers\/builds\/deploy_hooks\/[a-zA-Z0-9_-]+$/.test(hook)) return;
+    const request = publicationTrigger(this.env);
+    if (!request) return;
     const row = await this.env.DB.prepare(`UPDATE hosted_staging_jobs SET hook_requested_at = ? WHERE state = 'queued'
       AND (hook_requested_at IS NULL OR hook_requested_at < ?) RETURNING operation_id`)
       .bind(Date.now(), Date.now() - 60_000).first();
-    if (row) await this.fetcher(hook, { method: 'POST', redirect: 'manual' });
+    if (row) {
+      const response = await this.fetcher(request);
+      if (!response.ok) throw new Error('publication_trigger_rejected');
+    }
   }
   async claim() {
     const row = await this.env.DB.prepare(`UPDATE hosted_staging_jobs SET state = 'building', claim_token = ?

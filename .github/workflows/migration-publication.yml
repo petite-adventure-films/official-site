@@ -1,0 +1,51 @@
+name: Migration publication
+
+on:
+  workflow_dispatch:
+  # Register the workflow without accessing secrets or deploying on push.
+  push:
+    branches: [version-4]
+    paths: [.github/workflows/migration-publication.yml]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: paf-migration-publication
+  cancel-in-progress: false
+
+jobs:
+  register:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo 'Migration publication registered; no deployment on push.'
+  publish:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/version-4'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    environment: paf-migration-publication
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.28.2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Install build tools
+        run: |
+          pnpm --dir cms install --frozen-lockfile
+          pnpm --dir astro install --frozen-lockfile
+          npm install --prefix /tmp/paf-migration-build-tools --no-audit --no-fund ffmpeg-static@5.3.0
+          echo '/tmp/paf-migration-build-tools/node_modules/ffmpeg-static' >> "$GITHUB_PATH"
+      - name: Process one immutable publication candidate
+        env:
+          PUBLICATION_TARGET: migration
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          STAGING_BUILD_SECRET: ${{ secrets.STAGING_BUILD_SECRET }}
+          STAGING_SITE_ACCESS_ID: ${{ secrets.STAGING_SITE_ACCESS_ID }}
+          STAGING_SITE_ACCESS_SECRET: ${{ secrets.STAGING_SITE_ACCESS_SECRET }}
+        run: node cms/scripts/run-hosted-staging.mjs
