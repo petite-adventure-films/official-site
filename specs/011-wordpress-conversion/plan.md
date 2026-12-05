@@ -59,3 +59,5 @@ CMSは既存BodyEditorを継続する（Figma `153:166`、2026-11-28 MCPで定�
 `codex/issue-496-migration-publication` を最新 `version-4` から分岐。`PUBLICATION_TARGET` で固定したstaging/migrationのCMS・サイト・ビルド受付・生成先・Wrangler設定を一括選択する。未指定は既存staging互換、未知値は拒否。CMS originとの一致と明示有効化・秘密値が揃うまで公開adapterを作らない。一時ランナーはstagingだけに限定する。専用D1/R2をbindした受付Workerと、外部経路無効のサイト設定を用意する。
 
 既存の候補固定・単回配備許可・結果不明時の停止・正式マーカー照合を再利用し、受付側の成功報告と履歴確定も専用サイトだけを見る。生成物は専用出力ディレクトリへ分離する。配備先のCI Worker名が対象と違えば通信前に停止する。実接続は2人限定Access・ビルド用サービス認証・専用Deploy Hookと配備資格情報を確認してから行う。40MiB制限・旧URL/元公開日の接続は別途残る。
+
+専用移行サイトの配備は利用者承認によりGitHub Actionsへ変更。単一Worker限定account tokenを使い、固定repo/workflow/version-4へのdispatch、専用environment、公開候補の単回処理を用いる。既存stagingはCloudflare Buildsのまま。[現行構成と検証](migration-publication.md)。

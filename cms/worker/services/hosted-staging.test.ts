@@ -117,3 +117,22 @@ test('migration report and reconciliation both verify the dedicated site', async
   expect(fetcher).toHaveBeenCalledTimes(2);
   for (const [url] of fetcher.mock.calls) expect(new URL(String(url)).origin).toBe('https://paf-site-migration.petiteadventurefilms2.workers.dev');
 });
+
+test('migration dispatch retries after throttle without claiming or changing a queued candidate', async () => {
+  const media = await fixture.runtime.getR2Bucket('MEDIA') as unknown as MediaBucket;
+  coordinator = new HostedStaging({ DB: fixture.db, MEDIA: media, PUBLICATION_TARGET: 'migration', MIGRATION_ACTIONS_TOKEN: 'dedicated' }, fetcher);
+  fetcher.mockResolvedValue(new Response(null, { status: 403 }));
+  await expect(enqueue()).rejects.toThrow('publication_trigger_rejected');
+  expect(fetcher).toHaveBeenCalledTimes(1);
+  await coordinator.trigger();
+  expect(fetcher).toHaveBeenCalledTimes(1);
+  await fixture.db.prepare('UPDATE hosted_staging_jobs SET hook_requested_at = 0').run();
+  fetcher.mockResolvedValue(new Response(null, { status: 204 }));
+  await coordinator.trigger();
+  expect(fetcher).toHaveBeenCalledTimes(2);
+  const request = fetcher.mock.calls[1][0] as Request;
+  expect(await request.json()).toEqual({ ref: 'version-4' });
+  const claim = await coordinator.claim();
+  expect(claim?.manifest).toEqual(manifest);
+  expect(await coordinator.claim()).toBeNull();
+});

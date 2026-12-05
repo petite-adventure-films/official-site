@@ -1,3 +1,4 @@
+import { publicationTrigger } from './services/publication-trigger';
 import { publicationTarget } from './services/publication-target';
 import { HostedStaging } from './services/hosted-staging';
 import { CloudflareStagingPublication, stagingCmsOrigin, stagingRunner } from './adapters/cloudflare-staging-publication';
@@ -8,6 +9,7 @@ export default {
     PUBLICATION_TARGET?: string;
     STAGING_HOSTED_PUBLICATION?: string;
     STAGING_DEPLOY_HOOK?: string;
+    MIGRATION_ACTIONS_TOKEN?: string;
     STAGING_RUNNER_URL?: string;
     STAGING_RUNNER_SECRET?: string;
     STAGING_SITE_ACCESS_ID?: string;
@@ -24,7 +26,7 @@ export default {
       const target = publicationTarget(env.PUBLICATION_TARGET);
       const temporaryRunner = target.cmsOrigin === stagingCmsOrigin && env.CMS_ORIGIN === stagingCmsOrigin && env.STAGING_RUNNER_URL && env.STAGING_RUNNER_SECRET && access ?
         stagingRunner(env.STAGING_RUNNER_URL, env.STAGING_RUNNER_SECRET) : null;
-      const runner = env.CMS_ORIGIN === target.cmsOrigin && env.STAGING_HOSTED_PUBLICATION === 'true' && env.DB && env.MEDIA && access && env.STAGING_DEPLOY_HOOK
+      const runner = env.CMS_ORIGIN === target.cmsOrigin && env.STAGING_HOSTED_PUBLICATION === 'true' && env.DB && env.MEDIA && access && publicationTrigger(env)
         ? new HostedStaging({ ...env, DB: env.DB, MEDIA: env.MEDIA }) : temporaryRunner;
       const publication = runner && access && env.DB && env.MEDIA ?
         new CloudflareStagingPublication(env.DB, env.MEDIA, runner, access, undefined, env.PUBLICATION_TARGET) : undefined;
