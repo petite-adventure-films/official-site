@@ -4,6 +4,7 @@ import { ContentDraftRepository, DraftConflict, DraftNotFound, type Database } f
 import { PublicationService, PublicationConflict, PublicationInvalid, type PublicationDelivery } from '../services/publication';
 import { PublicationUrlConflict, publicationPath } from '../services/publication-urls';
 import { readJson } from './json';
+import { importedPublicationDates } from '../services/imported-publication-dates';
 export async function publication(request: Request, db: Database, actor: Actor, id: string, adapter?: PublicationDelivery) {
   const service = new PublicationService(db);
   try {
@@ -16,8 +17,10 @@ export async function publication(request: Request, db: Database, actor: Actor, 
       const url = await db.prepare('SELECT slug FROM event_canonical_urls WHERE content_id = ?').bind(id).first<{ slug: string }>();
       let currentPath = url ? publicationPath(url.slug) : null;
       if (url?.slug.startsWith('cms-news/')) {
-        const news = await db.prepare(`SELECT s.content_id FROM publication_state s JOIN content_drafts d ON d.id = s.content_id AND d.type = 'news'
-          JOIN publication_revisions r ON r.id = s.revision_id ORDER BY r.published_at DESC, s.content_id`).all<{ content_id: string }>();
+        const news = await db.prepare(`SELECT s.content_id, r.published_at FROM publication_state s JOIN content_drafts d ON d.id = s.content_id AND d.type = 'news'
+          JOIN publication_revisions r ON r.id = s.revision_id ORDER BY r.published_at DESC, s.content_id`).all<{ content_id: string; published_at: string }>();
+        const dates = await importedPublicationDates(db);
+        news.results.sort((a, b) => (dates.get(b.content_id) ?? b.published_at).localeCompare(dates.get(a.content_id) ?? a.published_at) || a.content_id.localeCompare(b.content_id));
         const index = news.results.findIndex(item => item.content_id === id);
         if (index >= 0) currentPath = newsArticlePath(id, index);
       }

@@ -12,14 +12,16 @@ import type { Delivery } from './publication';
 import { exportPublishedEvents } from './publication-export';
 import { PublicationUrls } from './publication-urls';
 import { tags } from '../routes/tags';
+import { importedPublicationDates } from './imported-publication-dates';
 
 export async function buildPublicationManifest(db: Database, media: MediaBucket | undefined, delivery: Delivery) {
-  const snapshot = await exportPublishedEvents(db);
+  const dates = await importedPublicationDates(db, delivery.contentId);
+  const snapshot = await exportPublishedEvents(db, dates);
   const available = await tags(db);
   const operation = await db.prepare('SELECT created_at FROM publication_operations WHERE id = ?').bind(delivery.operationId).first<{ created_at: string }>();
   if (delivery.payload.type === 'event') {
     snapshot.events = [...snapshot.events.filter(event => event.id !== delivery.contentId),
-      { id: delivery.contentId, publishedAt: operation!.created_at, payload: delivery.payload }];
+      { id: delivery.contentId, publishedAt: dates.get(delivery.contentId) ?? operation!.created_at, payload: delivery.payload }];
   }
   snapshot.filmTags = available.filmTags.filter(tag => snapshot.events.some(e => e.payload.filmTagIds.includes(tag.id))).map(({ id, name }) => ({ id, name }));
   snapshot.eventTags = available.eventTags.filter(tag => snapshot.events.some(e => e.payload.eventTagIds.includes(tag.id))).map(({ id, name }) => ({ id, name }));
@@ -38,12 +40,12 @@ export async function buildPublicationManifest(db: Database, media: MediaBucket 
     if (!content || row.slug !== localBlogSlugPrefix + content.slug) throw new Error('invalid_blog_release');
     const routes = await new PublicationUrls(db).plan(row.content_id, row.slug);
     const legacy = await legacyBlogMetadata(db, row.content_id);
-    blogs.push({ path: routes.canonicalPath, content, publishedAt: legacy?.publishedAt ?? row.published_at, ...(legacy ? { legacy } : {}) });
+    blogs.push({ path: routes.canonicalPath, content, publishedAt: legacy?.publishedAt ?? dates.get(row.content_id) ?? row.published_at, ...(legacy ? { legacy } : {}) });
     redirects.push(...routes.redirects);
   }
   if (delivery.payload.type === 'blog') {
     const legacy = await legacyBlogMetadata(db, delivery.contentId);
-    blogs.push({ path: delivery.routes.canonicalPath, content: delivery.payload.content, publishedAt: legacy?.publishedAt ?? operation!.created_at, ...(legacy ? { legacy } : {}) });
+    blogs.push({ path: delivery.routes.canonicalPath, content: delivery.payload.content, publishedAt: legacy?.publishedAt ?? dates.get(delivery.contentId) ?? operation!.created_at, ...(legacy ? { legacy } : {}) });
     redirects.push(...delivery.routes.redirects);
   }
   const articles: { type: ArticleType; path: string; content: ArticleDraft; publishedAt: string }[] = [];
@@ -56,11 +58,11 @@ export async function buildPublicationManifest(db: Database, media: MediaBucket 
     const content = articleDraftFromPublication(row.type, JSON.parse(row.payload));
     if (!content || row.slug !== articleTarget(row.type, content, row.content_id)) throw new Error('invalid_article_release');
     const routes = await new PublicationUrls(db).plan(row.content_id, row.slug);
-    articles.push({ type: row.type, path: routes.canonicalPath, content, publishedAt: row.published_at });
+    articles.push({ type: row.type, path: routes.canonicalPath, content, publishedAt: dates.get(row.content_id) ?? row.published_at });
     redirects.push(...routes.redirects);
   }
   if (isArticleType(delivery.payload.type) && 'content' in delivery.payload) {
-    articles.push({ type: delivery.payload.type, path: delivery.routes.canonicalPath, content: delivery.payload.content, publishedAt: operation!.created_at });
+    articles.push({ type: delivery.payload.type, path: delivery.routes.canonicalPath, content: delivery.payload.content, publishedAt: dates.get(delivery.contentId) ?? operation!.created_at });
     redirects.push(...delivery.routes.redirects);
   }
   const news = articles.filter(article => article.type === 'news').sort((a, b) => b.publishedAt.localeCompare(a.publishedAt) || a.path.localeCompare(b.path));

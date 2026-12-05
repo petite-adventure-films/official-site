@@ -61,3 +61,7 @@ CMSは既存BodyEditorを継続する（Figma `153:166`、2026-11-28 MCPで定�
 既存の候補固定・単回配備許可・結果不明時の停止・正式マーカー照合を再利用し、受付側の成功報告と履歴確定も専用サイトだけを見る。生成物は専用出力ディレクトリへ分離する。配備先のCI Worker名が対象と違えば通信前に停止する。実接続は2人限定Access・ビルド用サービス認証・専用Deploy Hookと配備資格情報を確認してから行う。40MiB制限・旧URL/元公開日の接続は別途残る。
 
 専用移行サイトの配備は利用者承認によりGitHub Actionsへ変更。単一Worker限定account tokenを使い、固定repo/workflow/version-4へのdispatch、専用environment、公開候補の単回処理を用いる。既存stagingはCloudflare Buildsのまま。[現行構成と検証](migration-publication.md)。
+
+## 元公開日の接続（ #497 / #492 ）
+
+取込台帳の読取専用サービスで、元publishかつ現在の公開集合/候補に限定した日付対応を取得する。暦日を厳密に検査して既存スナップショットのISO表現へ変換し、イベントexport・5種類のmanifest・お知らせのページ計算へ渡す。台帳未適用環境と既存legacyブログ経路は互換を保つ。本文や公開履歴の保存値は変更しない。[検証](original-publication-dates.md)。
