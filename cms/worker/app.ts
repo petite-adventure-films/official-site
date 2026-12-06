@@ -8,10 +8,15 @@ import { history } from './routes/history';
 import { duplicate } from './routes/duplicate';
 import { tags } from './routes/tags';
 import { media, type MediaEnvironment } from './routes/media';
+import { wordpressLink } from './routes/wordpress-links';
 export type AppEnvironment = MediaEnvironment & { DB?: Database; PUBLICATION?: PublicationDelivery; ASSETS?: { fetch(request: Request): Promise<Response> } };
 export async function handleAuthenticated(request: Request, env: AppEnvironment, actor: Actor, origin: string) {
   enforceMutationRequest(request, origin);
   const path = new URL(request.url).pathname;
+  if (path === '/api/wordpress-links/open') {
+    if (!env.DB) throw new HttpError(503, 'storage_unavailable');
+    return wordpressLink(request, env.DB);
+  }
   if (path === '/api/media' || path.startsWith('/api/media/')) {
     if (!env.DB) throw new HttpError(503, 'storage_unavailable');
     return media(request, env.DB, env, actor);
