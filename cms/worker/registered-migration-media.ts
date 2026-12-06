@@ -13,5 +13,5 @@ export function registeredMigrationMedia(id: string, assetJson: string, sha256: 
   const extension = mediaTypes[mimeType];
   if (original.storageKey !== `originals/${sha256.slice(0, 2)}/${sha256}.${extension}`)
     throw new Error('invalid_registered_migration_media');
-  return { id, extension, sha256, sizeBytes: original.sizeBytes as number };
+  return { id, extension, sha256, sizeBytes: original.sizeBytes as number, storageKey: original.storageKey as string };
 }

@@ -11,6 +11,7 @@ export async function buildPublicationAssets(
 ) {
   const assets = [];
   const reusedAssets = [];
+  const expectedOriginals = new Map<string, number>();
   type AssetRow = { asset_json: string; confirmed_sha256?: string | null };
   const migrationRows = new Map<string, AssetRow>();
   if (target === 'migration') {
@@ -32,7 +33,11 @@ export async function buildPublicationAssets(
       .bind(id).first<AssetRow>();
     if (!row?.asset_json || !/^[a-f0-9]{32}$/.test(id.slice(6)) || !id.startsWith('asset_')) throw new Error('missing_blog_asset');
     if (row.confirmed_sha256 != null) {
-      reusedAssets.push(registeredMigrationMedia(id, row.asset_json, row.confirmed_sha256));
+      const { storageKey, ...asset } = registeredMigrationMedia(id, row.asset_json, row.confirmed_sha256);
+      const expectedSize = expectedOriginals.get(storageKey);
+      if (expectedSize !== undefined && expectedSize !== asset.sizeBytes) throw new Error('invalid_registered_migration_media');
+      expectedOriginals.set(storageKey, asset.sizeBytes);
+      reusedAssets.push(asset);
       continue;
     }
     const { original } = JSON.parse(row.asset_json);
@@ -46,5 +51,24 @@ export async function buildPublicationAssets(
     if (bytes.byteLength !== original.sizeBytes || await sha256(bytes) !== original.sha256) throw new Error('invalid_blog_asset');
     assets.push({ id, extension, bytes: Buffer.from(bytes).toString('base64') });
   }
+  if (expectedOriginals.size) await confirmMigrationOriginals(media, expectedOriginals);
   return { assets, ...(reusedAssets.length ? { reusedAssets } : {}) };
+}
+
+async function confirmMigrationOriginals(media: MediaBucket | undefined, remaining: Map<string, number>) {
+  if (!media?.list) throw new Error('migration_media_inventory_unavailable');
+  let cursor: string | undefined;
+  do {
+    const page = await media.list({ prefix: 'originals/', cursor });
+    for (const object of page.objects) {
+      const size = remaining.get(object.key);
+      if (size === undefined) continue;
+      if (object.size !== size) throw new Error('invalid_registered_migration_media');
+      remaining.delete(object.key);
+    }
+    if (!remaining.size) return;
+    if (!page.truncated) throw new Error('missing_registered_migration_media');
+    if (!page.cursor || page.cursor === cursor) throw new Error('migration_media_inventory_unavailable');
+    cursor = page.cursor;
+  } while (true);
 }

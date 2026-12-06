@@ -27,7 +27,11 @@ test('migration carries confirmed assets without reading R2 and still embeds a n
   );
   sqlite.prepare("INSERT INTO wordpress_media_objects VALUES (?, ?, 'confirmed')").run(confirmedId, confirmedHash);
   const get = vi.fn(async () => ({ size: body.length, body: new Blob([body]).stream() }));
-  const media = { get } as unknown as MediaBucket;
+  const originalKey = `originals/cc/${confirmedHash}.pdf`;
+  const list = vi.fn<NonNullable<MediaBucket['list']>>()
+    .mockResolvedValueOnce({ objects: [], truncated: true, cursor: 'next' })
+    .mockResolvedValueOnce({ objects: [{ key: originalKey, size: 3 }], truncated: false });
+  const media = { get, list } as unknown as MediaBucket;
   try {
     const ids = new Set([confirmedId, newId]);
     await expect(buildPublicationAssets(db, media, ids, 'migration')).resolves.toEqual({
@@ -35,6 +39,14 @@ test('migration carries confirmed assets without reading R2 and still embeds a n
       assets: [{ id: newId, extension: 'pdf', bytes: 'AQID' }],
     });
     expect(get).toHaveBeenCalledExactlyOnceWith(`originals/${newHash.slice(0, 2)}/${newHash}.pdf`);
+    expect(list.mock.calls).toEqual([[{ prefix: 'originals/', cursor: undefined }], [{ prefix: 'originals/', cursor: 'next' }]]);
+    list.mockResolvedValueOnce({ objects: [], truncated: false });
+    await expect(buildPublicationAssets(db, media, new Set([confirmedId]), 'migration'))
+      .rejects.toThrow('missing_registered_migration_media');
+    list.mockResolvedValueOnce({ objects: [{ key: originalKey, size: 4 }], truncated: false });
+    await expect(buildPublicationAssets(db, media, new Set([confirmedId]), 'migration'))
+      .rejects.toThrow('invalid_registered_migration_media');
+    expect(get).toHaveBeenCalledTimes(1);
     await expect(buildPublicationAssets(db, media, new Set([confirmedId]), 'staging'))
       .rejects.toThrow('invalid_blog_asset');
     expect(get).toHaveBeenLastCalledWith(`originals/cc/${confirmedHash}.pdf`);
