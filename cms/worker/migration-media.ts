@@ -1,3 +1,4 @@
+import { legacyMediaRedirect } from './legacy-media-redirect';
 // Dedicated migration attachment delivery. Articles and migration/source metadata have no route.
 import {
   mediaTypes,
@@ -17,6 +18,8 @@ type Environment = {
 };
 export default {
   async fetch(request: Request, env: Environment): Promise<Response> {
+    if (new URL(request.url).pathname.startsWith('/wp/wp-content/uploads/'))
+      return legacyMediaRedirect(request, env);
     const reply = (status: number) =>
       new Response(null, { status, headers: { 'Cache-Control': 'no-store' } });
     const match = new URL(request.url).pathname.match(
