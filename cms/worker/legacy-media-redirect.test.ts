@@ -27,7 +27,7 @@ function fixture() {
             return {
               async first() {
                 if (fail) throw Error('unavailable');
-                return path === prefix + '資料.pdf'
+                return path === prefix + '資料.pdf' || path === id
                   ? {
                       asset_id: id,
                       sha256: sha,
@@ -65,6 +65,22 @@ test('normalizes Unicode and percent case once without merging path boundaries',
     expect(legacyMediaPath(prefix + value)).toBeNull();
   expect(legacyMediaPath('/articles/2020/')).toBeNull();
   expect(legacyMediaPath(prefix + 'a%252Fb.pdf')).toBe(prefix + 'a%2Fb.pdf');
+});
+
+test('migration article media keeps its URL and resolves only confirmed legacy IDs to the fixed host', async () => {
+  const f = fixture();
+  const path = `https://site.test/__cms-media/${id}`;
+  for (const method of ['GET', 'HEAD']) {
+    const response = await site.fetch(new Request(`${path}.pdf?next=https://evil.test`, { method }), f.env);
+    expect(response.status).toBe(302);
+    expect(response.headers.get('Location')).toBe(`${migrationMediaOrigin}/media/${id}.pdf`);
+    expect(response.headers.get('Cache-Control')).toBe('private, no-store');
+  }
+  expect((await site.fetch(new Request(`${path}.jpg`), f.env)).status).toBe(404);
+  const local = await site.fetch(new Request(`https://site.test/__cms-media/asset_${'c'.repeat(32)}.pdf`), f.env);
+  expect(await local.text()).toBe('existing page');
+  f.asset.original.sha256 = 'c'.repeat(64);
+  expect((await site.fetch(new Request(`${path}.pdf`), f.env)).status).toBe(503);
 });
 test('GET/HEAD redirect in one hop to fixed real asset; queries cannot change the destination', async () => {
   const f = fixture();
