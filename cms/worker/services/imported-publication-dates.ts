@@ -1,8 +1,10 @@
+import { currentWordpressReads } from './wordpress-current';
 import type { Database } from '../repositories/content-drafts';
 
 // Provenance is import-only, never an editor-supplied publication date.
 // Only the current publication set and its candidate need to cross this boundary.
 export async function importedPublicationDates(db: Database, candidateId?: string): Promise<Map<string, string>> {
+  db = await currentWordpressReads(db);
   const dates = new Map<string, string>();
   const table = await db.prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'wordpress_article_imports'").first();
   if (!table) return dates; // Existing installations without the migration ledger.

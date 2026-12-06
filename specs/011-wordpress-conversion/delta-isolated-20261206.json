@@ -1,0 +1,52 @@
+{
+  "scope": "isolated in-memory copy; historical capture dates are day precision; synthetic candidate change only; no fresh acquisition or remote write",
+  "unchanged": {
+    "schemaVersion": "wordpress-delta-result/v1",
+    "inputHash": "2384b293c52632970db14a7faad140913c303e92749092bdb0dff643628fb4e4",
+    "summary": {
+      "total": 864,
+      "added": 0,
+      "updated": 0,
+      "statusChanged": 0,
+      "unchanged": 864,
+      "replay": 0,
+      "missing": 0,
+      "applied": 0
+    },
+    "elapsedMs": 866
+  },
+  "updated": {
+    "schemaVersion": "wordpress-delta-result/v1",
+    "inputHash": "18e5f677dc47c122e62353ec2c898f27d184f86cbbfde9d9e1e2650befdca945",
+    "summary": {
+      "total": 864,
+      "added": 0,
+      "updated": 1,
+      "statusChanged": 0,
+      "unchanged": 863,
+      "replay": 0,
+      "missing": 0,
+      "applied": 1
+    },
+    "elapsedMs": 817
+  },
+  "replay": {
+    "schemaVersion": "wordpress-delta-result/v1",
+    "inputHash": "18e5f677dc47c122e62353ec2c898f27d184f86cbbfde9d9e1e2650befdca945",
+    "summary": {
+      "total": 864,
+      "added": 0,
+      "updated": 0,
+      "statusChanged": 0,
+      "unchanged": 863,
+      "replay": 1,
+      "missing": 0,
+      "applied": 0
+    },
+    "elapsedMs": 725
+  },
+  "integrity": "ok",
+  "foreignKeys": 0,
+  "evidenceSha256": "cf0b3ee2856a6c342b785f1df902bee9714b11efeda503d3cd99179cc1b1f3a3",
+  "sourceSnapshotSha256": "238f08a0b225f87e7e9bda31d5969ef2c7f3cb5df2b20599fc202e8bc55f7a22"
+}
