@@ -1,4 +1,6 @@
 {
+  "migrationScopeStatus": "excluded-from-current-migration",
+  "scopeCorrection": "User clarified on 2026-12-06: only English content on petiteadventurefilms.com is in scope; en.petiteadventurefilms.com is out of scope. Retained as investigation evidence, not migration input.",
   "schemaVersion": "english-reference-summary/v1",
   "referencesSha256": "b321e7244d825eca00bddbf63f4922b3d216f5dc7645d5bc4b048f6fcd50b028",
   "mediaAcquisitionSha256": "efba23df2f6389a102e355ebe71afc7bd1bc7848aecd402c151e080857d45c7e",
