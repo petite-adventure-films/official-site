@@ -39,39 +39,47 @@ export async function buildPublicationManifest(db: Database, media: MediaBucket 
   if(isWithdrawal) snapshot.events=snapshot.events.filter(event=>event.id!==delivery.contentId);
   snapshot.filmTags = available.filmTags.filter(tag => snapshot.events.some(e => e.payload.filmTagIds.includes(tag.id))).map(({ id, name }) => ({ id, name }));
   snapshot.eventTags = available.eventTags.filter(tag => snapshot.events.some(e => e.payload.eventTagIds.includes(tag.id))).map(({ id, name }) => ({ id, name }));
-  const redirects = [];
-  for (const event of snapshot.events) redirects.push(...(event.id === delivery.contentId ? delivery.routes :
-    await new PublicationUrls(db).plan(event.id, event.payload.slug)).redirects);
-  const blogs = [];
   const published = await db.prepare(`SELECT s.content_id, r.payload, r.published_at, u.slug
     FROM publication_state s JOIN content_drafts d ON d.id = s.content_id AND d.type = 'blog'
     JOIN publication_revisions r ON r.id = s.revision_id AND r.content_id = s.content_id
     JOIN event_canonical_urls u ON u.content_id = s.content_id
     WHERE s.content_id <> ? ORDER BY s.content_id`).bind(delivery.contentId)
     .all<{ content_id: string; payload: string; published_at: string; slug: string }>();
-  for (const row of published.results) {
-    const content = blogDraftFromPublication(JSON.parse(row.payload));
-    if (!content || row.slug !== localBlogSlugPrefix + content.slug) throw new Error('invalid_blog_release');
-    const routes = await new PublicationUrls(db).plan(row.content_id, row.slug);
-    const legacy = await legacyBlogMetadata(db, row.content_id);
-    blogs.push({ ...(imported.has(row.content_id) ? { imported: imported.get(row.content_id)! } : {}), path: routes.canonicalPath, content, publishedAt: legacy?.publishedAt ?? dates.get(row.content_id) ?? row.published_at, ...(legacy ? { legacy } : {}) });
-    redirects.push(...routes.redirects);
-  }
-  if (!isWithdrawal && delivery.payload.type === 'blog') {
-    const legacy = await legacyBlogMetadata(db, delivery.contentId);
-    blogs.push({ ...(imported.has(delivery.contentId) ? { imported: imported.get(delivery.contentId)! } : {}), path: delivery.routes.canonicalPath, content: delivery.payload.content, publishedAt: legacy?.publishedAt ?? dates.get(delivery.contentId) ?? operation!.created_at, ...(legacy ? { legacy } : {}) });
-    redirects.push(...delivery.routes.redirects);
-  }
-  const articles: { type: ArticleType; path: string; content: ArticleDraft; publishedAt: string; imported?: Awaited<ReturnType<typeof publishedImportedRoutes>>[number] }[] = [];
   const publishedArticles = await db.prepare(`SELECT s.content_id, d.type, r.payload, r.published_at, u.slug
     FROM publication_state s JOIN content_drafts d ON d.id = s.content_id AND d.type IN ('news', 'pressCoverage', 'video')
     JOIN publication_revisions r ON r.id = s.revision_id AND r.content_id = s.content_id
     JOIN event_canonical_urls u ON u.content_id = s.content_id WHERE s.content_id <> ? ORDER BY s.content_id`)
     .bind(delivery.contentId).all<{ content_id: string; type: ArticleType; payload: string; published_at: string; slug: string }>();
+  const routesById = await new PublicationUrls(db).planMany([
+    ...snapshot.events.filter(event => event.id !== delivery.contentId)
+      .map(event => ({ contentId: event.id, slug: event.payload.slug })),
+    ...[...published.results, ...publishedArticles.results].map(row => ({ contentId: row.content_id, slug: row.slug })),
+  ]);
+  const legacyById = await legacyBlogMetadata(db, [
+    ...published.results.map(row => row.content_id),
+    ...(!isWithdrawal && delivery.payload.type === 'blog' ? [delivery.contentId] : []),
+  ]);
+  const redirects = [];
+  for (const event of snapshot.events) redirects.push(...(event.id === delivery.contentId ? delivery.routes : routesById.get(event.id)!).redirects);
+  const blogs = [];
+  for (const row of published.results) {
+    const content = blogDraftFromPublication(JSON.parse(row.payload));
+    if (!content || row.slug !== localBlogSlugPrefix + content.slug) throw new Error('invalid_blog_release');
+    const routes = routesById.get(row.content_id)!;
+    const legacy = legacyById.get(row.content_id);
+    blogs.push({ ...(imported.has(row.content_id) ? { imported: imported.get(row.content_id)! } : {}), path: routes.canonicalPath, content, publishedAt: legacy?.publishedAt ?? dates.get(row.content_id) ?? row.published_at, ...(legacy ? { legacy } : {}) });
+    redirects.push(...routes.redirects);
+  }
+  if (!isWithdrawal && delivery.payload.type === 'blog') {
+    const legacy = legacyById.get(delivery.contentId);
+    blogs.push({ ...(imported.has(delivery.contentId) ? { imported: imported.get(delivery.contentId)! } : {}), path: delivery.routes.canonicalPath, content: delivery.payload.content, publishedAt: legacy?.publishedAt ?? dates.get(delivery.contentId) ?? operation!.created_at, ...(legacy ? { legacy } : {}) });
+    redirects.push(...delivery.routes.redirects);
+  }
+  const articles: { type: ArticleType; path: string; content: ArticleDraft; publishedAt: string; imported?: Awaited<ReturnType<typeof publishedImportedRoutes>>[number] }[] = [];
   for (const row of publishedArticles.results) {
     const content = articleDraftFromPublication(row.type, JSON.parse(row.payload));
     if (!content || row.slug !== articleTarget(row.type, content, row.content_id)) throw new Error('invalid_article_release');
-    const routes = await new PublicationUrls(db).plan(row.content_id, row.slug);
+    const routes = routesById.get(row.content_id)!;
     articles.push({ ...(imported.has(row.content_id) ? { imported: imported.get(row.content_id)! } : {}), type: row.type, path: routes.canonicalPath, content, publishedAt: dates.get(row.content_id) ?? row.published_at });
     redirects.push(...routes.redirects);
   }
