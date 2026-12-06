@@ -95,8 +95,7 @@ test('private, draft and unselected import dates do not cross the publication bo
   await expect(importedPublicationDates(fixture.db, hidden.id)).rejects.toThrow('invalid_imported_publication_date');
   for (const status of ['draft', 'private']) {
     const item = await imported('news', status, '2010/01/01');
-    const manifest = await publish(item.id);
-    expect(manifest.articles.find(a => a.content.title === item.payload.title)!.publishedAt).not.toBe('2010-01-01T00:00:00.000Z');
+    await expect(publish(item.id)).rejects.toThrow('wordpress_source_not_public');
     expect((await importedPublicationDates(fixture.db, item.id)).has(item.id)).toBe(false);
   }
 });

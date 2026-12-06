@@ -12,7 +12,7 @@ export const digest = (value: string) =>
 function requireValue(value: unknown, code: string): asserts value {
   if (!value) throw Error(code);
 }
-type Row = {
+export type Row = {
   legacyId: number;
   type: Draft['type'];
   publish: false;
@@ -27,7 +27,7 @@ type Row = {
 type Entry = { source_id: number; row_sha256: string; content_id: string };
 
 // Cache read-only reference checks within one preflight; retain the CMS's actual validators.
-async function referenceCache(db: Database): Promise<Database> {
+export async function referenceCache(db: Database): Promise<Database> {
   const cache = new Map<string, Promise<any>>();
   const [assets, tags, categories] = await Promise.all([
     db
@@ -88,6 +88,35 @@ async function referenceCache(db: Database): Promise<Database> {
     };
   }
   return { prepare: (sql) => statement(sql) };
+}
+export async function validateWordpressRow(refs: Database, row: Row) {
+  requireValue(
+    row.publish === false &&
+      Array.isArray(row.issues) &&
+      row.issues.length === 0 &&
+      row.candidate &&
+      ['publish', 'private', 'draft'].includes(row.source?.status) &&
+      row.source.raw &&
+      typeof row.source.raw === 'object' &&
+      ((row.source.raw as any).legacyId ?? (row.source.raw as any).id) ===
+        row.legacyId &&
+      ((row.source.raw as any).sourceStatus ?? 'publish') ===
+        row.source.status &&
+      digest(JSON.stringify(row.source.raw)) === row.source.recordHash,
+    'invalid_source',
+  );
+  const valid =
+    row.type === 'blog'
+      ? validateBlogDraft(row.candidate)
+      : row.type === 'event'
+        ? validateDraft(row.candidate)
+        : validateArticleDraft(row.type, row.candidate);
+  requireValue(valid, 'invalid_candidate');
+  await validateDraftReferences(
+    refs,
+    row.type,
+    row.candidate as Parameters<typeof validateDraftReferences>[2],
+  );
 }
 export async function importWordpressArticles({
   db,
@@ -166,33 +195,7 @@ export async function importWordpressArticles({
       'duplicate_or_invalid_source',
     );
     ids.add(row.legacyId);
-    requireValue(
-      row.publish === false &&
-        Array.isArray(row.issues) &&
-        row.issues.length === 0 &&
-        row.candidate &&
-        ['publish', 'private', 'draft'].includes(row.source?.status) &&
-        row.source.raw &&
-        typeof row.source.raw === 'object' &&
-        ((row.source.raw as any).legacyId ?? (row.source.raw as any).id) ===
-          row.legacyId &&
-        ((row.source.raw as any).sourceStatus ?? 'publish') ===
-          row.source.status &&
-        digest(JSON.stringify(row.source.raw)) === row.source.recordHash,
-      'invalid_source',
-    );
-    const valid =
-      row.type === 'blog'
-        ? validateBlogDraft(row.candidate)
-        : row.type === 'event'
-          ? validateDraft(row.candidate)
-          : validateArticleDraft(row.type, row.candidate);
-    requireValue(valid, 'invalid_candidate');
-    await validateDraftReferences(
-      refs,
-      row.type,
-      row.candidate as Parameters<typeof validateDraftReferences>[2],
-    );
+    await validateWordpressRow(refs, row);
     if (row.candidate.slug !== undefined) {
       const key = `${row.type}/${row.candidate.slug}`;
       requireValue(!paths.has(key), 'duplicate_candidate_slug');

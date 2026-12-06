@@ -1,8 +1,10 @@
+import { currentWordpressReads } from '../services/wordpress-current';
 import { wordpressLinkPath } from '../../../packages/content-schema/wordpress-link';
 import { HttpError } from '../auth';
 import type { Database } from '../repositories/content-drafts';
 
 export async function wordpressLink(request: Request, db: Database) {
+  db = await currentWordpressReads(db);
   if (request.method !== 'GET') throw new HttpError(405, 'method_not_allowed');
   const values = new URL(request.url).searchParams.getAll('url');
   const original = values[0];

@@ -1,3 +1,4 @@
+import { currentWordpressReads } from './wordpress-current';
 import type { Database } from '../repositories/content-drafts';
 import { publicationPath } from './publication-urls';
 import { slugIssue } from '../../src/features/content/slug';
@@ -5,6 +6,7 @@ import { slugIssue } from '../../src/features/content/slug';
 type Link = { source_id: number; content_id: string; old_slug: string | null; anchor: string | null };
 // Not exposed to editor input or HTTP. Only the immutable intake ledger supplies identity.
 export async function linkImportedRoute(db: Database, sourceId: number, expectedRowHash: string, apply = false) {
+  db = await currentWordpressReads(db);
   const row = await db.prepare('SELECT content_id, type, source_status, row_sha256, source_row FROM wordpress_article_imports WHERE source_id = ?')
     .bind(sourceId).first<{ content_id: string; type: string; source_status: string; row_sha256: string; source_row: string }>();
   if (!row || row.source_status !== 'publish' || row.row_sha256 !== expectedRowHash) throw Error('invalid_imported_route_source');
@@ -74,6 +76,7 @@ export async function registerImportedRoutes({ db, bytes, apply, limit, progress
 }
 
 export async function publishedImportedRoutes(db: Database, candidateId?: string) {
+  db = await currentWordpressReads(db);
   const table = await db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='wordpress_route_links'").first();
   if (!table) return [];
   const rows = await db.prepare(`SELECT l.*, i.type FROM wordpress_route_links l
