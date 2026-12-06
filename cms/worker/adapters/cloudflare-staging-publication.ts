@@ -45,12 +45,13 @@ export class CloudflareStagingPublication implements PublicationDelivery {
     private access: { id: string; secret: string },
     private fetchSite: typeof fetch = (...args) => fetch(...args),
     private target?: string,
+    private incremental = false,
   ) { this.localSiteOrigin = publicationTarget(target).siteOrigin; }
 
   async deploy(delivery: Delivery): Promise<DeliveryResult> {
     let manifest;
     try {
-      manifest = await buildPublicationManifest(this.db, this.media, delivery, this.target);
+      manifest = await buildPublicationManifest(this.db, this.media, delivery, this.target, this.incremental);
     } catch {
       return { ...this.identity(delivery), status: 'failed', receipt: 'snapshot-validation-failed' };
     }

@@ -8,7 +8,7 @@ import { CloudflareStagingPublication } from '../adapters/cloudflare-staging-pub
 
 type Job = { operation_id: string; attempt: number; content_hash: string; manifest_key: string;
   state: string; claim_token: string | null; version_id: string | null; release_hash: string | null; deployment_id: string | null };
-export type HostedEnvironment = { PUBLICATION_TARGET?: string; DB: Database; MEDIA: MediaBucket; STAGING_BUILD_SECRET?: string;
+export type HostedEnvironment = { PUBLICATION_TARGET?: string; MIGRATION_ARTIFACT_MODE?: string; DB: Database; MEDIA: MediaBucket; STAGING_BUILD_SECRET?: string;
   STAGING_DEPLOY_HOOK?: string; MIGRATION_ACTIONS_TOKEN?: string; STAGING_SITE_ACCESS_ID?: string; STAGING_SITE_ACCESS_SECRET?: string };
 const uuid = (v: unknown): v is string => typeof v === 'string' && /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(v);
 const hash = (v: unknown): v is string => typeof v === 'string' && /^[a-f0-9]{64}$/.test(v);
@@ -58,6 +58,9 @@ export class HostedStaging {
     }
   }
   async claim() {
+    const mode = this.env.PUBLICATION_TARGET === 'migration' ? this.env.MIGRATION_ARTIFACT_MODE : undefined;
+    if (mode !== undefined && mode !== 'legacy' && mode !== 'seed' && mode !== 'incremental')
+      throw Error('invalid_publication_artifact_mode');
     const row = await this.env.DB.prepare(`UPDATE hosted_staging_jobs SET state = 'building', claim_token = ?
       WHERE state = 'queued' AND EXISTS (SELECT 1 FROM publication_operations p WHERE p.id = hosted_staging_jobs.operation_id
         AND p.attempt = hosted_staging_jobs.attempt AND p.state IN ('delivering','unknown')) RETURNING *`)
@@ -66,7 +69,7 @@ export class HostedStaging {
     const object = await this.env.MEDIA.get(row.manifest_key);
     if (!object) throw new Error('missing_manifest');
     return { operationId: row.operation_id, attempt: row.attempt, hash: row.content_hash, token: row.claim_token,
-      manifest: await new Response(object.body).json() };
+      manifest: await new Response(object.body).json(), ...(mode ? { artifactMode: mode } : {}) };
   }
   async report(action: string, input: Record<string, any>) {
     if (!uuid(input.operationId) || !uuid(input.token) || !Number.isSafeInteger(input.attempt) || !hash(input.hash)) return false;
@@ -74,6 +77,19 @@ export class HostedStaging {
     if (!row || row.claim_token !== input.token || row.content_hash !== input.hash) return false;
     if (action === 'activate') {
       if (!uuid(input.versionId) || !hash(input.releaseHash)) return false;
+      if (input.baseMarker !== undefined) {
+        const base = input.baseMarker;
+        if (!base || typeof base.releaseId !== 'string' || !hash(base.hash) || !hash(base.artifactsHash)) return false;
+        const url = new URL('/__release.json', publicationTarget(this.env.PUBLICATION_TARGET).siteOrigin);
+        url.searchParams.set('base', input.token);
+        const current = await this.fetcher(url, {
+          redirect: 'manual', cache: 'no-store',
+          headers: { 'CF-Access-Client-Id': this.env.STAGING_SITE_ACCESS_ID!, 'CF-Access-Client-Secret': this.env.STAGING_SITE_ACCESS_SECRET! },
+        });
+        if (!current.ok || !current.headers.get('Content-Type')?.includes('application/json')) return false;
+        const marker = await current.json() as { releaseId: string; hash: string; artifactsHash?: string };
+        if (marker.releaseId !== base.releaseId || marker.hash !== base.hash || marker.artifactsHash !== base.artifactsHash) return false;
+      }
       // Exactly one permit. A repeated request cannot activate an old build again.
       return Boolean(await this.env.DB.prepare(`UPDATE hosted_staging_jobs SET state = 'activating', version_id = ?, release_hash = ?
         WHERE operation_id = ? AND attempt = ? AND claim_token = ? AND state = 'building' RETURNING operation_id`)

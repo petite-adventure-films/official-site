@@ -1,4 +1,5 @@
 ---
+import { publicationDate } from '@/lib/publication-date';
 import { publicationKey } from '@/lib/publication-key';
 import PostLayout from '@layouts/PostLayout.astro';
 import EventArchiveLinks from '@components/EventArchiveLinks.astro';
@@ -14,7 +15,7 @@ export async function upcomingEvents() {
   return { groupedEvents, latestEvents: getLatestEvents(groupedEvents) };
 }
 export async function getPublicationKey() {
-  return publicationKey({ latest: await upcomingEvents(), year: new Date().getFullYear() });
+  return publicationKey({ latest: await upcomingEvents(), year: publicationDate().getFullYear() });
 }
 const { groupedEvents, latestEvents } = await upcomingEvents();
 ---

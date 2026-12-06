@@ -1,4 +1,5 @@
 ---
+import { publicationDate } from '@/lib/publication-date';
 import PostLayout from '@layouts/PostLayout.astro';
 import ArticleHeaderTags from '@components/ArticleHeaderTags.astro';
 import ExternalLink from '@components/ExternalLink.astro';
@@ -20,7 +21,7 @@ const description = createMetaDescription(
 
 const eventYear = parseEventDate(eventSummary.date_from).getFullYear();
 const crumbs = [{ to: '/events/', name: 'イベント・上映会' }];
-if (eventYear < new Date().getFullYear()) {
+if (eventYear < publicationDate().getFullYear()) {
   crumbs.push({
     to: `/events/archive/${eventYear}/`,
     name: `${eventYear}年のイベント・上映会`,

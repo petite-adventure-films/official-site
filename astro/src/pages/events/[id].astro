@@ -1,4 +1,5 @@
 ---
+import { publicationDate } from '@/lib/publication-date';
 import { publicationKey } from '@/lib/publication-key';
 import LegacyEventPage from '@components/events/LegacyEventPage.astro';
 import CmsEventPage from '@components/events/CmsEventPage.astro';
@@ -9,7 +10,7 @@ import type { EventList, EventSummary } from '@/types/event';
 export async function getStaticPaths() {
   const grouped = (await wpGetCustom<EventList>('events')) ?? {};
   const currentEvents = Object.values(grouped).flatMap((months) => Object.values(months).flat());
-  const currentYear = new Date().getFullYear();
+  const currentYear = publicationDate().getFullYear();
   const archiveYears = Array.from({ length: currentYear - 2011 }, (_, index) =>
     String(2011 + index),
   );

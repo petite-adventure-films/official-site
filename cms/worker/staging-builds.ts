@@ -1,3 +1,4 @@
+import { readLimited, sha256 } from './services/media-files';
 import { HostedStaging, type HostedEnvironment } from './services/hosted-staging';
 
 export default {
@@ -12,6 +13,31 @@ export default {
     for (let i = 0; i < left.length; i++) difference |= left[i] ^ right[i];
     if (difference !== 0) return reply(401);
     const action = new URL(request.url).pathname.slice(1);
+    const artifact = /^artifacts\/(blobs\/[a-f0-9]{64}|releases\/[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}-[1-9][0-9]{0,8})$/.exec(action);
+    if (artifact && env.PUBLICATION_TARGET === 'migration') {
+      try {
+        const key = `publication-artifacts/v1/${artifact[1]}`;
+        if (request.method === 'GET') {
+          const object = await env.MEDIA.get(key);
+          return object
+            ? new Response(object.body, { headers: { 'Cache-Control': 'no-store', 'Content-Type': 'application/octet-stream' } })
+            : reply(404);
+        }
+        if (request.method !== 'PUT' || !request.body) return reply(404);
+        const length = Number(request.headers.get('Content-Length'));
+        if (!Number.isSafeInteger(length) || length < 1 || length > 2 * 1024 * 1024) return reply(413);
+        const existing = await env.MEDIA.get(key);
+        if (existing) {
+          await existing.body.cancel();
+          return reply(200);
+        }
+        const bytes = await readLimited(request.body, length);
+        if (bytes.byteLength !== length) return reply(400);
+        if (artifact[1].startsWith('blobs/') && await sha256(bytes) !== artifact[1].slice(6)) return reply(400);
+        await env.MEDIA.put(key, bytes);
+        return reply(201);
+      } catch { return reply(503); }
+    }
     if (request.method !== 'POST' || !['claim','activate','succeed','fail'].includes(action)) return reply(404);
     try {
       const coordinator = new HostedStaging(env);

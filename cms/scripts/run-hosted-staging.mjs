@@ -6,6 +6,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { runHostedStagingJob } from './hosted-staging-job.mjs';
+import { applyPublicationDelta } from './apply-publication-delta.mjs';
+import { HostedReleaseArtifacts } from './hosted-release-artifacts.mjs';
 import { stagingDiagnostic } from './staging-diagnostics.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
@@ -18,6 +20,9 @@ if (process.env.WRANGLER_CI_OVERRIDE_NAME && process.env.WRANGLER_CI_OVERRIDE_NA
 const exec = promisify(execFile);
 const access = { 'CF-Access-Client-Id': STAGING_SITE_ACCESS_ID, 'CF-Access-Client-Secret': STAGING_SITE_ACCESS_SECRET };
 const buildEnv = { ...process.env };
+delete buildEnv.PAF_RELEASE_BASE;
+delete buildEnv.PAF_RELEASE_BASE_MARKER;
+delete buildEnv.PAF_RELEASE_OUTPUT;
 for (const key of ['STAGING_BUILD_SECRET','STAGING_SITE_ACCESS_ID','STAGING_SITE_ACCESS_SECRET','CLOUDFLARE_API_TOKEN']) delete buildEnv[key];
 const wrangler = (...args) => exec('pnpm', ['--dir','cms','exec','wrangler',...args,'--config',target.siteConfig], {
   cwd: root, env: { ...process.env, CLOUDFLARE_ACCOUNT_ID: '53b7ac20e59cefa91e5b88831768a248', CI: '1' }, timeout: 300_000, maxBuffer: 4 * 1024 * 1024,
@@ -28,6 +33,21 @@ async function call(action, input = {}) {
     body: JSON.stringify(input), signal: AbortSignal.timeout(60_000) });
   if (!response.ok) throw Object.assign(new Error('Coordinator rejected request'), { httpStatus: response.status });
   return response.json();
+}
+const repository = new HostedReleaseArtifacts((method, key, body) =>
+  fetch(`${coordinator}/artifacts/${key}`, {
+    method, redirect: 'manual', body, headers: { Authorization: `Bearer ${STAGING_BUILD_SECRET}` },
+    signal: AbortSignal.timeout(60_000),
+  }));
+async function liveMarker() {
+  const response = await fetch(`${site}/__release.json?proof=${crypto.randomUUID()}`, {
+    redirect: 'manual', cache: 'no-store', headers: access, signal: AbortSignal.timeout(15_000),
+  });
+  if (!response.ok || !response.headers.get('content-type')?.includes('application/json'))
+    throw Error('Active release marker unavailable');
+  const marker = await response.json();
+  if (!marker.releaseId || !/^[a-f0-9]{64}$/.test(marker.hash)) throw Error('Invalid active release marker');
+  return marker;
 }
 const identity = c => ({ operationId: c.operationId, attempt: c.attempt, hash: c.hash, token: c.token });
 const uuid = v => typeof v === 'string' && /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(v);
@@ -47,13 +67,34 @@ try {
     async prepare(c) {
       scratch = await mkdtemp(join(tmpdir(),'paf-hosted-staging-'));
       const input = join(scratch, 'manifest.json');
-      await writeFile(input, JSON.stringify(c.manifest), { mode: 0o600 });
+      const artifactMode = c.artifactMode ?? 'legacy';
+      if (!['legacy', 'seed', 'incremental'].includes(artifactMode) ||
+          (artifactMode !== 'legacy' && process.env.PUBLICATION_TARGET !== 'migration'))
+        throw Error('Unexpected release artifact mode');
+      if (Boolean(c.manifest.delta) !== (artifactMode === 'incremental'))
+        throw Error('unexpected_candidate_for_artifact_mode');
+      const env = { ...buildEnv };
+      let previous;
+      let baseMarker;
+      if (artifactMode === 'incremental') {
+        baseMarker = await liveMarker();
+        const directory = join(scratch, 'previous');
+        previous = await repository.restore(baseMarker, directory);
+        env.PAF_RELEASE_BASE = directory;
+        env.PAF_RELEASE_BASE_MARKER = JSON.stringify(baseMarker);
+      }
+      const manifest = c.manifest.delta
+        ? applyPublicationDelta(await repository.restoreManifest(previous), c.manifest, baseMarker)
+        : c.manifest;
+      await writeFile(input, JSON.stringify(manifest), { mode: 0o600 });
       const { stdout } = await exec(process.execPath, ['cms/scripts/prepare-staging-release.mjs',input], {
-        cwd: root, env: buildEnv, timeout: 600_000, maxBuffer: 4 * 1024 * 1024,
+        cwd: root, env, timeout: 600_000, maxBuffer: 4 * 1024 * 1024,
       });
       const prepared = JSON.parse(stdout.trim());
       if (prepared.releaseId !== `${c.operationId}-${c.attempt}` || !/^[a-f0-9]{64}$/.test(prepared.releaseHash)) throw new Error('Invalid prepared release');
-      return prepared;
+      if (artifactMode !== 'legacy') await repository.save(prepared, input, previous);
+      console.log(JSON.stringify({ rendered: prepared.rendered.length, removed: prepared.removed.length, artifactMode }));
+      return { ...prepared, baseMarker };
     },
     async upload(prepared) {
       const { stdout } = await wrangler('versions','upload','--message',prepared.releaseId);
@@ -61,7 +102,10 @@ try {
       if (!uuid(versionId)) throw new Error('Missing uploaded version');
       return { versionId, releaseId: prepared.releaseId };
     },
-    authorizeActivation: (c, p) => call('activate', { ...identity(c), versionId: p.versionId, releaseHash: p.releaseHash }),
+    async authorizeActivation(c, p) {
+      return call('activate', { ...identity(c), versionId: p.versionId, releaseHash: p.releaseHash,
+        ...(p.baseMarker ? { baseMarker: p.baseMarker } : {}) });
+    },
     activate: p => wrangler('versions','deploy',`${p.versionId}@100`,'--yes','--message',p.releaseId),
     async verify(c,p) {
       const { stdout } = await wrangler('deployments','list','--json');
@@ -72,7 +116,7 @@ try {
       });
       if (!response.ok) throw new Error('Release marker unavailable');
       const marker = await response.json();
-      if (marker.releaseId !== p.releaseId || marker.hash !== p.releaseHash) throw new Error('Release marker mismatch');
+      if (marker.releaseId !== p.releaseId || marker.hash !== p.releaseHash || marker.artifactsHash !== p.artifactsHash) throw new Error('Release marker mismatch');
       return { versionId:p.versionId, releaseHash:p.releaseHash, deploymentId:latest.id };
     },
     succeed: (c,receipt) => call('succeed', { ...identity(c), ...receipt }),
