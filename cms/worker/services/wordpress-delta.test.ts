@@ -1,3 +1,5 @@
+import { linkImportedRoute } from './imported-routes';
+import { PublicationUrls } from './publication-urls';
 import { readFile, readdir } from 'node:fs/promises';
 import { unstable_splitSqlQuery } from 'wrangler';
 import { beforeEach, afterEach, expect, test } from 'vitest';
@@ -119,15 +121,18 @@ test('preflight is read-only; updates/additions retain originals and stable repl
   expect([...dates.values()]).toEqual(['2020-01-01T00:00:00.000Z']);
 });
 test('status change stays private, missing input is not deletion, source history retained', async () => {
-  const result = await run([row(1, 'private')], true);
+  await run([row(2, 'draft')], true);
+  const result = await run([row(2, 'private')], true);
   expect(result.summary.statusChanged).toBe(1);
   expect(
     (await fixture.db
-      .prepare('SELECT source_status FROM wordpress_current_imports')
+      .prepare(
+        'SELECT source_status FROM wordpress_current_imports WHERE source_id=2',
+      )
       .first())!.source_status,
   ).toBe('private');
   expect(await count('wordpress_article_updates')).toBe(1);
-  expect((await run([row(2)], true)).summary.missing).toBe(1);
+  expect((await run([row(1)], true)).summary.missing).toBe(1);
   expect(await count('content_drafts')).toBe(2);
   await expect(
     fixture.db.prepare('DELETE FROM wordpress_article_updates').run(),
@@ -136,7 +141,7 @@ test('status change stays private, missing input is not deletion, source history
     fixture.db
       .prepare(
         `INSERT INTO publication_operations(id,actor_id,operation_id,fingerprint,content_id,draft_version,expected_publication_version,payload,draft_snapshot,content_hash,state,created_at)
- SELECT 'op','actor','op','hash',content_id,2,0,'{}','{}','hash','ready','now' FROM wordpress_current_imports WHERE source_id=1`,
+ SELECT 'op','actor','op','hash',content_id,2,0,'{}','{}','hash','ready','now' FROM wordpress_current_imports WHERE source_id=2`,
       )
       .run(),
   ).rejects.toThrow();
@@ -259,7 +264,7 @@ test('capture, source hash, duplicate rows and changed origin route are rejected
   const moved = row(1, 'publish', 'new');
   moved.source.path = '/new/';
   await expect(run([moved], true)).rejects.toThrow(
-    'route_reconciliation_required',
+    'original_route_registration_required',
   );
   const bytes = JSON.stringify({
     schemaVersion: 'wordpress-delta/v1',
@@ -339,4 +344,76 @@ test('same URL with changed bytes stops until source ledger is reconciled', asyn
     'media_source_reconciliation_required',
   );
   expect(await count('wordpress_article_updates')).toBe(0);
+});
+
+test('changed source URL retains old route, atomically adds alias, and replays', async () => {
+  const prior = await fixture.db
+    .prepare(
+      'SELECT content_id,row_sha256 FROM wordpress_article_imports WHERE source_id=1',
+    )
+    .first<{ content_id: string; row_sha256: string }>();
+  await linkImportedRoute(fixture.db, 1, prior!.row_sha256, true);
+  const moved = row(1, 'publish', 'new');
+  moved.source.path = '/renamed-source/';
+  moved.candidate.slug = 'renamed-source';
+  expect((await run([moved], true)).summary.applied).toBe(1);
+  const plan = await new PublicationUrls(fixture.db).plan(
+    prior!.content_id,
+    'local-blog/renamed-source',
+  );
+  expect(plan.redirects).toContainEqual({
+    from: '/source-1/',
+    to: '/renamed-source/',
+  });
+  expect((await run([moved], true)).summary.applied).toBe(0);
+  const current = await fixture.db
+    .prepare(
+      'SELECT row_sha256 FROM wordpress_current_imports WHERE source_id=1',
+    )
+    .first<{ row_sha256: string }>();
+  expect(
+    (await linkImportedRoute(fixture.db, 1, current!.row_sha256, true))
+      .old_slug,
+  ).toBe('local-blog/source-1');
+});
+test('initially private record can acquire a public route without publishing', async () => {
+  await run([row(2, 'private')], true);
+  expect((await run([row(2, 'publish')], true)).summary.applied).toBe(1);
+  expect(
+    await fixture.db
+      .prepare('SELECT 1 FROM wordpress_route_links WHERE source_id=2')
+      .first(),
+  ).not.toBeNull();
+  expect(await count('publication_state')).toBe(0);
+});
+test('failure adding a changed route rolls back article and provenance together', async () => {
+  const prior = await fixture.db
+    .prepare(
+      'SELECT content_id,row_sha256 FROM wordpress_article_imports WHERE source_id=1',
+    )
+    .first<{ content_id: string; row_sha256: string }>();
+  await linkImportedRoute(fixture.db, 1, prior!.row_sha256, true);
+  await fixture.db
+    .prepare(
+      "CREATE TRIGGER interrupt_route BEFORE INSERT ON wordpress_route_aliases BEGIN SELECT RAISE(ABORT,'injected_route_failure'); END",
+    )
+    .run();
+  const moved = row(1, 'publish', 'new');
+  moved.source.path = '/renamed-source/';
+  moved.candidate.slug = 'renamed-source';
+  await expect(run([moved], true)).rejects.toThrow('delta_write_conflict');
+  expect(await count('wordpress_article_updates')).toBe(0);
+  const draft = await fixture.db
+    .prepare('SELECT version,payload FROM content_drafts WHERE id=?')
+    .bind(prior!.content_id)
+    .first<{ version: number; payload: string }>();
+  expect(draft!.version).toBe(1);
+  expect(JSON.parse(draft!.payload).slug).toBe('source-1');
+  expect(
+    await fixture.db
+      .prepare(
+        "SELECT 1 FROM event_url_owners WHERE slug='local-blog/renamed-source'",
+      )
+      .first(),
+  ).toBeNull();
 });

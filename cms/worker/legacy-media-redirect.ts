@@ -22,10 +22,12 @@ export async function legacyMediaRedirect(
   if (!path) return reply(404);
   if (!['GET', 'HEAD'].includes(request.method)) return reply(405);
   try {
+    const current=await env.DB.prepare("SELECT 1 FROM sqlite_master WHERE name='wordpress_current_media_sources'").bind().first();
+    const sources=current?'wordpress_current_media_sources':'wordpress_media_sources';
     const row = await env.DB.prepare(
       `SELECT m.asset_id, m.sha256, u.asset_json
       FROM wordpress_media_routes r
-      JOIN wordpress_media_sources s ON s.source_url=r.source_url
+      JOIN ${sources} s ON s.source_url=r.source_url
       JOIN wordpress_media_objects m ON m.sha256=s.sha256
       JOIN media_uploads u ON u.id=m.asset_id
       WHERE r.path=? AND m.state='confirmed'

@@ -1,3 +1,4 @@
+import { activePublicationReads } from './active-publications';
 import { bodyAssetReferences } from '../../../packages/content-schema/body-media';
 import { legacyBlogMetadata } from './legacy-blog';
 import { newsArchivePath } from '../../../packages/content-schema/publication-paths';
@@ -16,15 +17,26 @@ import { publishedImportedRoutes } from './imported-routes';
 import { importedPublicationDates } from './imported-publication-dates';
 
 export async function buildPublicationManifest(db: Database, media: MediaBucket | undefined, delivery: Delivery) {
+  db = await activePublicationReads(db);
+  const isWithdrawal=delivery.action==='withdraw';
+  const withdrawalTable=await db.prepare("SELECT 1 FROM sqlite_master WHERE name='publication_withdrawals'").first();
+  const withdrawals=withdrawalTable ? (await db.prepare('SELECT content_id,source_id,paths FROM publication_withdrawals').all<{content_id:string;source_id:number|null;paths:string}>()).results.filter(r=>r.content_id!==delivery.contentId) : [];
+  if(isWithdrawal) {
+    const frozen=(delivery.routes as typeof delivery.routes & {withdrawal?:{sourceId:number|null;paths:string[]}}).withdrawal;
+    if(!frozen || !Array.isArray(frozen.paths) || !frozen.paths.length) throw Error('missing_withdrawal_plan');
+    withdrawals.push({content_id:delivery.contentId,source_id:frozen.sourceId,paths:JSON.stringify(frozen.paths)});
+  }
+  const withdrawn=withdrawals.map(r=>({contentId:r.content_id,sourceId:r.source_id,paths:JSON.parse(r.paths) as string[]}));
   const imported = new Map((await publishedImportedRoutes(db, delivery.contentId)).map(r => [r.contentId, r]));
   const dates = await importedPublicationDates(db, delivery.contentId);
   const snapshot = await exportPublishedEvents(db, dates);
   const available = await tags(db);
   const operation = await db.prepare('SELECT created_at FROM publication_operations WHERE id = ?').bind(delivery.operationId).first<{ created_at: string }>();
-  if (delivery.payload.type === 'event') {
+  if (!isWithdrawal && delivery.payload.type === 'event') {
     snapshot.events = [...snapshot.events.filter(event => event.id !== delivery.contentId),
       { id: delivery.contentId, publishedAt: dates.get(delivery.contentId) ?? operation!.created_at, payload: delivery.payload, ...(imported.has(delivery.contentId) ? { imported: imported.get(delivery.contentId)! } : {}) }];
   }
+  if(isWithdrawal) snapshot.events=snapshot.events.filter(event=>event.id!==delivery.contentId);
   snapshot.filmTags = available.filmTags.filter(tag => snapshot.events.some(e => e.payload.filmTagIds.includes(tag.id))).map(({ id, name }) => ({ id, name }));
   snapshot.eventTags = available.eventTags.filter(tag => snapshot.events.some(e => e.payload.eventTagIds.includes(tag.id))).map(({ id, name }) => ({ id, name }));
   const redirects = [];
@@ -45,7 +57,7 @@ export async function buildPublicationManifest(db: Database, media: MediaBucket 
     blogs.push({ ...(imported.has(row.content_id) ? { imported: imported.get(row.content_id)! } : {}), path: routes.canonicalPath, content, publishedAt: legacy?.publishedAt ?? dates.get(row.content_id) ?? row.published_at, ...(legacy ? { legacy } : {}) });
     redirects.push(...routes.redirects);
   }
-  if (delivery.payload.type === 'blog') {
+  if (!isWithdrawal && delivery.payload.type === 'blog') {
     const legacy = await legacyBlogMetadata(db, delivery.contentId);
     blogs.push({ ...(imported.has(delivery.contentId) ? { imported: imported.get(delivery.contentId)! } : {}), path: delivery.routes.canonicalPath, content: delivery.payload.content, publishedAt: legacy?.publishedAt ?? dates.get(delivery.contentId) ?? operation!.created_at, ...(legacy ? { legacy } : {}) });
     redirects.push(...delivery.routes.redirects);
@@ -63,7 +75,7 @@ export async function buildPublicationManifest(db: Database, media: MediaBucket 
     articles.push({ ...(imported.has(row.content_id) ? { imported: imported.get(row.content_id)! } : {}), type: row.type, path: routes.canonicalPath, content, publishedAt: dates.get(row.content_id) ?? row.published_at });
     redirects.push(...routes.redirects);
   }
-  if (isArticleType(delivery.payload.type) && 'content' in delivery.payload) {
+  if (!isWithdrawal && isArticleType(delivery.payload.type) && 'content' in delivery.payload) {
     articles.push({ ...(imported.has(delivery.contentId) ? { imported: imported.get(delivery.contentId)! } : {}), type: delivery.payload.type, path: delivery.routes.canonicalPath, content: delivery.payload.content, publishedAt: dates.get(delivery.contentId) ?? operation!.created_at });
     redirects.push(...delivery.routes.redirects);
   }
@@ -95,5 +107,5 @@ export async function buildPublicationManifest(db: Database, media: MediaBucket 
     if (bytes.byteLength !== original.sizeBytes || await sha256(bytes) !== original.sha256) throw new Error('invalid_blog_asset');
     assets.push({ id, extension, bytes: Buffer.from(bytes).toString('base64') });
   }
-  return { delivery, snapshot, redirects, blogs, articles, assets };
+  return { delivery, snapshot, redirects, blogs, articles, assets, ...(withdrawn.length ? {withdrawn} : {}) };
 }

@@ -18,6 +18,7 @@ export async function registerMedia({
   readBytes,
   limit = Infinity,
   concurrency = 32,
+  objectsOnly = false,
 }) {
   check(
     report.schemaVersion === 'wordpress-media-usage-verification/v1',
@@ -213,6 +214,7 @@ export async function registerMedia({
       storedAssets.get(asset.id) === JSON.stringify(asset),
       'asset_readback_mismatch',
     );
+  if (objectsOnly) return {assets:[...confirmed.values()], complete:processed===objects.size};
   const oldSources = new Map(
     (
       await db.prepare('SELECT * FROM wordpress_media_sources').all()

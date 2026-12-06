@@ -1,3 +1,4 @@
+import { withdrawnSourceIds } from './withdrawn-sources';
 import { releasedCmsArticles } from './released-cms-articles';
 import { releasedEventSummaries } from './released-cms-events';
 import snapshotData from '../../data/wordpress-export.json';
@@ -39,7 +40,16 @@ type WordPressSnapshot = {
   };
 };
 
-const snapshot = snapshotData as WordPressSnapshot;
+const withdrawn = withdrawnSourceIds();
+const snapshot = {
+  ...snapshotData,
+  content: Object.fromEntries(
+    Object.entries(snapshotData.content).map(([key, rows]) => [
+      key,
+      Array.isArray(rows) ? rows.filter((row) => !withdrawn.has(row.id)) : rows,
+    ]),
+  ),
+} as WordPressSnapshot;
 const LEGACY_WORKSHOP_REPORT_TAG_ID = 5026;
 const blogs = snapshot.content.blogs.map(({ recommended, tag_ids: legacyTagIds, ...blog }) => ({
   ...blog,
