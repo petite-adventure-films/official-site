@@ -27,7 +27,13 @@ export class PublicationUrls {
     if (owner && owner.content_id !== contentId) throw new PublicationUrlConflict('url_reserved');
     const previous = await this.db.prepare('SELECT slug FROM event_url_owners WHERE content_id = ? ORDER BY slug').bind(contentId).all<{ slug: string }>();
     return { canonicalPath, redirects: previous.results.filter(row => row.slug !== slug)
-      .map(row => ({ from: path(row.slug), to: canonicalPath })) };
+      .flatMap(row => {
+        const from = path(row.slug);
+        // Static Assets only normalizes slashes for existing HTML. An old URL
+        // has no HTML after migration, so both spellings need an explicit route.
+        return (from.endsWith('/') ? [from, from.slice(0, -1)] : [from])
+          .map(source => ({ from: source, to: canonicalPath }));
+      }) };
   }
   async resolve(slug: string): Promise<{ kind: 'page' | 'redirect'; path: string; contentId: string } | null> {
     eventPath(slug);

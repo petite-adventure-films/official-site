@@ -19,6 +19,18 @@ test('rejects unsafe redirects', () => {
   assert.throws(() => validateStagingManifest(manifest));
 });
 
+test('accepts slashless old URLs only as local redirect sources', () => {
+  const manifest = eventManifest();
+  manifest.redirects = [{ from: '/events/123', to: '/events/review-event/' }];
+  assert.doesNotThrow(() => validateStagingManifest(manifest));
+  for (const from of ['//other.example', '/events/123?x=1', '/events/*', '/events/123#fragment', '/events/a b']) {
+    const copy = structuredClone(manifest); copy.redirects[0].from = from;
+    assert.throws(() => validateStagingManifest(copy));
+  }
+  manifest.redirects[0].to = '/events/review-event';
+  assert.throws(() => validateStagingManifest(manifest));
+});
+
 test('continues to accept blog and news candidates and rejects missing routes', () => {
   for (const [type, path] of [['blog', '/blog-review/'], ['news', '/news/#cms-bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb']]) {
     const m = eventManifest(); m.delivery.payload = { type, content: { title: 'Article' } };

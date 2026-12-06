@@ -53,7 +53,7 @@ test('draft changes and preparation do not change the current URL; confirmation 
   expect(await urls.resolve('B')).toBeNull();
   await save('not-published', id);
   const delivery = adapter(); await service.deliver(op.id, delivery);
-  expect(delivery.deploy.mock.calls[0][0].routes).toEqual({ canonicalPath: '/events/B/', redirects: [{ from: '/events/A/', to: '/events/B/' }] });
+  expect(delivery.deploy.mock.calls[0][0].routes).toEqual({ canonicalPath: '/events/B/', redirects: [{ from: '/events/A/', to: '/events/B/' }, { from: '/events/A', to: '/events/B/' }] });
   expect(await urls.resolve('A')).toMatchObject({ kind: 'redirect', path: '/events/B/' });
   expect(await urls.resolve('B')).toMatchObject({ kind: 'page' });
   expect(await urls.resolve('not-published')).toBeNull();
@@ -66,7 +66,9 @@ test('A → B → C → A has no chains or loops and retains ownership beyond th
   await save('A', id); const op = await prepare(id);
   const delivery = adapter(); await service.deliver(op.id, delivery);
   expect(delivery.deploy.mock.calls[0][0].routes).toEqual({ canonicalPath: '/events/A/', redirects: [
-    { from: '/events/B/', to: '/events/A/' }, { from: '/events/C/', to: '/events/A/' }, { from: '/events/D/', to: '/events/A/' },
+    { from: '/events/B/', to: '/events/A/' }, { from: '/events/B', to: '/events/A/' },
+    { from: '/events/C/', to: '/events/A/' }, { from: '/events/C', to: '/events/A/' },
+    { from: '/events/D/', to: '/events/A/' }, { from: '/events/D', to: '/events/A/' },
   ] });
   expect(await urls.resolve('A')).toMatchObject({ kind: 'page' });
   for (const slug of ['B', 'C', 'D']) expect(await urls.resolve(slug)).toMatchObject({ kind: 'redirect', path: '/events/A/' });
@@ -117,7 +119,7 @@ test('DB insertion rejects a URL reserved after the service read and concurrent 
 test('Unicode paths are encoded once and exact case is preserved without silently renaming inputs', async () => {
   const id = await publish('上映会');
   await save('Another', id); const op = await prepare(id); const delivery = adapter(); await service.deliver(op.id, delivery);
-  expect(delivery.deploy.mock.calls[0][0].routes.redirects).toEqual([{ from: '/events/%E4%B8%8A%E6%98%A0%E4%BC%9A/', to: '/events/Another/' }]);
+  expect(delivery.deploy.mock.calls[0][0].routes.redirects).toEqual([{ from: '/events/%E4%B8%8A%E6%98%A0%E4%BC%9A/', to: '/events/Another/' }, { from: '/events/%E4%B8%8A%E6%98%A0%E4%BC%9A', to: '/events/Another/' }]);
   expect(await urls.resolve('another')).toBeNull();
   const same = await prepare(id); expect(same.state).toBe('noop');
   expect(await service.history(id)).toHaveLength(2);
