@@ -124,6 +124,30 @@ test('Unicode paths are encoded once and exact case is preserved without silentl
   const same = await prepare(id); expect(same.state).toBe('noop');
   expect(await service.history(id)).toHaveLength(2);
 });
+
+test('plans a full release in bounded reads with the same redirects and reservations as a single article', async () => {
+  const first = await publish('上映会');
+  await publish('開催案内', first);
+  await publish('final', first);
+  const second = await publish('Another');
+  const targets = [
+    { contentId: first, slug: 'final' },
+    ...Array.from({ length: 499 }, (_, index) => ({ contentId: `fixture-${index}`, slug: `event-${index}` })),
+    { contentId: second, slug: 'Another' },
+  ];
+  const prepare = vi.fn((sql: string) => fixture.db.prepare(sql));
+  const batched = new PublicationUrls({ prepare });
+  const plans = await batched.planMany(targets);
+  expect(prepare).toHaveBeenCalledTimes(2);
+  expect(plans.size).toBe(targets.length);
+  expect(plans.get(first)).toEqual(await urls.plan(first, 'final'));
+  expect(plans.get(second)).toEqual(await urls.plan(second, 'Another'));
+  expect(plans.get('fixture-0')).toEqual({ canonicalPath: '/events/event-0/', redirects: [] });
+  for (const slug of ['Another', '18010']) {
+    await expect(batched.planMany([{ contentId: first, slug }])).rejects.toThrow('url_reserved');
+  }
+  await expect(batched.planMany([{ contentId: first, slug: 'archive' }])).rejects.toThrow('invalid_slug');
+});
 test('migration preserves retained URLs and refuses dispatch of old operations without a frozen route plan', async () => {
   const old = await createWorkerFixture();
   try {
