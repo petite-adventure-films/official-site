@@ -1,0 +1,98 @@
+{
+  "schemaVersion": "wordpress-rehearsal-handoff/v1",
+  "files": [
+    {
+      "path": "exceptions-final-c-20261128.json",
+      "bytes": 29585956,
+      "sha256": "c84c529cd89af07efbc7755789da435ecc4d31e80c013dac84c05627a41a295d"
+    },
+    {
+      "path": "articles-all-20261204.json",
+      "bytes": 82666,
+      "sha256": "ac6f8e556da6b9cacd5053b693e624c19aa67e8a55fc037aac3c1440cc1b8a22"
+    },
+    {
+      "path": "articles-all-replay-20261204.json",
+      "bytes": 82666,
+      "sha256": "3a0923d43141d3bfbcf5a9069193d7c1a8945eb4eb392275a2addaf83b205249"
+    },
+    {
+      "path": "rehearsal-before-all-20261204.sql",
+      "bytes": 12296113,
+      "sha256": "3a85b0300333af42cfb4c76d10a829850a8ed528f2ab4c8a0744d9a93c842442"
+    },
+    {
+      "path": "rehearsal-after-all-retry-20261204.sql",
+      "bytes": 37932892,
+      "sha256": "1979c4f3088fcc59c18bf52a8e38bcdb7aef4cf0b999feda8e75ad0580b78984"
+    },
+    {
+      "path": "rehearsal-audit-20261204.json",
+      "bytes": 655,
+      "sha256": "9ac6a708c336aee7f48f7dfbe5072b5d39f5abd3a67c2dbc2c541641f1621ae3"
+    },
+    {
+      "path": "rehearsal-handoff-audit-20261206.json",
+      "bytes": 655,
+      "sha256": "9ac6a708c336aee7f48f7dfbe5072b5d39f5abd3a67c2dbc2c541641f1621ae3"
+    },
+    {
+      "path": "publication-before-20261205.sql",
+      "bytes": 37975595,
+      "sha256": "e6baaa6e7bea487b35f75873cd705bca1d25650a68e866acbc1433865a8ee88b"
+    },
+    {
+      "path": "publication-after-20261205.sql",
+      "bytes": 38086280,
+      "sha256": "27376dfe41d8411023435cec722d93e36a1a13f4b40068b26e5102aa76013e3f"
+    },
+    {
+      "path": "publication-audit-20261205.json",
+      "bytes": 1518,
+      "sha256": "2b5d8bd8faaafb90e481acf060408e687253b9c77485a401200a4a468241ab77"
+    },
+    {
+      "path": "publication-http-20261205.json",
+      "bytes": 1496,
+      "sha256": "0dd761c90b4ae65ec4b542cd71686fd0f593fdb7dc686f8dba0d289a99c73043"
+    },
+    {
+      "path": "publication-actions-runs-20261205.json",
+      "bytes": 2540,
+      "sha256": "6c4c9a4915105869cc7e8e19aeaeb846a7bb6368a6174c24a030b270279b498f"
+    }
+  ],
+  "mediaManifestSha256": "74158777b96c2cccd649a21e9f9ca1e6fde4b5ba7d1a0ebd647bcee5d789e69e",
+  "sourceCommit": "5b3e086e923b0ee22bf37f8b03494b9d06e0154a",
+  "manifestSha256": "3633aae444baab6ecb129db1ef79ec344f82479882aa690c2b9ef37e959de869",
+  "checks": {
+    "allFileBytesMatch": true,
+    "replayMappingsEqual": true,
+    "offlineImportAudit": {
+      "schemaVersion": "wordpress-article-audit/v1",
+      "total": 864,
+      "byType": {
+        "event": 236,
+        "news": 246,
+        "blog": 338,
+        "video": 21,
+        "pressCoverage": 23
+      },
+      "bySourceStatus": {
+        "publish": 837,
+        "private": 24,
+        "draft": 3
+      },
+      "existingUnchanged": 5,
+      "unrelatedTablesUnchanged": 17,
+      "publicationCount": 0,
+      "reportHash": "c84c529cd89af07efbc7755789da435ecc4d31e80c013dac84c05627a41a295d",
+      "beforeHash": "3a85b0300333af42cfb4c76d10a829850a8ed528f2ab4c8a0744d9a93c842442",
+      "afterHash": "1979c4f3088fcc59c18bf52a8e38bcdb7aef4cf0b999feda8e75ad0580b78984",
+      "restoredIntegrity": true,
+      "foreignKeyViolations": 0
+    },
+    "recordedNonpublicPublished": 0
+  },
+  "scope": "Historical rehearsal evidence; no new remote import/publication or remote restore."
+}
