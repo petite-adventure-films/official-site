@@ -6,7 +6,10 @@ import { buildPublicationManifest } from '../services/publication-manifest';
 
 export const stagingCmsOrigin = 'https://paf-cms-staging.petiteadventurefilms2.workers.dev';
 const stagingSiteOrigin = 'https://paf-site-staging.petiteadventurefilms2.workers.dev';
-type Fetcher = { fetch(request: Request): Promise<Response> };
+type Fetcher = {
+  fetch(request: Request): Promise<Response>;
+  enqueue?(delivery: Delivery, serialized: string): Promise<Response>;
+};
 export function stagingRunner(url: string, secret: string): Fetcher | null {
   let endpoint: URL;
   try { endpoint = new URL(url); } catch { return null; }
@@ -48,15 +51,17 @@ export class CloudflareStagingPublication implements PublicationDelivery {
   ) { this.localSiteOrigin = publicationTarget(target).siteOrigin; }
 
   async deploy(delivery: Delivery): Promise<DeliveryResult> {
-    let manifest;
+    let serialized;
     try {
-      manifest = await buildPublicationManifest(this.db, this.media, delivery, this.target);
+      serialized = JSON.stringify(await buildPublicationManifest(this.db, this.media, delivery, this.target));
     } catch {
       return { ...this.identity(delivery), status: 'failed', receipt: 'snapshot-validation-failed' };
     }
-    const response = await this.runner.fetch(new Request('https://publication-runner/deploy', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(manifest),
-    }));
+    const response = this.runner.enqueue
+      ? await this.runner.enqueue(delivery, serialized)
+      : await this.runner.fetch(new Request('https://publication-runner/deploy', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: serialized,
+      }));
     if (!response.ok) return unknown;
     return this.inspect(delivery);
   }
