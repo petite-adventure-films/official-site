@@ -9,6 +9,7 @@ import {
 import { dirname, resolve, sep, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { build } from 'esbuild';
+import { retryingRouteReads } from './retrying-route-reads.mjs';
 
 // No caller-supplied target: this CLI only opens the dedicated migration bindings.
 let proxy, runtime, failureOutput;
@@ -75,10 +76,11 @@ try {
     remoteBindings: true,
   });
   const result = await registerImportedRoutes({
-    db: proxy.env.DB,
+    db: retryingRouteReads(proxy.env.DB),
     bytes,
     apply,
     limit: apply ? Number(options[2]) : 0,
+    progress: value => { phase = value; console.error(JSON.stringify({ phase })); },
   });
   await writeFile(
     output,

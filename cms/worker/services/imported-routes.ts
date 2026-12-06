@@ -38,19 +38,37 @@ export async function linkImportedRoute(db: Database, sourceId: number, expected
   return { ...link, existing: Boolean(previous) };
 }
 
-export async function registerImportedRoutes({ db, bytes, apply, limit }: { db: Database; bytes: string; apply: boolean; limit: number }) {
+export async function registerImportedRoutes({ db, bytes, apply, limit, progress = () => {} }: { db: Database; bytes: string; apply: boolean; limit: number; progress?: (phase: string) => void }) {
   const requests: unknown = JSON.parse(bytes);
   if (!Array.isArray(requests) || !requests.length || requests.some(r => !r ||
     !Number.isSafeInteger(r.sourceId) || r.sourceId < 1 || !/^[a-f0-9]{64}$/.test(r.rowHash)) ||
     new Set(requests.map(r => r.sourceId)).size !== requests.length ||
     (apply && (!Number.isSafeInteger(limit) || limit < 1 || limit > requests.length))) throw Error('invalid_route_registration_input');
   // Validate the entire requested set before any mutation; triggers recheck races.
-  const plans = [];
-  for (const request of requests) plans.push(await linkImportedRoute(db, request.sourceId, request.rowHash));
+  const plans: Awaited<ReturnType<typeof linkImportedRoute>>[] = new Array(requests.length);
+  let next = 0, checked = 0;
+  progress('preflight:0');
+  // Independent read-only checks use four bounded lanes. Mutations remain sequential.
+  const checks = await Promise.allSettled(Array.from({ length: Math.min(4, requests.length) }, async () => {
+    while (next < requests.length) {
+      const index = next++, request = requests[index];
+      plans[index] = await linkImportedRoute(db, request.sourceId, request.rowHash);
+      checked++;
+      if (checked % 25 === 0 || checked === requests.length) progress(`preflight:${checked}`);
+    }
+  }));
+  for (const check of checks) if (check.status === 'rejected') throw check.reason;
   const slugs = plans.map(p => p.old_slug).filter(s => s !== null);
   if (new Set(slugs).size !== slugs.length) throw Error('duplicate_imported_route');
   const mappings = [];
-  if (apply) for (const request of requests.slice(0, limit)) mappings.push(await linkImportedRoute(db, request.sourceId, request.rowHash, true));
+  if (apply) for (const plan of plans.slice(0, limit)) {
+    // Provenance and existing links are immutable. The INSERT trigger rechecks
+    // ownership, source/type/status and pending publications at commit time.
+    if (!plan.existing) await db.prepare('INSERT INTO wordpress_route_links VALUES (?, ?, ?, ?)')
+      .bind(plan.source_id, plan.content_id, plan.old_slug, plan.anchor).run();
+    mappings.push(plan);
+    if (mappings.length % 25 === 0 || mappings.length === limit) progress(`apply:${mappings.length}`);
+  }
   return { schemaVersion: 'wordpress-route-registration/v1', checked: plans.length,
     registered: mappings.filter(r => !r.existing).length, existing: mappings.filter(r => r.existing).length, mappings: apply ? mappings : plans };
 }
