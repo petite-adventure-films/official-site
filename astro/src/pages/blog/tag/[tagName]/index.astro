@@ -1,18 +1,21 @@
 ---
+import { blogListPublicationKey } from '@/lib/blog-data';
 import BlogArchivePage from '@components/blog/BlogArchivePage.astro';
 import { BLOG_META, WORKSHOP_REPORT_ARCHIVE } from '@/constants/blog';
 import { filterWorkshopReportBlog, getAllBlogPosts, paginateBlogPosts } from '@/lib/blog-data';
 import type { Blog } from '@/types/blog';
 
 export async function getStaticPaths() {
-  const posts = await getAllBlogPosts();
+  const posts = filterWorkshopReportBlog(await getAllBlogPosts());
+  const page = paginateBlogPosts(posts, 1);
   return [
     {
       params: { tagName: WORKSHOP_REPORT_ARCHIVE.slug },
       props: {
         ...WORKSHOP_REPORT_ARCHIVE,
-        ...paginateBlogPosts(filterWorkshopReportBlog(posts), 1),
+        ...page,
       },
+      cacheKey: blogListPublicationKey(posts, page.posts),
     },
   ];
 }

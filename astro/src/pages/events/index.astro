@@ -1,4 +1,5 @@
 ---
+import { publicationKey } from '@/lib/publication-key';
 import PostLayout from '@layouts/PostLayout.astro';
 import EventArchiveLinks from '@components/EventArchiveLinks.astro';
 import EventTabs from '@components/EventTabs.astro';
@@ -8,8 +9,14 @@ import type { EventList } from '@/types/event';
 
 const description =
   'ドキュメンタリー監督、早川由美子の映画上映会、講演、ワークショップなどの開催情報です。';
-const groupedEvents = (await wpGetCustom<EventList>('events')) ?? {};
-const latestEvents = getLatestEvents(groupedEvents);
+export async function upcomingEvents() {
+  const groupedEvents = (await wpGetCustom<EventList>('events')) ?? {};
+  return { groupedEvents, latestEvents: getLatestEvents(groupedEvents) };
+}
+export async function getPublicationKey() {
+  return publicationKey({ latest: await upcomingEvents(), year: new Date().getFullYear() });
+}
+const { groupedEvents, latestEvents } = await upcomingEvents();
 ---
 
 <PostLayout title="イベント・上映会" description={description}>

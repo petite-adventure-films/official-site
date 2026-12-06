@@ -1,4 +1,5 @@
 ---
+import { publicationKey } from '@/lib/publication-key';
 import PostLayout from '@layouts/PostLayout.astro';
 import ArticleHeaderTags from '@components/ArticleHeaderTags.astro';
 import ArticleContents from '@components/ArticleContents.astro';
@@ -8,18 +9,22 @@ import Video from '@components/Video.astro';
 import H3 from '@components/H3.astro';
 import JsonLd from '@components/JsonLd.astro';
 import PdfViewer from '@components/PdfViewer';
-import { wpGetDetail, wpGetList } from '@/lib/wp-api';
+import { wpGetList } from '@/lib/wp-api';
 import { getYouTubeId } from '@/lib/youtube';
 import { createMetaDescription, toPlainText } from '@/lib/seo';
 import { toIsoDate } from '@/lib/structured-data';
-import type { MediaDetail, MediaSummary } from '@/types/media';
+import type { MediaDetail } from '@/types/media';
 
 export async function getStaticPaths() {
-  const { data } = await wpGetList<MediaSummary>('media', { per_page: -1 });
-  return data.map((item) => ({ params: { id: String(item.id) } }));
+  const { data } = await wpGetList<MediaDetail>('media', { per_page: -1 });
+  return data.map((media) => ({
+    params: { id: String(media.id) },
+    props: { media },
+    cacheKey: publicationKey(media),
+  }));
 }
 
-const media = await wpGetDetail<MediaDetail>('media_detail', { pageId: Astro.params.id! });
+const { media } = Astro.props;
 if (!media) return Astro.redirect('/404/');
 const description = createMetaDescription(
   [media.media_name, media.article_title, media.article_contents || media.content].join(' '),

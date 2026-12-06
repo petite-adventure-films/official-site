@@ -1,8 +1,13 @@
 ---
+import { blogListPublicationKey } from '@/lib/blog-data';
 import BlogArchivePage from '@components/blog/BlogArchivePage.astro';
 import { BLOG_META } from '@/constants/blog';
 import { filterRecommendedBlog, getAllBlogPosts, paginateBlogPosts } from '@/lib/blog-data';
 
+export async function getPublicationKey() {
+  const posts = filterRecommendedBlog(await getAllBlogPosts());
+  return blogListPublicationKey(posts, paginateBlogPosts(posts, 1).posts);
+}
 const archive = paginateBlogPosts(filterRecommendedBlog(await getAllBlogPosts()), 1);
 ---
 

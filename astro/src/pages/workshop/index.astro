@@ -1,4 +1,5 @@
 ---
+import { publicationKey } from '@/lib/publication-key';
 import PostLayout from '@layouts/PostLayout.astro';
 import Section from '@components/Section.astro';
 import ExternalLink from '@components/ExternalLink.astro';
@@ -7,7 +8,14 @@ import GalleryImage from '@components/GalleryImage.astro';
 import PostCard from '@components/PostCard.astro';
 import { filterWorkshopReportBlog, getAllBlogPosts } from '@/lib/blog-data';
 
-const workshopPosts = filterWorkshopReportBlog(await getAllBlogPosts()).slice(0, 5);
+export async function latestWorkshopPosts() {
+  return filterWorkshopReportBlog(await getAllBlogPosts()).slice(0, 5);
+}
+export async function getPublicationKey() {
+  return publicationKey((await latestWorkshopPosts()).map(({ name, title, published, categories, film_tags }) =>
+    ({ name, title, published, categories, film_tags })));
+}
+const workshopPosts = await latestWorkshopPosts();
 
 import workshopImg1 from '@assets/images/workshop/workshop_image_1.jpg';
 import workshopImg2 from '@assets/images/workshop/workshop_image_2.jpg';

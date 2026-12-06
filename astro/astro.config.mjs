@@ -1,6 +1,7 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
 import react from '@astrojs/react';
+import { publicationPrerenderer } from './scripts/publication-prerenderer.mjs';
 import { numberedListRedirects } from './scripts/write-numbered-list-redirects.mjs';
 import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
@@ -8,14 +9,20 @@ import { fileURLToPath } from 'url';
 import path from 'path';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const site = process.env.CMS_SITE_ORIGIN || 'https://www.petiteadventurefilms.com';
+/** @type {string[]} */
+const publicationPages = [];
 
 export default defineConfig({
   output: 'static',
-  site: process.env.CMS_SITE_ORIGIN || 'https://www.petiteadventurefilms.com',
+  site,
   integrations: [
     react(),
-    numberedListRedirects(),
+    process.env.PAF_PUBLICATION_PLAN
+      ? publicationPrerenderer(process.env.PAF_PUBLICATION_PLAN, site, publicationPages)
+      : numberedListRedirects(),
     sitemap({
+      customPages: publicationPages,
       filter: (page) => {
         const pathname = new URL(page).pathname;
         return ![
