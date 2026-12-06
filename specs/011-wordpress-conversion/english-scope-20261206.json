@@ -1,4 +1,6 @@
 {
+  "migrationScopeStatus": "excluded-from-current-migration",
+  "scopeCorrection": "User clarified on 2026-12-06: only English content on petiteadventurefilms.com is in scope; en.petiteadventurefilms.com is out of scope. Retained as investigation evidence, not migration input.",
   "observedAt": "2026-12-06T03:04:59.583408+00:00",
   "sourceOrigin": "https://en.petiteadventurefilms.com",
   "scope": "public sitemap URLs and three additional linked routes; not complete WordPress/database/filesystem intake",
