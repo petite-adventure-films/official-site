@@ -1,0 +1,110 @@
+{
+  "schemaVersion": "wordpress-media-handoff-receipt/v1",
+  "createdAt": "2026-12-06T05:28:15.692907+00:00",
+  "sourceCommit": "fa18596e939b285a4084d58609f0ea28232a9c29",
+  "manifestSha256": "74158777b96c2cccd649a21e9f9ca1e6fde4b5ba7d1a0ebd647bcee5d789e69e",
+  "summary": {
+    "articles": 864,
+    "sourceUrls": 6820,
+    "assets": 6472,
+    "assetBytes": 2106889101,
+    "routes": 6496,
+    "excludedUrls": 1
+  },
+  "filesVerified": 6491,
+  "inputDigests": {
+    "public": {
+      "sha256": "802faeadecfdcf4bdd80805f7e11be6f46106d2209eee40250fcc8d8b27af2c3",
+      "bytes": 5233663
+    },
+    "intake": {
+      "sha256": "6b5d7b4fc5ca1c668841328389ccf10b07d63dae18e50e20b7e5db81a1cb1f2a",
+      "bytes": 1416484
+    },
+    "rest": {
+      "sha256": "a809c87a85d561b8256095e5421d723aa67559bb7ed8b7d04c429bd23a37f4eb",
+      "bytes": 1690047
+    },
+    "wxr_draft": {
+      "sha256": "fc743093206b3fc7b4dd05ae018cf876b8df37e317bd02d588a5b073896ffcc9",
+      "bytes": 35227
+    },
+    "wxr_private": {
+      "sha256": "263438bbd415efb61a13cc1882eea4cebacbd32cec48500d48b98ad7110047ee",
+      "bytes": 990460
+    },
+    "nonpublic_preflight": {
+      "sha256": "816e2387ea69b74be77ad4bd9392ac7d9a6b1acb46f11626d0094a0b157329ed",
+      "bytes": 2258780
+    },
+    "usage": {
+      "sha256": "5f33ffe913456a5746b16df99dd737124afe29152a7fa36e3c6753a32568dda7",
+      "bytes": 8846886
+    },
+    "verified": {
+      "sha256": "26a304214ddee13e4f2a3f7078daf2cf851db659d378aa88721e846712b4e415",
+      "bytes": 4767622
+    },
+    "registered": {
+      "sha256": "3df9862dc9fa451d3db1652fd9263c7da8f9ad2f312a8c97141be553a7d9b4c7",
+      "bytes": 5730328
+    },
+    "asset_map": {
+      "sha256": "aca4a69d2499a7db71ebbe4c2aa733fb2ede11d9dfdd7da61a9b6f608d21f040",
+      "bytes": 7633871
+    },
+    "converted": {
+      "sha256": "c84c529cd89af07efbc7755789da435ecc4d31e80c013dac84c05627a41a295d",
+      "bytes": 29585956
+    },
+    "database": {
+      "sha256": "238f08a0b225f87e7e9bda31d5969ef2c7f3cb5df2b20599fc202e8bc55f7a22",
+      "bytes": 39577157
+    },
+    "remote_audit": {
+      "sha256": "486fc18ee3e5601e9cb05cad6018830a8f9cdb1c1f9a383bbfab9c5cb1bb2f8c",
+      "bytes": 1262099
+    },
+    "http_audit": {
+      "sha256": "9931dbb931e9d58e029be84c915af8748d6813469a1fca4e648edee5680b5860",
+      "bytes": 290
+    },
+    "acquisition": {
+      "sha256": "64553f87f4911d2844ccac3284eba4a1cfe7986f7b0dcc09c90f04b155c4879b",
+      "bytes": 783502
+    },
+    "acquisition_retry": {
+      "sha256": "ff49eb00ebe4591fec7fca9dd076d1d1839c284ffcc6b13807016707e807427b",
+      "bytes": 3139
+    },
+    "transfer": {
+      "sha256": "259a2b574ac7c01942eb4eee3b81739e054adfc7e5920a11169c771097556d3e",
+      "bytes": 10553192
+    },
+    "decisions": {
+      "sha256": "372b10a03021a4c677f8ee6e84c7889fef8f6b91648787083f6432fd12ab9060",
+      "bytes": 5064
+    },
+    "verifier": {
+      "sha256": "05bc69d8236d745d9a0250dd42bda963909b3dca9eb7a54c47965bc1496ec347",
+      "bytes": 12473
+    }
+  },
+  "checks": {
+    "inputHashChain": true,
+    "databaseIntegrity": true,
+    "databaseAssetAndSourceEquality": true,
+    "routeEquality": true,
+    "importedOriginalRowsEqual": true,
+    "candidateAssetReferencesExist": true,
+    "allLocalAssetBytesMatch": true,
+    "portableVerification": true,
+    "privatePermissions": true
+  },
+  "remoteEvidence": {
+    "httpVerifiedAt": "2026-12-06T05:13:41.742Z",
+    "repeatedForHandoff": false
+  },
+  "handoffOnly": true,
+  "independentBackupCompleted": false
+}
