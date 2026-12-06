@@ -1,0 +1,54 @@
+{
+  "schemaVersion": "wordpress-input-delta-evidence/v1",
+  "hashes": {
+    "public-20261125.json": "802faeadecfdcf4bdd80805f7e11be6f46106d2209eee40250fcc8d8b27af2c3",
+    "public-20261206-delta.json": "c140d874c7d524ce764a45b4f5d606c202bd1e7825a71288221b71d2d5ebc859",
+    "nonpublic-intake-20261127.json": "6b5d7b4fc5ca1c668841328389ccf10b07d63dae18e50e20b7e5db81a1cb1f2a",
+    "exceptions-final-c-20261128.json": "c84c529cd89af07efbc7755789da435ecc4d31e80c013dac84c05627a41a295d",
+    "input-public-delta-final-20261206.json": "b634f5801f37621f206128df77bed6e2ea06122c4c54bcbd35ee504ac0d82006",
+    "input-coverage-delta-final-20261206.json": "fdb534d26fcebc07f38a6935972fb5ee82bd752367ab20c2d63e8484ce5c0e40"
+  },
+  "publicComparison": {
+    "before": 837,
+    "after": 837,
+    "added": 0,
+    "changed": 0,
+    "metadataOnly": 0,
+    "unchanged": 837,
+    "notObserved": 0,
+    "notCompared": 0,
+    "stateChanged": 0,
+    "taxonomies": "unchanged"
+  },
+  "coverageComparison": {
+    "before": 864,
+    "after": 837,
+    "added": 0,
+    "changed": 0,
+    "metadataOnly": 0,
+    "unchanged": 837,
+    "notObserved": 0,
+    "notCompared": 27,
+    "stateChanged": 0,
+    "taxonomies": "notCompared"
+  },
+  "latestPublicSource": {
+    "type": "wordpress-rest-api",
+    "baseUrl": "https://www.petiteadventurefilms.com/wp/wp-json/wp/v2",
+    "exportedAt": "2026-12-06T03:26:33.342Z"
+  },
+  "originalToConversion": {
+    "public": 837,
+    "nonpublic": 27,
+    "total": 864,
+    "missing": 0,
+    "extra": 0,
+    "duplicates": 0,
+    "rawAndStatusMatch": true
+  },
+  "limitations": [
+    "Private 27 records were not reacquired in this run.",
+    "No synchronization write or publication performed.",
+    "Attachment byte changes at identical URLs are not detected by article comparison."
+  ]
+}
