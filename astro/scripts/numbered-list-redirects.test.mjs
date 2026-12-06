@@ -54,3 +54,29 @@ test('blocks activation until sources are free and year archives are reachable',
   ])
     assert.throws(() => verifyNumberedListTargets(plan, invalid));
 });
+
+test('writes observed film redirects only when the target exists and the source is unoccupied', async () => {
+  const { mkdtemp, mkdir, readFile, writeFile, rm } = await import('node:fs/promises');
+  const { join } = await import('node:path');
+  const { tmpdir } = await import('node:os');
+  const { writeNumberedListRedirects } = await import('./write-numbered-list-redirects.mjs');
+  const ledger = JSON.parse(await readFile(new URL('../data/numbered-list-routes.json', import.meta.url), 'utf8'));
+  const directory = await mkdtemp(join(tmpdir(), 'paf-old-film-route-'));
+  const page = async (path, html = '') => {
+    await mkdir(join(directory, path), { recursive: true });
+    await writeFile(join(directory, path, 'index.html'), html);
+  };
+  try {
+    for (const root of ledger.listingRoots) {
+      await page(root, `<a href="${root}archive/2026/">2026</a>`);
+      await page(root + 'archive/2026/');
+    }
+    await assert.rejects(writeNumberedListRedirects(directory), /ENOENT/);
+    await page('/films/atarashikimura/');
+    await page('/films/13599/');
+    await assert.rejects(writeNumberedListRedirects(directory), /redirect_source_reserved/);
+    await rm(join(directory, 'films/13599'), { recursive: true });
+    await writeNumberedListRedirects(directory);
+    assert.match(await readFile(join(directory, '_redirects'), 'utf8'), /^\/films\/13599\/ \/films\/atarashikimura\/ 301$/m);
+  } finally { await rm(directory, { recursive: true, force: true }); }
+});

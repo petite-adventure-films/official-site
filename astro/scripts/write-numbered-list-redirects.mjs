@@ -13,6 +13,16 @@ export async function writeNumberedListRedirects(directory) {
   );
   const plan = planNumberedListRedirects(ledger.paths, ledger.listingRoots),
     pages = [];
+  const aliases = JSON.parse(
+    await readFile(new URL('../data/legacy-page-routes.json', import.meta.url), 'utf8'),
+  ).redirects;
+  for (const { from, to, status } of aliases) {
+    if (status !== 301 || !/^\/films\/\d+\/$/.test(from) ||
+        !/^\/films\/[a-z0-9-]+\/$/.test(to) || from === to ||
+        plan.some(route => route.from === from)) throw Error('invalid_legacy_page_redirect');
+    await stat(join(directory, to, 'index.html'));
+    plan.push({ from, to, status });
+  }
   for (const path of ledger.listingRoots) {
     const html = await readFile(join(directory, decodeURIComponent(path), 'index.html'), 'utf8');
     const doc = new JSDOM(html).window.document;
@@ -35,7 +45,7 @@ export async function writeNumberedListRedirects(directory) {
     );
     if (exists) throw Error('redirect_source_reserved');
   }
-  verifyNumberedListTargets(plan, pages);
+  verifyNumberedListTargets(plan.filter(route => ledger.paths.includes(route.from)), pages);
   await writeFile(
     join(directory, '_redirects'),
     plan.map(({ from, to }) => `${encodeURI(from)} ${encodeURI(to)} 301\n`).join(''),

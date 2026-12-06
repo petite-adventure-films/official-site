@@ -1,0 +1,34 @@
+{
+  "date": "2026-12-06",
+  "sourceCommit": "8a337c5453009e2a357e49146f27ec2d292faf94",
+  "counts": {
+    "converted": 864,
+    "blocked": 0,
+    "publishSource": 837,
+    "privateSource": 24,
+    "draftSource": 3
+  },
+  "hashes": {
+    "public-20261125.json": "802faeadecfdcf4bdd80805f7e11be6f46106d2209eee40250fcc8d8b27af2c3",
+    "nonpublic-intake-20261127.json": "6b5d7b4fc5ca1c668841328389ccf10b07d63dae18e50e20b7e5db81a1cb1f2a",
+    "asset-map-20261128-a.json": "aca4a69d2499a7db71ebbe4c2aa733fb2ede11d9dfdd7da61a9b6f608d21f040",
+    "handoff-conversion-a-20261206.json": "c84c529cd89af07efbc7755789da435ecc4d31e80c013dac84c05627a41a295d",
+    "handoff-conversion-b-20261206.json": "c84c529cd89af07efbc7755789da435ecc4d31e80c013dac84c05627a41a295d",
+    "handoff-validation-20261206.log": "2a291ff87246d7434d75ab114aa0ab3113441e58ccf88187f72f37ffafc9adff",
+    "handoff-route-plans-20261206.json": "9b308ecc8047787b4ade54b08e362c01158667155817931d5a251e88e27625e3",
+    "handoff-links-fixed-20261206.json": "85e7c6cfd210083daed04598c44ee8fac190d3be9d7522c9324cd482155cbdc7",
+    "handoff-links-http-fixed-20261206.json": "1375803d4c878e86110dd12f8161dd09d9b9348411ba80b7512b3c4c65b085cf",
+    "handoff-links-http-final-20261206.json": "0f14193779d6c8d73d94caefc344ff4a7e15a6eebdfe350095270041a9eab1a6",
+    "handoff-remaining-original-http-20261206.json": "861b18c648c9454ded64873019c333d586ceccd86e8534df8422949d4042e845"
+  },
+  "publicHrefHttp": {
+    "unique": 160,
+    "status200": 155,
+    "status404": 5,
+    "fixedSlashlessRoutes": 10,
+    "fixedFilmAlias": 1,
+    "knownBrokenApproved": true
+  },
+  "nonpublicTargetReferences": 57,
+  "deployed": false
+}
