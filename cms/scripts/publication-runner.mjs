@@ -40,7 +40,7 @@ export async function checkBlogPaths(out, blogs, redirects) {
 }
 export async function checkArticlePaths(out, articles) {
   for (const { type, path, imported } of articles) {
-    const newsMatch = type === 'news' && typeof path === 'string' ? path.match(/^(\/news\/(?:page\/[1-9][0-9]*\/)?)#cms-([a-f0-9-]{36})$/i) : null;
+    const newsMatch = type === 'news' && typeof path === 'string' ? path.match(/^(\/news\/(?:(?:page\/[1-9][0-9]*|archive\/\d{4})\/)?)#cms-([a-f0-9-]{36})$/i) : null;
     if (type === 'news' && !newsMatch) throw new Error('invalid_article_path');
     const prefix = type === 'news' ? newsMatch?.[1] + '#cms-' : { pressCoverage: '/media/', video: '/channel/' }[type];
     if (!prefix || typeof path !== 'string' || !path.startsWith(prefix)) throw new Error('invalid_article_path');
@@ -52,6 +52,14 @@ export async function checkArticlePaths(out, articles) {
     if (!html.includes(`data-cms-article="${Buffer.from(path).toString('hex')}"`)) throw new Error('article_url_reserved');
     if (imported?.anchor && html.split(`id="${imported.anchor}"`).length !== 2) throw new Error('imported_anchor_missing_or_duplicate');
   }
+}
+export async function readStaticRedirects(out) {
+  return (await readFile(join(out, '_redirects'), 'utf8')).trim().split('\n').filter(Boolean).map(line => {
+    const [from, to, status, extra] = line.split(/\s+/);
+    if (status !== '301' || extra || !from?.startsWith('/') || !to?.startsWith('/')) throw new Error('invalid_listing_redirect');
+    // URL.pathname and Location use encoded paths, including Japanese categories.
+    return { from, to };
+  });
 }
 /** Local static hosting. Releases survive restart; incomplete builds never become visible. */
 export async function startPublicationRunner(root, { controlPort = 8789, sitePort = 4327 } = {}) {
@@ -93,7 +101,8 @@ export async function startPublicationRunner(root, { controlPort = 8789, sitePor
       if (!target.startsWith(out + '/')) throw new Error('invalid_path');
       await stat(target);
       await atomic(join(out, '__release.json'), { releaseId: key, hash: releaseHash });
-      const next = { key, releaseHash, redirects };
+      const listingRedirects = await readStaticRedirects(out);
+      const next = { key, releaseHash, redirects: [...redirects, ...listingRedirects] };
       await atomic(join(root, 'active.json'), next);
       active = next;
       await atomic(join(dir, 'record.json'), { hash: d.hash, releaseHash, status: 'succeeded' });

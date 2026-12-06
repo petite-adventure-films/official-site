@@ -108,16 +108,16 @@ test('invalid calendar days fail instead of being normalized or replaced with to
   }
 });
 
-test('older news moves across pagination consistently in the manifest and CMS public URL', async () => {
+test('older news keeps its original-year archive in the manifest and CMS public URL', async () => {
   const old = await imported('news', 'publish', '2010/01/01');
   await publish(old.id);
   for (let i = 0; i < 10; i++) await publish((await imported('news', 'publish', '2020/01/01')).id);
   const drafts = new ContentDraftRepository(fixture.db);
   await drafts.save({ actor: 'test', type: 'news', operationId: crypto.randomUUID(), target: { id: old.id, expectedVersion: 1 }, payload: { ...old.payload, title: 'Changed old news' } });
   const manifest = await publish(old.id, 2, 1);
-  expect(manifest.articles.find(a => a.content.title === 'Changed old news')!.path).toBe(`/news/page/2/#cms-${old.id}`);
+  expect(manifest.articles.find(a => a.content.title === 'Changed old news')!.path).toBe(`/news/archive/2010/#cms-${old.id}`);
   const response = await publication(new Request(`https://cms.example/api/contents/${old.id}/publication`), fixture.db,
     { id: 'test', email: 'test@example.com', name: 'Test' }, old.id,
     { supportsLocalBlog: true, localSiteOrigin: 'https://site.example', deploy: async () => ({ status: 'unknown' }), inspect: async () => ({ status: 'unknown' }) });
-  expect(await response.json()).toMatchObject({ url: `https://site.example/news/page/2/#cms-${old.id}` });
+  expect(await response.json()).toMatchObject({ url: `https://site.example/news/archive/2010/#cms-${old.id}` });
 });

@@ -16,7 +16,7 @@ export function validateStagingManifest(manifest) {
       snapshot.events.some(event => event.id === delivery.contentId && hash(event.payload) === delivery.hash)
     : delivery.payload.type === 'news'
       ? articles.some(entry => entry.type === 'news' &&
-        /^\/news\/(?:page\/(?:[2-9]|[1-9]\d+)\/)?#cms-[a-f0-9-]{36}$/i.test(entry.path) &&
+        /^\/news\/(?:(?:page\/(?:[2-9]|[1-9]\d+)|archive\/\d{4})\/)?#cms-[a-f0-9-]{36}$/i.test(entry.path) &&
         entry.path.split('#')[1] === path.split('#')[1] &&
         hash(entry.content) === hash(delivery.payload.content))
       : [...blogs, ...articles].some(entry => entry.path === path);

@@ -1,6 +1,6 @@
 import { bodyAssetReferences } from '../../../packages/content-schema/body-media';
 import { legacyBlogMetadata } from './legacy-blog';
-import { newsArticlePath } from '../../../packages/content-schema/publication-paths';
+import { newsArchivePath } from '../../../packages/content-schema/publication-paths';
 import { isArticleType, type ArticleDraft, type ArticleType } from '../../src/features/articles/draft';
 import { articleDraftFromPublication, articleTarget } from '../article-publication';
 import type { MediaBucket } from '../routes/media';
@@ -68,7 +68,7 @@ export async function buildPublicationManifest(db: Database, media: MediaBucket 
     redirects.push(...delivery.routes.redirects);
   }
   const news = articles.filter(article => article.type === 'news').sort((a, b) => b.publishedAt.localeCompare(a.publishedAt) || a.path.localeCompare(b.path));
-  news.forEach((article, index) => { article.path = newsArticlePath(article.path.split('#cms-')[1], index); });
+  news.forEach(article => { article.path = newsArchivePath(article.path.split('#cms-')[1], article.publishedAt); });
   const ids = new Set<string>();
   function collect(node: BodyNode) {
     for (const {id} of bodyAssetReferences(node)) ids.add(id);

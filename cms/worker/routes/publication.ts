@@ -1,4 +1,4 @@
-import { newsArticlePath } from '../../../packages/content-schema/publication-paths';
+import { newsArchivePath } from '../../../packages/content-schema/publication-paths';
 import { HttpError, type Actor } from '../auth';
 import { ContentDraftRepository, DraftConflict, DraftNotFound, type Database } from '../repositories/content-drafts';
 import { PublicationService, PublicationConflict, PublicationInvalid, type PublicationDelivery } from '../services/publication';
@@ -22,7 +22,7 @@ export async function publication(request: Request, db: Database, actor: Actor, 
         const dates = await importedPublicationDates(db);
         news.results.sort((a, b) => (dates.get(b.content_id) ?? b.published_at).localeCompare(dates.get(a.content_id) ?? a.published_at) || a.content_id.localeCompare(b.content_id));
         const index = news.results.findIndex(item => item.content_id === id);
-        if (index >= 0) currentPath = newsArticlePath(id, index);
+        if (index >= 0) currentPath = newsArchivePath(id, dates.get(id) ?? news.results[index].published_at);
       }
       return Response.json({ enabled: Boolean(adapter), version: current?.version ?? 0, published: Boolean(current),
         url: url && adapter ? `${adapter.localSiteOrigin ?? 'http://127.0.0.1:4327'}${currentPath}` : null,

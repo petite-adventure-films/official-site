@@ -1,0 +1,30 @@
+---
+import BlogArchivePage from '@components/blog/BlogArchivePage.astro';
+import { blogArchiveGroups } from '@/lib/blog-archives';
+import { archiveYears, publicationYear } from '@/lib/year-archives';
+export async function getStaticPaths() {
+  return (await blogArchiveGroups()).flatMap((group) =>
+    archiveYears(group.posts).map((year) => ({
+      params: {
+        archive: `${group.base.slice(5)}${group.base === 'blog' ? '' : '/'}archive/${year}`,
+      },
+      props: { group, year },
+    })),
+  );
+}
+const { group, year } = Astro.props;
+const posts = group.posts.filter((post) => publicationYear(post.published) === year);
+---
+
+<BlogArchivePage
+  {posts}
+  totalPages={1}
+  currentPage={1}
+  pagerPath={group.base}
+  title={`${year}年 - ${group.title}`}
+  heading={`${year}年 - ${group.title}`}
+  description={`${year}年の${group.title}記事一覧です。`}
+  currentCategory={group.category}
+  tab={group.tab}
+  {year}
+/>
