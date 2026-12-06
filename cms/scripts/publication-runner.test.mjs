@@ -4,7 +4,7 @@ import { mkdtemp, mkdir, writeFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createHash, randomUUID } from 'node:crypto';
-import { startPublicationRunner, readStaticRedirects } from './publication-runner.mjs';
+import { checkWithdrawnPaths, startPublicationRunner, readStaticRedirects } from './publication-runner.mjs';
 
 test('a real failed build preserves the last release, rejects browser control, and survives restart', { timeout: 30_000 }, async () => {
   const root = await mkdtemp(join(tmpdir(), 'paf-publication-runner-'));
@@ -48,4 +48,16 @@ test('Japanese numbered routes retain encoded HTTP paths in the local runner', a
     assert.equal(response.status, 301); assert.equal(response.headers.get('location'), to);
     assert.equal((await fetch(runner.siteOrigin + to)).status, 200);
   } finally { await runner?.close(); await rm(root, {recursive:true,force:true}); }
+});
+
+test('withdrawal verification finds news anchors on historical and paginated pages',async()=>{
+ const root=await mkdtemp(join(tmpdir(),'paf-news-withdraw-'));
+ const item={contentId:randomUUID(),sourceId:42,paths:['/news/#cms-placeholder']};
+ try {
+  const dir=join(root,'news/archive/2020');await mkdir(dir,{recursive:true});
+  await writeFile(join(dir,'index.html'),'<article id="news-42"></article>');
+  await assert.rejects(checkWithdrawnPaths(root,[item]),/withdrawn_news_still_present/);
+  await writeFile(join(dir,'index.html'),'<h1>remaining news</h1>');
+  await checkWithdrawnPaths(root,[item]);
+ }finally{await rm(root,{recursive:true,force:true});}
 });

@@ -1,3 +1,4 @@
+import { activePublicationReads } from '../services/active-publications';
 import { newsArchivePath } from '../../../packages/content-schema/publication-paths';
 import { HttpError, type Actor } from '../auth';
 import { ContentDraftRepository, DraftConflict, DraftNotFound, type Database } from '../repositories/content-drafts';
@@ -14,6 +15,7 @@ export async function publication(request: Request, db: Database, actor: Actor, 
       let op = latest ? await service.get(latest.id) : null;
       if (op && adapter) op = op.state === 'ready' ? await service.deliver(op.id, adapter) : await service.reconcile(op.id, adapter);
       const current = await service.current(id);
+      const visible=Boolean(await (await activePublicationReads(db)).prepare('SELECT 1 FROM publication_state WHERE content_id=?').bind(id).first());
       const url = await db.prepare('SELECT slug FROM event_canonical_urls WHERE content_id = ?').bind(id).first<{ slug: string }>();
       let currentPath = url ? publicationPath(url.slug) : null;
       if (url?.slug.startsWith('cms-news/')) {
@@ -24,18 +26,18 @@ export async function publication(request: Request, db: Database, actor: Actor, 
         const index = news.results.findIndex(item => item.content_id === id);
         if (index >= 0) currentPath = newsArchivePath(id, dates.get(id) ?? news.results[index].published_at);
       }
-      return Response.json({ enabled: Boolean(adapter), version: current?.version ?? 0, published: Boolean(current),
-        url: url && adapter ? `${adapter.localSiteOrigin ?? 'http://127.0.0.1:4327'}${currentPath}` : null,
+      return Response.json({ enabled: Boolean(adapter), version: current?.version ?? 0, published: visible,
+        url: visible && url && adapter ? `${adapter.localSiteOrigin ?? 'http://127.0.0.1:4327'}${currentPath}` : null,
         operation: op ? { id: op.id, state: op.state } : null });
     }
     if (request.method !== 'POST') throw new HttpError(405, 'method_not_allowed');
     if (!adapter) throw new HttpError(503, 'publication_unavailable');
     const body = await readJson(request);
-    if (!body || typeof body !== 'object' || Object.keys(body).some(k => !['operationId', 'expectedVersion', 'expectedPublicationVersion'].includes(k)) ||
-      typeof body.operationId !== 'string' || !/^[0-9a-f-]{36}$/i.test(body.operationId) ||
+    if (!body || typeof body !== 'object' || Object.keys(body).some(k => !['operationId', 'expectedVersion', 'expectedPublicationVersion', 'action'].includes(k)) ||
+      (body.action !== undefined && body.action !== 'withdraw') || typeof body.operationId !== 'string' || !/^[0-9a-f-]{36}$/i.test(body.operationId) ||
       !Number.isSafeInteger(body.expectedVersion) || body.expectedVersion < 1 ||
       !Number.isSafeInteger(body.expectedPublicationVersion) || body.expectedPublicationVersion < 0) throw new HttpError(422, 'invalid_payload');
-    let op = await service.prepare({ ...body, contentId: id, actor: actor.id, actorName: actor.name }, adapter.supportsLocalBlog);
+    let op = body.action === 'withdraw' ? await service.prepareWithdrawal({ ...body, contentId:id, actor:actor.id, actorName:actor.name }) : await service.prepare({ ...body, contentId: id, actor: actor.id, actorName: actor.name }, adapter.supportsLocalBlog);
     if (op.state === 'failed') op = await service.retry(op.id);
     op = op.state === 'ready' ? await service.deliver(op.id, adapter) : await service.reconcile(op.id, adapter);
     return Response.json({ id: op.id, state: op.state }, { status: 202 });

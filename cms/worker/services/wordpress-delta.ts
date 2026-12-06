@@ -1,3 +1,4 @@
+import { wordpressRoutePlan } from './wordpress-route-plan';
 // Administrative only. No API route or automatic publication.
 import { isDeepStrictEqual } from 'node:util';
 import type { Database } from '../repositories/content-drafts';
@@ -107,7 +108,7 @@ export async function applyWordpressDelta({
     for (const url of asset.sourceUrls) {
       const binding = await db
         .prepare(
-          'SELECT sha256 FROM wordpress_media_sources WHERE source_url = ?',
+          'SELECT sha256 FROM wordpress_current_media_sources WHERE source_url = ?',
         )
         .bind(url)
         .first<{ sha256: string }>();
@@ -191,12 +192,28 @@ export async function applyWordpressDelta({
           isDeepStrictEqual(JSON.parse(draft.payload), before.candidate),
         'cms_edit_conflict',
       );
-      // Existing historical paths remain immutable; changed origins need explicit route reconciliation.
-      check(
-        isDeepStrictEqual(before.source.path, (row.source as any).path) &&
-          isDeepStrictEqual(before.source.anchor, (row.source as any).anchor),
-        'route_reconciliation_required',
-      );
+      if (
+        before.source.status === 'publish' &&
+        before.source.path !== (row.source as any).path
+      )
+        check(
+          await db
+            .prepare('SELECT 1 FROM wordpress_route_links WHERE source_id=?')
+            .bind(row.legacyId)
+            .first(),
+          'original_route_registration_required',
+        );
+      const route = wordpressRoutePlan(row);
+      if (route?.oldSlug) {
+        const owner = await db
+          .prepare('SELECT content_id FROM event_url_owners WHERE slug=?')
+          .bind(route.oldSlug)
+          .first<{ content_id: string | null }>();
+        check(
+          !owner || owner.content_id === prior.content_id,
+          'route_owner_conflict',
+        );
+      }
       check(
         !(await db
           .prepare(
@@ -205,10 +222,18 @@ export async function applyWordpressDelta({
           .first()),
         'publication_pending',
       );
+      if (before.source.status === 'publish' && row.source.status !== 'publish')
+        check(
+          await db
+            .prepare('SELECT 1 FROM publication_withdrawals WHERE content_id=?')
+            .bind(prior.content_id)
+            .first(),
+          'withdrawal_required',
+        );
       check(
         row.source.status === 'publish' ||
           !(await db
-            .prepare('SELECT 1 FROM publication_state WHERE content_id = ?')
+            .prepare('SELECT 1 FROM active_publications WHERE content_id = ?')
             .bind(prior.content_id)
             .first()),
         'withdrawal_required',
@@ -280,8 +305,8 @@ export async function applyWordpressDelta({
         await db
           .prepare(
             `INSERT INTO wordpress_article_updates
-        (operation_key,source_id,content_id,input_hash,capture,previous_hash,next_hash,previous_row,next_row,expected_version,previous_payload,created_at)
-        VALUES (?,?,?,?,?,?,?,?,?,?,?,?)`,
+        (operation_key,source_id,content_id,input_hash,capture,previous_hash,next_hash,previous_row,next_row,expected_version,previous_payload,created_at,route_plan)
+        VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)`,
           )
           .bind(
             p.operation,
@@ -296,6 +321,7 @@ export async function applyWordpressDelta({
             p.draft!.version,
             p.draft!.payload,
             new Date().toISOString(),
+            JSON.stringify(wordpressRoutePlan(p.row)),
           )
           .run();
       } catch (error) {

@@ -1,3 +1,4 @@
+import { activePublicationReads } from './active-publications';
 import { eventTextFields, validEventText } from '../../../packages/content-schema/event-text';
 import eventTextSchema from '../../../packages/content-schema/schemas/content/event-text.schema.json';
 import Ajv from 'ajv/dist/2020';
@@ -16,6 +17,7 @@ type Row = {
 };
 /** Read-only current publication set. A single SQL statement observes one DB snapshot. */
 export async function exportPublishedEvents(db: Database, importedDates?: ReadonlyMap<string, string>): Promise<CmsEventSnapshot> {
+  db = await activePublicationReads(db);
   const result = await db.prepare(`SELECT
     (SELECT json_group_array(json_object(
       'id', s.content_id, 'version', s.version, 'hash', s.content_hash,

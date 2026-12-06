@@ -1,0 +1,92 @@
+{
+  "schemaVersion": "wordpress-delta-handoff/v1",
+  "scope": "Latest authenticated article inputs; isolated SQL copy only; no remote writes or publication; attachment bytes use previous verified registration, not a fresh all-attachment acquisition.",
+  "capture": {
+    "publish": "2026-12-06T05:57:46.086Z",
+    "private": "2026-12-06T06:00:55.351Z",
+    "draft": "2026-12-06T06:00:55.351Z"
+  },
+  "inputs": {
+    "public-20261206-connections.json": "57da23d4ac13e1bacc465e5df92ff23764f04d90d0da3115b185769cee37e599",
+    "wordpress-nonpublic-20261206.json": "6d93861c2da4a5cf948af16aa7f28ffcf1c77197edeae3e2bec9648a64c6f3bd",
+    "wordpress-draft-20261206.xml": "e2fd1422cf054d310bceddb2e8722dac143f1bae01510c5febc38ea100307c23",
+    "wordpress-private-20261206.xml": "22d88513674244fe52d7c69bc801f62d53a361cc423c146aa01101737da4fd57",
+    "nonpublic-intake-20261206.json": "2db4dce6e5a3e478b35511b0024810659d931d3b562edc8918da65c585c385fa",
+    "combined-latest-20261206.json": "f55c52b5c4dabb811b18adfa90098d8b81f6cb731c100d29aaef6a464e131256",
+    "latest-public-comparison-20261206.json": "08881f98862e5781b4992e26f5e83d1dcee68ac6831d807e6c39dc1185712169",
+    "latest-combined-comparison-20261206.json": "1959fe21846fc5ad8d5639a8de1d31de454ddc8e2c751f7ee41a699b21523328",
+    "delta-latest-preflight-20261206.json": "6629504814f47fccd7dd65e68c22fd51e2489189ff9fd98fda1c82941e084537",
+    "delta-isolated-latest-20261206.json": "7818545a50238d9d7c16a3f60e1a5a31f2e7bbfac582f6f6c5da9ff75b24a0bc",
+    "asset-map-20261128-a.json": "aca4a69d2499a7db71ebbe4c2aa733fb2ede11d9dfdd7da61a9b6f608d21f040"
+  },
+  "nonpublic": {
+    "draft": 3,
+    "private": 24,
+    "restWxrMatched": 27,
+    "attachmentRecords": 208,
+    "changedRestRecords": 0
+  },
+  "comparison": {
+    "before": 864,
+    "after": 864,
+    "added": 0,
+    "changed": 0,
+    "metadataOnly": 0,
+    "unchanged": 864,
+    "notObserved": 0,
+    "notCompared": 0,
+    "stateChanged": 0,
+    "taxonomies": "notCompared"
+  },
+  "isolated": {
+    "scope": "isolated in-memory copy; latest authenticated article inputs; attachment evidence from prior verified registration; synthetic candidate change only; no remote write",
+    "unchanged": {
+      "schemaVersion": "wordpress-delta-result/v1",
+      "inputHash": "6629504814f47fccd7dd65e68c22fd51e2489189ff9fd98fda1c82941e084537",
+      "summary": {
+        "total": 864,
+        "added": 0,
+        "updated": 0,
+        "statusChanged": 0,
+        "unchanged": 864,
+        "replay": 0,
+        "missing": 0,
+        "applied": 0
+      },
+      "elapsedMs": 981
+    },
+    "updated": {
+      "schemaVersion": "wordpress-delta-result/v1",
+      "inputHash": "d4e0df2f6feb16b1fe57b3f0fe853b2ef72a9aa1727e44962bdfb293599e4546",
+      "summary": {
+        "total": 864,
+        "added": 0,
+        "updated": 1,
+        "statusChanged": 0,
+        "unchanged": 863,
+        "replay": 0,
+        "missing": 0,
+        "applied": 1
+      },
+      "elapsedMs": 919
+    },
+    "replay": {
+      "schemaVersion": "wordpress-delta-result/v1",
+      "inputHash": "d4e0df2f6feb16b1fe57b3f0fe853b2ef72a9aa1727e44962bdfb293599e4546",
+      "summary": {
+        "total": 864,
+        "added": 0,
+        "updated": 0,
+        "statusChanged": 0,
+        "unchanged": 863,
+        "replay": 1,
+        "missing": 0,
+        "applied": 0
+      },
+      "elapsedMs": 883
+    },
+    "integrity": "ok",
+    "foreignKeys": 0
+  },
+  "sourceSnapshotSha256": "238f08a0b225f87e7e9bda31d5969ef2c7f3cb5df2b20599fc202e8bc55f7a22"
+}

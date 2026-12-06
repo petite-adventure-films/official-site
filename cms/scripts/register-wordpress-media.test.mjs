@@ -1,3 +1,4 @@
+import { reviseWordpressMedia } from './revise-wordpress-media.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
@@ -10,6 +11,7 @@ function fixture() {
   for (const name of [
     '0009_media_uploads.sql',
     '0014_wordpress_media_registration.sql',
+    '0021_wordpress_media_updates.sql',
   ])
     sql.exec(
       readFileSync(new URL('../migrations/' + name, import.meta.url), 'utf8'),
@@ -195,6 +197,172 @@ test('rejects changed local bytes and existing source conflicts, records exclusi
       () => f.sql.exec("UPDATE wordpress_media_objects SET asset_id='bad'"),
       /immutable/,
     );
+  } finally {
+    f.sql.close();
+  }
+});
+
+test('same URL advances only after verified immutable bytes, preserves old asset, and replays', async () => {
+  const f = fixture();
+  try {
+    f.report.urls[0].url =
+      'https://petiteadventurefilms.com/wp/wp-content/uploads/test.png';
+    f.report.urls[1].url =
+      'http://www.petiteadventurefilms.com/wp/wp-content/uploads/test.png';
+    const before = await registerMedia(f.args),
+      bytes2 = Buffer.from('new synthetic bytes');
+    const verification = structuredClone(f.report);
+    for (const r of verification.urls) {
+      r.evidence.sha256 = digest(bytes2);
+      r.evidence.sizeBytes = bytes2.length;
+    }
+    const input = {
+      schemaVersion: 'wordpress-media-delta/v1',
+      capturedAt: '2026-12-06T00:00:00Z',
+      previous: f.report.urls.map((r) => ({
+        url: r.url,
+        sha256: r.evidence.sha256,
+      })),
+      verification,
+    };
+    const bytes = JSON.stringify(input),
+      args = {
+        db: f.db,
+        bucket: f.bucket,
+        readBytes: async () => bytes2,
+        bytes,
+        expectedHash: digest(bytes),
+      };
+    assert.equal((await reviseWordpressMedia(args)).changed, 2);
+    assert.equal(f.puts(), 1);
+    assert.equal(
+      (await reviseWordpressMedia({ ...args, apply: true })).applied,
+      2,
+    );
+    assert.equal(
+      (await reviseWordpressMedia({ ...args, apply: true })).applied,
+      0,
+    );
+    assert.equal(
+      f.sql.prepare('SELECT count(*) n FROM wordpress_media_objects').get().n,
+      2,
+    );
+    assert.equal(
+      f.sql.prepare('SELECT sha256 FROM wordpress_media_sources LIMIT 1').get()
+        .sha256,
+      digest(f.blob),
+    );
+    assert.equal(
+      f.sql
+        .prepare('SELECT sha256 FROM wordpress_current_media_sources LIMIT 1')
+        .get().sha256,
+      digest(bytes2),
+    );
+    assert.ok(f.stored.has(before.assets[0].original.storageKey));
+    assert.throws(
+      () => f.sql.exec('DELETE FROM wordpress_media_updates'),
+      /retain/,
+    );
+  } finally {
+    f.sql.close();
+  }
+});
+test('partial path aliases or changed acquired bytes cannot update mappings', async () => {
+  const f = fixture();
+  try {
+    f.report.urls[0].url =
+      'https://petiteadventurefilms.com/wp/wp-content/uploads/test.png';
+    f.report.urls[1].url =
+      'http://petiteadventurefilms.com/wp/wp-content/uploads/test.png';
+    await registerMedia(f.args);
+    const v = structuredClone(f.report);
+    v.urls = v.urls.slice(0, 1);
+    v.urls[0].evidence.sha256 = digest(Buffer.from('new'));
+    const bytes = JSON.stringify({
+      schemaVersion: 'wordpress-media-delta/v1',
+      capturedAt: '2026-12-06',
+      previous: [{ url: v.urls[0].url, sha256: digest(f.blob) }],
+      verification: v,
+    });
+    await assert.rejects(
+      reviseWordpressMedia({
+        db: f.db,
+        bucket: f.bucket,
+        readBytes: async () => f.blob,
+        bytes,
+        expectedHash: digest(bytes),
+        apply: true,
+      }),
+      /all_path_aliases_required/,
+    );
+    assert.equal(
+      f.sql.prepare('SELECT count(*) n FROM wordpress_media_updates').get().n,
+      0,
+    );
+  } finally {
+    f.sql.close();
+  }
+});
+test('byte mismatch and failure during alias commit leave all URL mappings unchanged; retry resumes', async () => {
+  const f = fixture();
+  try {
+    for (let i = 0; i < f.report.urls.length; i++)
+      f.report.urls[i].url =
+        `${i ? 'http://www.' : 'https://'}petiteadventurefilms.com/wp/wp-content/uploads/test.png`;
+    await registerMedia(f.args);
+    const next = Buffer.from('replacement'),
+      verification = structuredClone(f.report);
+    for (const row of verification.urls)
+      Object.assign(row.evidence, {
+        sha256: digest(next),
+        sizeBytes: next.length,
+      });
+    const bytes = JSON.stringify({
+      schemaVersion: 'wordpress-media-delta/v1',
+      capturedAt: '2026-12-06',
+      previous: f.report.urls.map((r) => ({
+        url: r.url,
+        sha256: digest(f.blob),
+      })),
+      verification,
+    });
+    const args = {
+      db: f.db,
+      bucket: f.bucket,
+      readBytes: async () => next,
+      bytes,
+      expectedHash: digest(bytes),
+      apply: true,
+    };
+    await assert.rejects(
+      reviseWordpressMedia({
+        ...args,
+        readBytes: async () => Buffer.from('bad'),
+      }),
+      /media_bytes_mismatch/,
+    );
+    assert.equal(f.puts(), 1);
+    f.sql.exec(
+      "CREATE TRIGGER fail_second_alias BEFORE INSERT ON wordpress_media_updates WHEN (SELECT count(*) FROM wordpress_media_updates)=1 BEGIN SELECT RAISE(ABORT,'injected_interruption'); END",
+    );
+    await assert.rejects(reviseWordpressMedia(args), /injected_interruption/);
+    assert.equal(
+      f.sql.prepare('SELECT count(*) n FROM wordpress_media_updates').get().n,
+      0,
+    );
+    assert.deepEqual(
+      f.sql
+        .prepare('SELECT DISTINCT sha256 FROM wordpress_current_media_sources')
+        .all()
+        .map((r) => r.sha256),
+      [digest(f.blob)],
+    );
+    assert.equal(f.puts(), 2);
+    f.sql.exec('DROP TRIGGER fail_second_alias');
+    assert.equal((await reviseWordpressMedia(args)).applied, 2);
+    assert.equal(f.puts(), 2);
+    // An acknowledgement lost after commit is recovered by the immutable operation keys.
+    assert.equal((await reviseWordpressMedia(args)).applied, 0);
   } finally {
     f.sql.close();
   }

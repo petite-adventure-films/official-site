@@ -1,3 +1,4 @@
+import { activePublicationReads } from '../services/active-publications';
 import { isContentType, isArticleType } from '../../src/features/articles/draft';
 import { validateArticleDraft } from '../article-draft';
 import { HttpError, type Actor } from '../auth';
@@ -17,7 +18,8 @@ export async function contents(request: Request, db: Database, actor: Actor) {
     const keyword = url.searchParams.get('q') ?? '';
     if (!Number.isSafeInteger(page) || page < 1 || page > 1_000_000 || keyword.length > 200) throw new HttpError(422, 'invalid_query');
     const result = await repository.list(page, keyword, type);
-    const items = await Promise.all(result.items.map(async item => item ? { ...item, published: Boolean(await db.prepare('SELECT content_id FROM publication_state WHERE content_id = ?').bind(item.id).first()) } : item));
+    const publishedDb=await activePublicationReads(db);
+    const items = await Promise.all(result.items.map(async item => item ? { ...item, published: Boolean(await publishedDb.prepare('SELECT content_id FROM publication_state WHERE content_id = ?').bind(item.id).first()) } : item));
     return Response.json({ ...result, items });
   }
   const match = url.pathname.match(/^\/api\/contents\/([0-9a-f-]{36})$/i);

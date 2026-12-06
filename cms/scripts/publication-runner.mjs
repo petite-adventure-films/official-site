@@ -1,7 +1,8 @@
+import { validateStagingManifest } from './staging-manifest.mjs';
 import { createServer } from 'node:http';
 import { spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { mkdir, readFile, writeFile, rename, stat } from 'node:fs/promises';
+import { mkdir, readFile, writeFile, rename, stat, readdir } from 'node:fs/promises';
 import { resolve, join, extname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 const astro = fileURLToPath(new URL('../../astro/', import.meta.url));
@@ -9,6 +10,27 @@ const digest = value => createHash('sha256').update(value).digest('hex');
 const readJson = async path => JSON.parse(await readFile(path, 'utf8'));
 async function atomic(path, value) { await writeFile(`${path}.tmp`, JSON.stringify(value), { mode: 0o600 }); await rename(`${path}.tmp`, path); }
 const mime = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.woff2': 'font/woff2', '.xml': 'application/xml', '.pdf': 'application/pdf', '.gif': 'image/gif' };
+export async function checkWithdrawnPaths(out, withdrawn = []) {
+  // News appears on archive and paginated lists as well as its canonical anchor.
+  const news=withdrawn.filter(item=>item.paths.some(path=>path.startsWith('/news/')));
+  if(news.length) {
+    const root=join(out,'news');
+    let files=[];try {files=await readdir(root,{recursive:true});} catch(error) {if(error.code!=='ENOENT')throw error;}
+    for(const file of files.filter(file=>file.endsWith('.html'))) {
+      const html=await readFile(join(root,file),'utf8');
+      for(const item of news) for(const anchor of [`cms-${item.contentId}`,...(item.sourceId===null?[]:[`news-${item.sourceId}`])]) {
+        if(html.includes(`id="${anchor}"`)||html.includes(`id='${anchor}'`)) throw Error('withdrawn_news_still_present');
+      }
+    }
+  }
+  for (const item of withdrawn) for (const path of item.paths) {
+    const [pathname,anchor]=path.split('#');
+    const file=resolve(out, `.${decodeURIComponent(pathname)}`, 'index.html');
+    if(!file.startsWith(resolve(out)+'/')) throw Error('invalid_withdrawn_path');
+    let html; try { html=await readFile(file,'utf8'); } catch(error) { if(error.code==='ENOENT') continue; throw error; }
+    if(!anchor || html.includes(`id="${anchor}"`) || html.includes(`id='${anchor}'`)) throw Error('withdrawn_path_still_present');
+  }
+}
 export async function writeBlogAssets(out, assets) {
   if (!assets.length) return;
   const dir = join(out, '__cms-media');
@@ -94,12 +116,13 @@ export async function startPublicationRunner(root, { controlPort = 8789, sitePor
         let error = ''; child.stderr.on('data', chunk => { error = (error + chunk).slice(-3000); });
         child.on('error', rej); child.on('exit', code => code === 0 ? res() : rej(new Error(`Astro build failed (${code}): ${error}`)));
       });
+      await checkWithdrawnPaths(out, body.withdrawn ?? []);
       await checkBlogPaths(out, body.blogs ?? [], redirects);
       await checkArticlePaths(out, body.articles ?? []);
       await writeBlogAssets(out, body.assets ?? []);
       const target = resolve(out, `.${decodeURIComponent(d.routes.canonicalPath.split('#')[0])}`, 'index.html');
       if (!target.startsWith(out + '/')) throw new Error('invalid_path');
-      await stat(target);
+      if(d.action!=='withdraw') await stat(target);
       await atomic(join(out, '__release.json'), { releaseId: key, hash: releaseHash });
       const listingRedirects = await readStaticRedirects(out);
       const next = { key, releaseHash, redirects: [...redirects, ...listingRedirects] };
@@ -124,12 +147,13 @@ export async function startPublicationRunner(root, { controlPort = 8789, sitePor
         if (!prior) {
           if (building) { res.writeHead(409).end(); return; }
           if (digest(JSON.stringify(d.payload)) !== d.hash || !Array.isArray(body.redirects)) throw new Error('invalid_payload');
+          if(d.action==='withdraw') validateStagingManifest(body);
           building = true; running.add(key);
           try {
             await mkdir(dir, { recursive: true });
-            const releaseHash = digest(JSON.stringify({ snapshot: body.snapshot, redirects: body.redirects, blogs: body.blogs ?? [], articles: body.articles ?? [], assets: body.assets ?? [] }));
+            const releaseHash = digest(JSON.stringify({ snapshot: body.snapshot, redirects: body.redirects, blogs: body.blogs ?? [], articles: body.articles ?? [], assets: body.assets ?? [], ...(body.withdrawn?.length ? {withdrawn:body.withdrawn} : {}) }));
             await atomic(join(dir, 'snapshot.json'), body.snapshot);
-            await atomic(join(dir, 'blogs.json'), { blogs: body.blogs ?? [], articles: body.articles ?? [], assets: (body.assets ?? []).map(({ id, extension }) => ({ id, extension })) });
+            await atomic(join(dir, 'blogs.json'), { withdrawn:body.withdrawn ?? [], blogs: body.blogs ?? [], articles: body.articles ?? [], assets: (body.assets ?? []).map(({ id, extension }) => ({ id, extension })) });
             await atomic(join(dir, 'record.json'), { hash: d.hash, releaseHash, status: 'building' });
             void build(body, key, dir, releaseHash);
           } catch (error) {

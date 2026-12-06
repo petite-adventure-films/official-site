@@ -1,3 +1,4 @@
+import { activePublicationReads } from './active-publications';
 import { currentWordpressReads } from './wordpress-current';
 import type { Database } from '../repositories/content-drafts';
 import { publicationPath } from './publication-urls';
@@ -29,7 +30,12 @@ export async function linkImportedRoute(db: Database, sourceId: number, expected
   if (oldSlug && publicationPath(oldSlug) !== source.path) throw Error('invalid_imported_route');
   const link: Link = { source_id: sourceId, content_id: row.content_id, old_slug: oldSlug, anchor };
   const previous = await db.prepare('SELECT * FROM wordpress_route_links WHERE source_id = ?').bind(sourceId).first<Link>();
-  if (previous && (previous.content_id !== link.content_id || previous.old_slug !== oldSlug || previous.anchor !== anchor)) throw Error('imported_route_mismatch');
+  if(previous && previous.content_id!==link.content_id) throw Error('imported_route_mismatch');
+  if(previous && (previous.old_slug!==oldSlug || previous.anchor!==anchor)) {
+    const alias=oldSlug && await db.prepare('SELECT 1 FROM wordpress_route_aliases WHERE old_slug=? AND source_id=? AND content_id=?').bind(oldSlug,sourceId,row.content_id).first();
+    if(!alias)throw Error('imported_route_mismatch');
+    return {...previous,existing:true};
+  }
   if (!previous) {
     const owner = oldSlug ? await db.prepare('SELECT content_id, origin FROM event_url_owners WHERE slug = ?').bind(oldSlug).first<{ content_id: string | null; origin: string }>() : null;
     if ((owner && owner.content_id !== row.content_id && !(owner.origin === 'legacy' && owner.content_id === null)) ||
@@ -76,6 +82,7 @@ export async function registerImportedRoutes({ db, bytes, apply, limit, progress
 }
 
 export async function publishedImportedRoutes(db: Database, candidateId?: string) {
+  db = await activePublicationReads(db);
   db = await currentWordpressReads(db);
   const table = await db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='wordpress_route_links'").first();
   if (!table) return [];
