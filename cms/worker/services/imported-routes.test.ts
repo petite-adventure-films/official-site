@@ -140,3 +140,44 @@ test('batch preflight validates all requests before writes and replay preserves 
   const other = await imported('event');
   await expect(fixture.db.prepare('INSERT INTO wordpress_route_links VALUES (?, ?, ?, NULL)').bind(other.sourceId, other.id, 'unrelated').run()).rejects.toThrow();
 });
+
+test('resumes an indeterminate committed write without duplicating links', async () => {
+  const item = await imported('event');
+  let lost = false;
+  const db = { prepare(sql: string) {
+    const wrap = (statement: ReturnType<typeof fixture.db.prepare>): ReturnType<typeof fixture.db.prepare> => ({
+      bind: (...args: unknown[]) => wrap(statement.bind(...args)),
+      first: () => statement.first(), all: () => statement.all(),
+      run: async () => {
+        const result = await statement.run();
+        if (sql.startsWith('INSERT INTO wordpress_route_links') && !lost) { lost = true; throw Error('Network connection lost'); }
+        return result;
+      },
+    });
+    return wrap(fixture.db.prepare(sql));
+  } };
+  const args = { db, bytes: JSON.stringify([{sourceId:item.sourceId,rowHash:'c'.repeat(64)}]), apply:true, limit:1 };
+  await expect(registerImportedRoutes(args)).rejects.toThrow('Network connection lost');
+  expect(await registerImportedRoutes(args)).toMatchObject({registered:0,existing:1});
+  expect((await fixture.db.prepare('SELECT * FROM wordpress_route_links').all()).results).toHaveLength(1);
+});
+
+test('rejects ownership acquired after preflight at the atomic insert', async () => {
+  const item = await imported('event');
+  const db = { prepare(sql: string) {
+    const wrap = (statement: ReturnType<typeof fixture.db.prepare>): ReturnType<typeof fixture.db.prepare> => ({
+      bind: (...args: unknown[]) => wrap(statement.bind(...args)),
+      first: () => statement.first(), all: () => statement.all(),
+      run: async () => {
+        if (sql.startsWith('INSERT INTO wordpress_route_links')) {
+          await fixture.db.prepare("INSERT INTO event_url_owners VALUES (?, NULL, 'system')").bind(String(item.sourceId)).run();
+        }
+        return statement.run();
+      },
+    });
+    return wrap(fixture.db.prepare(sql));
+  } };
+  await expect(registerImportedRoutes({ db, bytes: JSON.stringify([{ sourceId: item.sourceId, rowHash: 'c'.repeat(64) }]), apply: true, limit: 1 })).rejects.toThrow('wordpress_route_conflict');
+  expect((await fixture.db.prepare('SELECT * FROM wordpress_route_links').all()).results).toHaveLength(0);
+  expect(await fixture.db.prepare('SELECT origin FROM event_url_owners WHERE slug = ?').bind(String(item.sourceId)).first()).toEqual({ origin: 'system' });
+});
