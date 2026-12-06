@@ -1,8 +1,8 @@
 // Figma: https://www.figma.com/design/hk5yiH5HW5Es7RMSzzJIIa?node-id=66-388
 import { useRef } from 'react';
 import { Button, Dialog, Typography } from '@mui/material';
-export function StatusDialog({ open, title, subject, description, confirmLabel, onCancel, onConfirm }: {
-  open: boolean; title: string; subject: string; description: string; confirmLabel: string;
+export function StatusDialog({ open, title, subject, description, confirmLabel, confirmColor = 'success', onCancel, onConfirm }: {
+  open: boolean; title: string; subject: string; description: string; confirmLabel: string; confirmColor?: 'success' | 'primary';
   onCancel(): void; onConfirm(): void;
 }) {
   const cancel = useRef<HTMLButtonElement>(null);
@@ -17,7 +17,7 @@ export function StatusDialog({ open, title, subject, description, confirmLabel, 
           <Typography id="status-dialog-description" variant="body2">{description}</Typography>
         </div>
       </div>
-      <div className="flex justify-end gap-cms-actions"><Button ref={cancel} autoFocus onClick={onCancel}>キャンセル</Button><Button variant="contained" color="success" onClick={onConfirm}>{confirmLabel}</Button></div>
+      <div className="flex justify-end gap-cms-actions"><Button ref={cancel} autoFocus onClick={onCancel}>キャンセル</Button><Button variant="contained" color={confirmColor} onClick={onConfirm}>{confirmLabel}</Button></div>
     </div>
   </Dialog>;
 }

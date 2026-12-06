@@ -69,3 +69,38 @@ test('retrying a publication status read never submits a publication', async ({ 
   await expect(page.getByText('公開状態を取得できませんでした。', { exact: true })).toHaveCount(0);
   expect(posts).toBe(0);
 });
+
+test('stops publication from the editor, keeps the draft, and allows republication', async ({ page, request }) => {
+  test.setTimeout(270_000);
+  const title = `公開停止の検証 ${Date.now()}`;
+  await page.goto('/cms/events/new');
+  await page.getByRole('textbox', { name: 'タイトル', exact: true }).fill(title);
+  await page.getByRole('textbox', { name: '開催日', exact: true }).fill('2027/12/30');
+  await page.getByRole('textbox', { name: '会場名', exact: true }).fill('検証会場');
+  await page.getByRole('button', { name: '公開', exact: true }).click();
+  await page.getByRole('dialog').getByRole('button', { name: '公開する', exact: true }).click();
+
+  const publicLink = page.getByRole('link', { name: '公開ページを見る' });
+  await expect(publicLink).toBeVisible({ timeout: 90_000 });
+  const publicUrl = (await publicLink.getAttribute('href'))!;
+  const stop = page.getByRole('button', { name: '公開停止', exact: true });
+  const dialog = page.getByRole('dialog');
+  await stop.click();
+  await expect(dialog).toContainText(title);
+  await dialog.getByRole('button', { name: 'キャンセル' }).click();
+  expect((await request.get(publicUrl)).ok()).toBe(true);
+
+  await stop.click();
+  await dialog.getByRole('button', { name: '公開を停止する' }).click();
+  await expect(publicLink).toHaveCount(0, { timeout: 90_000 });
+  await expect(stop).toHaveCount(0);
+  expect((await request.get(publicUrl)).status()).toBe(404);
+
+  await page.reload();
+  await expect(page.getByRole('textbox', { name: 'タイトル', exact: true })).toHaveValue(title);
+  await expect(page.getByRole('button', { name: '公開履歴', exact: true })).toBeEnabled();
+  await page.getByRole('button', { name: '公開', exact: true }).click();
+  await dialog.getByRole('button', { name: '公開する', exact: true }).click();
+  await expect(publicLink).toHaveAttribute('href', publicUrl, { timeout: 90_000 });
+  expect((await request.get(publicUrl)).ok()).toBe(true);
+});
