@@ -1,13 +1,23 @@
 // Protected by the dedicated two-user Access application; preview URLs stay disabled.
 {
   "$schema": "node_modules/wrangler/config-schema.json",
+  "main": "worker/migration-site.ts",
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "paf-cms-migration-db",
+      "database_id": "be43518c-b1b2-4a08-b04a-1703dee825f2",
+    },
+  ],
   "name": "paf-site-migration",
   "account_id": "53b7ac20e59cefa91e5b88831768a248",
   "compatibility_date": "2026-07-02",
   "workers_dev": true,
   "preview_urls": false,
   "assets": {
+    "binding": "ASSETS",
+    "run_worker_first": ["/wp/wp-content/uploads/*"],
     "directory": "./.wrangler/deploy/migration-site",
-    "not_found_handling": "404-page"
-  }
+    "not_found_handling": "404-page",
+  },
 }
