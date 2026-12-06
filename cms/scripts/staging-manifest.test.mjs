@@ -19,6 +19,25 @@ test('rejects unsafe redirects', () => {
   assert.throws(() => validateStagingManifest(manifest));
 });
 
+test('reused migration assets require the migration target and an unambiguous immutable identity', () => {
+  const manifest = eventManifest();
+  const asset = { id: `asset_${'a'.repeat(32)}`, extension: 'pdf', sha256: 'b'.repeat(64), sizeBytes: 20 };
+  manifest.reusedAssets = [asset];
+  assert.doesNotThrow(() => validateStagingManifest(manifest, 'migration'));
+  assert.throws(() => validateStagingManifest(manifest, 'staging'), /Invalid reused migration media/);
+  for (const change of [
+    m => { m.reusedAssets.push(asset); },
+    m => { m.assets.push({ ...asset, bytes: 'dGVzdA==' }); },
+    m => { m.reusedAssets[0].sha256 = 'invalid'; },
+    m => { m.reusedAssets[0].bytes = 'dGVzdA=='; },
+    m => { m.reusedAssets[0].sizeBytes = 21 * 1024 * 1024; },
+  ]) {
+    const invalid = structuredClone(manifest);
+    change(invalid);
+    assert.throws(() => validateStagingManifest(invalid, 'migration'), /Invalid reused migration media/);
+  }
+});
+
 test('accepts slashless old URLs only as local redirect sources', () => {
   const manifest = eventManifest();
   manifest.redirects = [{ from: '/events/123', to: '/events/review-event/' }];

@@ -17,8 +17,8 @@ const manifestPath = process.argv[2];
 if (!manifestPath || process.argv.length !== 3) throw new Error('Usage: node cms/scripts/prepare-staging-release.mjs <manifest.json>');
 
 const manifest = JSON.parse(await readFile(manifestPath, 'utf8'));
-validateStagingManifest(manifest);
-const { delivery, snapshot, blogs, articles = [], assets, redirects, withdrawn = [] } = manifest;
+validateStagingManifest(manifest, process.env.PUBLICATION_TARGET);
+const { delivery, snapshot, blogs, articles = [], assets, reusedAssets = [], redirects, withdrawn = [] } = manifest;
 
 await mkdir(join(output, '..'), { recursive: true });
 const lock = output + '.lock';
@@ -29,7 +29,8 @@ try {
   const eventFile = join(scratch, 'events.json');
   const blogFile = join(scratch, 'blogs.json');
   await writeFile(eventFile, JSON.stringify(snapshot), { mode: 0o600 });
-  await writeFile(blogFile, JSON.stringify({ withdrawn, blogs, articles, assets: assets.map(({ id, extension }) => ({ id, extension })) }), { mode: 0o600 });
+  await writeFile(blogFile, JSON.stringify({ withdrawn, blogs, articles,
+    assets: [...assets, ...reusedAssets].map(({ id, extension }) => ({ id, extension })) }), { mode: 0o600 });
   execFileSync(process.execPath, ['scripts/build-staging.mjs'], {
     cwd: astro, stdio: ['ignore', 'ignore', 'inherit'],
     env: { ...process.env, CMS_EVENT_SNAPSHOT: '', CMS_RELEASE_SNAPSHOT: eventFile,
@@ -43,7 +44,8 @@ try {
     await writeFile(join(output, '_redirects'), redirects.map(({ from, to }) => `${from} ${to} 301\n`).join(''), { flag: 'a' });
   }
   const releaseId = `${delivery.operationId}-${delivery.attempt}`;
-  const releaseHash = hash({ snapshot, blogs, articles, assets, redirects, ...(withdrawn.length ? {withdrawn} : {}) });
+  const releaseHash = hash({ snapshot, blogs, articles, assets, redirects,
+    ...(reusedAssets.length ? { reusedAssets } : {}), ...(withdrawn.length ? {withdrawn} : {}) });
   await writeFile(join(output, '__release.json'), JSON.stringify({ releaseId, hash: releaseHash }), { flag: 'wx' });
   console.log(JSON.stringify({ releaseId, releaseHash, output }));
 } finally {

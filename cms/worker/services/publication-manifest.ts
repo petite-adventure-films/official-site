@@ -5,7 +5,6 @@ import { newsArchivePath } from '../../../packages/content-schema/publication-pa
 import { isArticleType, type ArticleDraft, type ArticleType } from '../../src/features/articles/draft';
 import { articleDraftFromPublication, articleTarget } from '../article-publication';
 import type { MediaBucket } from '../routes/media';
-import { mediaTypes, readLimited, sha256, type MediaType } from './media-files';
 import type { BodyNode } from '../../src/features/blog/draft';
 import { blogDraftFromPublication, localBlogSlugPrefix } from '../blog-publication';
 import type { Database } from '../repositories/content-drafts';
@@ -15,8 +14,9 @@ import { PublicationUrls } from './publication-urls';
 import { tags } from '../routes/tags';
 import { publishedImportedRoutes } from './imported-routes';
 import { importedPublicationDates } from './imported-publication-dates';
+import { buildPublicationAssets } from './publication-assets';
 
-export async function buildPublicationManifest(db: Database, media: MediaBucket | undefined, delivery: Delivery) {
+export async function buildPublicationManifest(db: Database, media: MediaBucket | undefined, delivery: Delivery, target?: string) {
   db = await activePublicationReads(db);
   const isWithdrawal=delivery.action==='withdraw';
   const withdrawalTable=await db.prepare("SELECT 1 FROM sqlite_master WHERE name='publication_withdrawals'").first();
@@ -91,21 +91,7 @@ export async function buildPublicationManifest(db: Database, media: MediaBucket 
     if (article.content.articleBody) collect(article.content.articleBody.doc);
     for (const id of article.content.attachmentAssetIds ?? []) ids.add(id);
   }
-  const assets = [];
-  let totalBytes = 0;
-  for (const id of ids) {
-    const row = await db.prepare('SELECT asset_json FROM media_uploads WHERE id = ?').bind(id).first<{ asset_json: string }>();
-    if (!row?.asset_json || !/^[a-f0-9]{32}$/.test(id.slice(6)) || !id.startsWith('asset_')) throw new Error('missing_blog_asset');
-    const { original } = JSON.parse(row.asset_json);
-    const extension = mediaTypes[original.mimeType as MediaType];
-    if (!extension || !Number.isSafeInteger(original.sizeBytes) || original.sizeBytes < 1) throw new Error('invalid_blog_asset');
-    totalBytes += original.sizeBytes;
-    if (totalBytes > 40 * 1024 * 1024) throw new Error('local_release_assets_too_large');
-    const object = await media?.get(original.storageKey);
-    if (!object || object.size !== original.sizeBytes) throw new Error('missing_blog_asset');
-    const bytes = await readLimited(object.body, original.sizeBytes);
-    if (bytes.byteLength !== original.sizeBytes || await sha256(bytes) !== original.sha256) throw new Error('invalid_blog_asset');
-    assets.push({ id, extension, bytes: Buffer.from(bytes).toString('base64') });
-  }
-  return { delivery, snapshot, redirects, blogs, articles, assets, ...(withdrawn.length ? {withdrawn} : {}) };
+  const publicationAssets = await buildPublicationAssets(db, media, ids, target);
+  return { delivery, snapshot, redirects, blogs, articles, ...publicationAssets,
+    ...(withdrawn.length ? {withdrawn} : {}) };
 }

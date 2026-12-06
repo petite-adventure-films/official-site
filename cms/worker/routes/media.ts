@@ -4,7 +4,15 @@ import type { Database } from '../repositories/content-drafts';
 import { readJson } from './json';
 import { inspectMedia, maxMediaBytes, mediaTypes, readLimited, sha256, type MediaType } from '../services/media-files';
 type ObjectBody = { size: number; body: ReadableStream<Uint8Array> };
-export type MediaBucket = { get(key: string): Promise<ObjectBody | null>; put(key: string, value: ArrayBuffer, options?: { httpMetadata: { contentType: string } }): Promise<unknown> };
+export type MediaBucket = {
+  get(key: string): Promise<ObjectBody | null>;
+  put(key: string, value: ArrayBuffer, options?: { httpMetadata: { contentType: string } }): Promise<unknown>;
+  list?(options: { prefix: string; cursor?: string }): Promise<{
+    objects: { key: string; size: number }[];
+    truncated: boolean;
+    cursor?: string;
+  }>;
+};
 export type MediaEnvironment = { MEDIA?: MediaBucket; MEDIA_SIGNING?: { accountId: string; bucket: string; accessKeyId: string; secretAccessKey: string }; LOCAL_MEDIA?: boolean };
 type Upload = { id: string; actor: string; operation_id: string; request_json: string; created_at: string; expires_at: number; asset_json: string | null };
 type Input = { filename: string; mimeType: MediaType; sizeBytes: number; sha256: string };

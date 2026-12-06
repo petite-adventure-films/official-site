@@ -16,7 +16,7 @@
   "preview_urls": false,
   "assets": {
     "binding": "ASSETS",
-    "run_worker_first": ["/wp/wp-content/uploads/*"],
+    "run_worker_first": ["/wp/wp-content/uploads/*", "/__cms-media/*"],
     "directory": "./.wrangler/deploy/migration-site",
     "not_found_handling": "404-page",
   },

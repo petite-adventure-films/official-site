@@ -3,13 +3,14 @@ const hash = (value) =>
   createHash('sha256').update(JSON.stringify(value)).digest('hex');
 
 /** Validate the fixed candidate before running the staging build. */
-export function validateStagingManifest(manifest) {
+export function validateStagingManifest(manifest, target) {
   const {
     delivery,
     snapshot,
     blogs,
     articles = [],
     assets,
+    reusedAssets = [],
     redirects,
   } = manifest;
   if (
@@ -21,6 +22,18 @@ export function validateStagingManifest(manifest) {
     ![blogs, articles, assets, redirects].every(Array.isArray)
   )
     throw new Error('Invalid publication manifest');
+  if (!Array.isArray(reusedAssets) || (reusedAssets.length && target !== 'migration'))
+    throw new Error('Invalid reused migration media');
+  const assetIds = new Set(assets.map(asset => asset.id));
+  for (const asset of reusedAssets) {
+    if (!asset || Object.keys(asset).length !== 4 || !/^asset_[a-f0-9]{32}$/.test(asset.id) ||
+      !['jpg', 'png', 'gif', 'webp', 'pdf'].includes(asset.extension) ||
+      !/^[a-f0-9]{64}$/.test(asset.sha256) ||
+      !Number.isSafeInteger(asset.sizeBytes) || asset.sizeBytes < 1 ||
+      asset.sizeBytes > (asset.extension === 'pdf' ? 20 : 10) * 1024 * 1024 ||
+      assetIds.has(asset.id)) throw new Error('Invalid reused migration media');
+    assetIds.add(asset.id);
+  }
   const validPath = (value) =>
     typeof value === 'string' && /^\/(?!\/)[^\s\\?#*]+\/$/.test(value);
   const validRedirectSource = (value) =>
