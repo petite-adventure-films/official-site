@@ -14,6 +14,7 @@ import { WordBreak } from '../word-break';
 import { ExternalVideoNode, InlineExternalVideoNode } from '../external-video';
 import { externalVideoKeys } from '../../../../../packages/content-schema/external-video';
 import { MediaPicker } from './MediaPicker';
+import { cmsWordpressLink } from '../../../../../packages/content-schema/wordpress-link';
 // Drop editor-generated null/default rendering attrs, not content or supported formatting.
 function stored(n: JSONContent): BodyNode {
   const keys = preservedTypes.includes(n.type ?? '') ? [...semanticKeys, ...legacyStyleKeys, ...(n.type === 'preservedInline' ? ['ariaLabel'] : [])] : n.type === 'paragraph' ? semanticKeys : n.type === 'legacyTextStyle' ? legacyStyleKeys : ['externalVideo', 'inlineExternalVideo'].includes(n.type ?? '') ? externalVideoKeys : imageTypes.includes(n.type ?? '') ? imageKeys : n.type === 'assetLink' ? assetLinkKeys : n.type === 'link' ? ['href', 'target', 'title', 'legacyBoundary'] : n.type === 'heading' ? ['level', ...semanticKeys] : n.type === 'orderedList' ? ['start'] : [];
@@ -29,7 +30,23 @@ export function BodyEditor({ value, change, label = '本文', textOnly = false }
   const [alt, setAlt] = useState<string | null>(null);
   const editor = useEditor({ extensions: [...(textOnly ? [] : [AssetImage, InlineAssetImage, AssetLink, ExternalVideoNode, InlineExternalVideoNode, LegacyTextStyle, LegacySemantics, ...LegacyContainers]), WordBreak, LegacyLinkBoundaries, StarterKit.configure({ heading: { levels: [2, 3, 4] }, codeBlock: false, trailingNode: false, link: {openOnClick: false, autolink: false, linkOnPaste: false, isAllowedUri: validLink} })],
     content: value, editable: Boolean(change), shouldRerenderOnTransaction: true,
-    editorProps: { attributes: change ? { role: 'textbox', 'aria-label': label, 'aria-multiline': 'true', class: 'cms-body-editor' } : { class: 'cms-body-editor' } },
+    editorProps: {
+      attributes: change ? { role: 'textbox', 'aria-label': label, 'aria-multiline': 'true', class: 'cms-body-editor' } : { class: 'cms-body-editor' },
+      handleClick: (_view, _position, event) => {
+        if (change && !event.ctrlKey && !event.metaKey) return false;
+        const anchor = (event.target as Element)?.closest?.('a[href]');
+        const target = anchor && cmsWordpressLink(anchor.getAttribute('href') ?? '');
+        if (!target) return false;
+        event.preventDefault(); window.open(target, '_blank', 'noopener,noreferrer'); return true;
+      },
+      handleKeyDown: (view, event) => {
+        if (event.key !== 'Enter' || (!event.ctrlKey && !event.metaKey)) return false;
+        const mark = view.state.selection.$from.marks().find(mark => mark.type.name === 'link');
+        const target = mark && cmsWordpressLink(mark.attrs.href);
+        if (!target) return false;
+        event.preventDefault(); window.open(target, '_blank', 'noopener,noreferrer'); return true;
+      },
+    },
     onUpdate: ({ editor }) => latest.current?.(stored(editor.getJSON())),
   });
   if (!change) return <EditorContent editor={editor} />;
