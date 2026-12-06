@@ -2,6 +2,11 @@ import { createHash } from 'node:crypto';
 const hash = (value) =>
   createHash('sha256').update(JSON.stringify(value)).digest('hex');
 
+export function manifestReleaseHash({ snapshot, blogs, articles = [], assets, redirects, reusedAssets = [], withdrawn = [], buildDate }) {
+  return hash({ snapshot, blogs, articles, assets, redirects,
+    ...(reusedAssets.length ? { reusedAssets } : {}), ...(withdrawn.length ? { withdrawn } : {}), ...(buildDate ? { buildDate } : {}) });
+}
+
 /** Validate the fixed candidate before running the staging build. */
 export function validateStagingManifest(manifest, target) {
   const {

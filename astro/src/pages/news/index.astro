@@ -1,9 +1,14 @@
 ---
+import { publicationKey } from '@/lib/publication-key';
 import PostLayout from '@layouts/PostLayout.astro';
 import NewsList from '@components/NewsList.astro';
 import YearArchiveLinks from '@components/YearArchiveLinks.astro';
 import { getAllNews } from '@/lib/news-data';
 import { archiveYears } from '@/lib/year-archives';
+export async function getPublicationKey() {
+  const all = await getAllNews();
+  return publicationKey({ first: all.slice(0, 10), years: archiveYears(all) });
+}
 const all = await getAllNews();
 const years = archiveYears(all);
 ---

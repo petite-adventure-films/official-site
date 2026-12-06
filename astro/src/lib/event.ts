@@ -1,3 +1,4 @@
+import { publicationDate } from '@/lib/publication-date';
 import type { EventList, EventSummary } from '@/types/event';
 
 export function parseEventDate(value: string): Date {
@@ -8,7 +9,7 @@ export function parseEventDate(value: string): Date {
   return new Date(Number(year), Number(month) - 1, Number(day));
 }
 
-export function getLatestEvents(groupedEvents: EventList, today = new Date()): EventSummary[] {
+export function getLatestEvents(groupedEvents: EventList, today = publicationDate()): EventSummary[] {
   const startOfToday = new Date(today.getFullYear(), today.getMonth(), today.getDate());
   const uniqueEvents = new Map<number | string, EventSummary>();
 

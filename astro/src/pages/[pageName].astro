@@ -1,4 +1,5 @@
 ---
+import { publicationKey } from '@/lib/publication-key';
 import ArticleContents from '@components/ArticleContents.astro';
 import ArticleHeaderTags from '@components/ArticleHeaderTags.astro';
 import AttachedInfo from '@components/AttachedInfo.astro';
@@ -48,12 +49,14 @@ export async function getStaticPaths() {
     .filter((detail) => !reservedRootRoutes.has(decodeWordPressSlug(detail.name)))
     .map((detail) => ({
       params: { pageName: decodeWordPressSlug(detail.name) },
+      cacheKey: publicationKey(detail),
       props: { detail, cmsSlug: undefined },
     }));
   return [
     ...legacy,
     ...released.map((blog) => ({
       params: { pageName: blog.slug },
+      cacheKey: publicationKey(blog),
       props: {
         cmsSlug: blog.slug,
         detail: { ...blog } satisfies Blog,

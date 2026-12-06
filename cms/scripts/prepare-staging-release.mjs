@@ -1,53 +1,99 @@
 import { publicationTarget } from './publication-target.mjs';
-import { validateStagingManifest } from './staging-manifest.mjs';
+import { manifestReleaseHash, validateStagingManifest } from './staging-manifest.mjs';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { join } from 'node:path';
-import { tmpdir } from 'node:os';
+import { mkdir, mkdtemp, readFile, rm, writeFile, rename } from 'node:fs/promises';
+import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { writeNumberedListRedirects } from '../../astro/scripts/write-numbered-list-redirects.mjs';
 import { checkBlogPaths, checkArticlePaths, writeBlogAssets, checkWithdrawnPaths } from './publication-runner.mjs';
+import { combinePublicationArtifacts, readPublicationBase, writePublicationState } from './publication-artifacts.mjs';
 
-const astro = fileURLToPath(new URL('../../astro/', import.meta.url));
+const root = fileURLToPath(new URL('../../', import.meta.url));
+const astro = join(root, 'astro');
 const target = publicationTarget(process.env.PUBLICATION_TARGET);
-const output = join(astro, target.outputDirectory);
+const output = resolve(process.env.PAF_RELEASE_OUTPUT || join(astro, target.outputDirectory));
 const siteOrigin = target.siteOrigin;
-const hash = value => createHash('sha256').update(JSON.stringify(value)).digest('hex');
 const manifestPath = process.argv[2];
 if (!manifestPath || process.argv.length !== 3) throw new Error('Usage: node cms/scripts/prepare-staging-release.mjs <manifest.json>');
 
 const manifest = JSON.parse(await readFile(manifestPath, 'utf8'));
 validateStagingManifest(manifest, process.env.PUBLICATION_TARGET);
 const { delivery, snapshot, blogs, articles = [], assets, reusedAssets = [], redirects, withdrawn = [] } = manifest;
+const publicationDate = manifest.buildDate ?? new Intl.DateTimeFormat('sv-SE', {
+  timeZone: 'Asia/Tokyo', year: 'numeric', month: '2-digit', day: '2-digit',
+}).format();
+if (!/^\d{4}-\d{2}-\d{2}$/.test(publicationDate) || !Number.isFinite(Date.parse(publicationDate)))
+  throw Error('invalid_publication_date');
+
+async function codeIdentity() {
+  const paths = ['astro/src', 'astro/data', 'astro/public', 'astro/scripts', 'astro/astro.config.mjs',
+    'astro/package.json', 'astro/pnpm-lock.yaml', 'packages/content-schema', 'cms/scripts'];
+  const output = execFileSync('git', ['ls-files', '-z', '--cached', '--others', '--exclude-standard', '--', ...paths], { cwd: root });
+  const hash = createHash('sha256').update(siteOrigin);
+  const sourceFiles = output.toString().split('\0').filter(file => file && !/\.(?:test|spec)\.[cm]?[jt]sx?$/.test(file));
+  for (const file of [...new Set(sourceFiles)].sort()) {
+    hash.update(file + '\0');
+    hash.update(createHash('sha256').update(await readFile(join(root, file))).digest());
+  }
+  return hash.digest('hex');
+}
+
+const base = process.env.PAF_RELEASE_BASE ? resolve(process.env.PAF_RELEASE_BASE) : null;
+const expected = process.env.PAF_RELEASE_BASE_MARKER ? JSON.parse(process.env.PAF_RELEASE_BASE_MARKER) : null;
+if (Boolean(base) !== Boolean(expected) || base === output) throw Error('invalid_publication_base_arguments');
 
 await mkdir(join(output, '..'), { recursive: true });
 const lock = output + '.lock';
 await mkdir(lock);
 let scratch;
 try {
-  scratch = await mkdtemp(join(tmpdir(), 'paf-stage-release-'));
+  const code = await codeIdentity();
+  const previous = base ? await readPublicationBase(base, expected, code) : null;
+  scratch = await mkdtemp(join(output, '..', '.paf-stage-release-'));
   const eventFile = join(scratch, 'events.json');
   const blogFile = join(scratch, 'blogs.json');
+  const planFile = join(scratch, 'plan.json');
   await writeFile(eventFile, JSON.stringify(snapshot), { mode: 0o600 });
   await writeFile(blogFile, JSON.stringify({ withdrawn, blogs, articles,
     assets: [...assets, ...reusedAssets].map(({ id, extension }) => ({ id, extension })) }), { mode: 0o600 });
+  await writeFile(planFile, JSON.stringify({ previous: previous?.routes ?? null }), { mode: 0o600 });
+  const buildOutput = join(scratch, 'rendered');
   execFileSync(process.execPath, ['scripts/build-staging.mjs'], {
     cwd: astro, stdio: ['ignore', 'ignore', 'inherit'],
     env: { ...process.env, CMS_EVENT_SNAPSHOT: '', CMS_RELEASE_SNAPSHOT: eventFile,
-      CMS_BLOG_RELEASE_SNAPSHOT: blogFile, CMS_SITE_ORIGIN: siteOrigin },
+      CMS_BLOG_RELEASE_SNAPSHOT: blogFile, CMS_SITE_ORIGIN: siteOrigin, TZ: 'Asia/Tokyo',
+      PAF_PUBLICATION_PLAN: planFile, PAF_PUBLICATION_DATE: publicationDate, PAF_STAGING_OUTPUT: buildOutput,
+      PAF_INCREMENTAL_VIDEO: previous ? '1' : '' },
   });
-  await checkWithdrawnPaths(output, withdrawn);
-  await checkBlogPaths(output, blogs, redirects);
-  await checkArticlePaths(output, articles);
-  await writeBlogAssets(output, assets);
-  if (redirects.length) {
-    await writeFile(join(output, '_redirects'), redirects.map(({ from, to }) => `${from} ${to} 301\n`).join(''), { flag: 'a' });
+  const plan = JSON.parse(await readFile(planFile, 'utf8'));
+  let assembled = buildOutput;
+  if (previous) {
+    assembled = join(scratch, 'assembled');
+    await combinePublicationArtifacts(base, buildOutput, assembled, previous, plan);
+    for (const { id, extension, bytes } of assets) {
+      const path = `__cms-media/${id}.${extension}`;
+      if (!/^__cms-media\/asset_[a-f0-9]{32}\.(jpg|png|gif|webp|pdf)$/.test(path) ||
+        createHash('sha256').update(Buffer.from(bytes, 'base64')).digest('hex') !== previous.files[path])
+        throw Error('publication_asset_compatibility_required');
+    }
+  } else {
+    await writeBlogAssets(assembled, assets);
   }
+  await writeNumberedListRedirects(assembled);
+  if (redirects.length) {
+    await writeFile(join(assembled, '_redirects'), redirects.map(({ from, to }) => `${from} ${to} 301\n`).join(''), { flag: 'a' });
+  }
+  await checkWithdrawnPaths(assembled, withdrawn);
+  await checkBlogPaths(assembled, blogs, redirects);
+  await checkArticlePaths(assembled, articles);
   const releaseId = `${delivery.operationId}-${delivery.attempt}`;
-  const releaseHash = hash({ snapshot, blogs, articles, assets, redirects,
-    ...(reusedAssets.length ? { reusedAssets } : {}), ...(withdrawn.length ? {withdrawn} : {}) });
-  await writeFile(join(output, '__release.json'), JSON.stringify({ releaseId, hash: releaseHash }), { flag: 'wx' });
-  console.log(JSON.stringify({ releaseId, releaseHash, output }));
+  const releaseHash = manifestReleaseHash(manifest);
+  const { artifactsHash } = await writePublicationState(assembled, { releaseId, hash: releaseHash }, code, plan.routes);
+  await rm(output, { recursive: true, force: true });
+  await rename(assembled, output);
+  await rename(assembled + '.publication.json', output + '.publication.json');
+  console.log(JSON.stringify({ releaseId, releaseHash, artifactsHash, output, rendered: plan.rendered, removed: plan.removed }));
 } finally {
   if (scratch) await rm(scratch, { recursive: true, force: true });
   await rm(lock, { recursive: true, force: true });

@@ -1,3 +1,4 @@
+import { publicationDate } from '@/lib/publication-date';
 import { withdrawnSourceIds } from './withdrawn-sources';
 import { releasedCmsArticles } from './released-cms-articles';
 import { releasedEventSummaries } from './released-cms-events';
@@ -134,7 +135,7 @@ function eventTimestamp(value: unknown) {
 }
 
 function getCurrentEvents() {
-  const currentYear = new Date().getFullYear();
+  const currentYear = publicationDate().getFullYear();
   const startOfCurrentYear = new Date(currentYear, 0, 1).getTime();
   return snapshot.content.events.filter(
     (event) => eventTimestamp(event.date_from) >= startOfCurrentYear,
@@ -259,7 +260,7 @@ export async function wpGetCustom<T>(endpoint: WpEndpoint): Promise<T | null> {
   if (endpoint !== 'events') return null;
   const allReleased = await releasedEventSummaries();
   const released = allReleased.filter(
-    (event) => Number(event.date_from.slice(0, 4)) >= new Date().getFullYear(),
+    (event) => Number(event.date_from.slice(0, 4)) >= publicationDate().getFullYear(),
   );
   return groupEventsByMonth([
     ...getCurrentEvents().filter((e) => !allReleased.some((c) => c.legacySourceId === e.id)),

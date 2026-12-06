@@ -31,3 +31,25 @@ test('a granted activation permit is not hidden by an unrelated reconciliation f
     expect(reconcile).not.toHaveBeenCalled();
   } finally { vi.restoreAllMocks(); }
 });
+
+test('the migration coordinator stores private checksum-addressed chunks immutably', async () => {
+  const objects = new Map<string, ArrayBuffer>();
+  const migrationEnv = { ...env, PUBLICATION_TARGET: 'migration', MEDIA: {
+    async get(key: string) {
+      const bytes = objects.get(key);
+      return bytes ? { size: bytes.byteLength, body: new Response(bytes).body! } : null;
+    },
+    async put(key: string, bytes: ArrayBuffer) { objects.set(key, bytes); },
+  } };
+  const body = 'artifact';
+  const checksum = Buffer.from(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(body))).toString('hex');
+  const url = `https://builds/artifacts/blobs/${checksum}`;
+  const headers = { Authorization: `Bearer ${env.STAGING_BUILD_SECRET}` };
+  const write = (value: string) => new Request(url, { method: 'PUT', headers: { ...headers, 'Content-Length': String(value.length) }, body: value });
+  expect((await worker.fetch(new Request(url), migrationEnv)).status).toBe(401);
+  expect((await worker.fetch(write('wrong'), migrationEnv)).status).toBe(400);
+  expect((await worker.fetch(write(body), migrationEnv)).status).toBe(201);
+  expect((await worker.fetch(write('different'), migrationEnv)).status).toBe(200);
+  expect(await (await worker.fetch(new Request(url, { headers }), migrationEnv)).text()).toBe(body);
+  expect(objects.size).toBe(1);
+});

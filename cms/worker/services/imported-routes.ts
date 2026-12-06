@@ -81,15 +81,15 @@ export async function registerImportedRoutes({ db, bytes, apply, limit, progress
     registered: mappings.filter(r => !r.existing).length, existing: mappings.filter(r => r.existing).length, mappings: apply ? mappings : plans };
 }
 
-export async function publishedImportedRoutes(db: Database, candidateId?: string) {
+export async function publishedImportedRoutes(db: Database, candidateId?: string, onlyCandidate = false) {
   db = await activePublicationReads(db);
   db = await currentWordpressReads(db);
   const table = await db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='wordpress_route_links'").first();
   if (!table) return [];
   const rows = await db.prepare(`SELECT l.*, i.type FROM wordpress_route_links l
     JOIN wordpress_article_imports i ON i.source_id = l.source_id AND i.content_id = l.content_id
-    WHERE i.source_status = 'publish' AND (l.content_id = ? OR EXISTS
-      (SELECT 1 FROM publication_state s WHERE s.content_id = l.content_id)) ORDER BY l.source_id`)
+    WHERE i.source_status = 'publish' AND ${onlyCandidate ? 'l.content_id = ?' : `(l.content_id = ? OR EXISTS
+      (SELECT 1 FROM publication_state s WHERE s.content_id = l.content_id))`} ORDER BY l.source_id`)
     .bind(candidateId ?? null).all<Link & { type: string }>();
   return rows.results.map(r => ({ sourceId: r.source_id, contentId: r.content_id, type: r.type,
     path: r.old_slug ? publicationPath(r.old_slug) : null, anchor: r.anchor }));

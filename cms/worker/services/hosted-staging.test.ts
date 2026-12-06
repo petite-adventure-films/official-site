@@ -136,3 +136,50 @@ test('migration dispatch retries after throttle without claiming or changing a q
   expect(claim?.manifest).toEqual(manifest);
   expect(await coordinator.claim()).toBeNull();
 });
+
+test('activation rejects a changed live release and accepts its pinned base only once', async () => {
+  await enqueue();
+  const claim = (await coordinator.claim())!;
+  const baseMarker = { releaseId: `${crypto.randomUUID()}-1`, hash: 'b'.repeat(64), artifactsHash: 'c'.repeat(64) };
+  const report = { ...claim, versionId, releaseHash, baseMarker };
+  fetcher.mockImplementation(async () => Response.json({ ...baseMarker, artifactsHash: 'd'.repeat(64) }));
+  expect(await coordinator.report('activate', report)).toBe(false);
+  fetcher.mockImplementation(async () => Response.json(baseMarker));
+  expect(await coordinator.report('activate', report)).toBe(true);
+  expect(await coordinator.report('activate', report)).toBe(false);
+});
+
+test('a migration edit freezes one article against the last confirmed release', async () => {
+  await enqueue();
+  const first = (await coordinator.claim())!;
+  expect(await coordinator.report('activate', { ...first, versionId, releaseHash })).toBe(true);
+  fetcher.mockImplementation(async () => Response.json({ releaseId: `${first.operationId}-1`, hash: releaseHash }));
+  expect(await coordinator.report('succeed', { ...first, versionId, releaseHash, deploymentId })).toBe(true);
+  await coordinator.reconcile();
+  const drafts = new ContentDraftRepository(fixture.db);
+  const published = (await drafts.get(delivery.contentId))!;
+  const saved = await drafts.save({
+    actor: 'test', operationId: crypto.randomUUID(), target: { id: published.id, expectedVersion: published.version },
+    payload: { ...emptyBlogDraft(), title: '変更候補', slug: 'hosted-test', categoryId: '1' },
+  });
+  const operation = await service.prepare({
+    actor: 'test', operationId: crypto.randomUUID(), contentId: saved.id,
+    expectedVersion: saved.version, expectedPublicationVersion: 1,
+  }, true);
+  await service.deliver(operation.id, {
+    async deploy(candidate) {
+      const delta = await buildPublicationManifest(fixture.db, undefined, candidate, 'migration', true);
+      expect(delta.delta).toEqual({ previousPath: '/hosted-test/', buildDate: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/), base: { releaseId: `${first.operationId}-1`, hash: releaseHash } });
+      expect(delta.blogs).toHaveLength(1);
+      expect(delta.blogs[0]?.content.title).toBe('変更候補');
+      expect(delta.assets).toEqual([]);
+      const response = await coordinator.fetch(new Request('https://internal/deploy', { method: 'POST', body: JSON.stringify(delta) }));
+      expect(response.ok).toBe(true);
+      return { status: 'unknown' };
+    },
+    async inspect() { return { status: 'unknown' }; },
+  });
+  const claim = (await coordinator.claim())!;
+  expect(claim.manifest.blogs).toHaveLength(1);
+  expect(claim.manifest.delta.base.releaseId).toBe(`${first.operationId}-1`);
+});
