@@ -5,14 +5,14 @@ import { BlogEditor } from '../features/blog/components/BlogEditor';
 import type { BlogDraft } from '../features/blog/draft';
 import type { Tag } from '../lib/api-client';
 import { usePublication } from '../features/content/hooks/usePublication';
-import { StatusDialog } from '../components/StatusDialog';
+import { PublicationControls } from '../features/content/components/PublicationControls';
 import { HistoryView, EventHistoryContent } from '../features/content/components/HistoryView';
 import { HistoryEntry } from '../features/content/components/HistoryEntry';
 import { DuplicateAction } from '../features/content/components/DuplicateAction';
 import { ContentList } from '../features/content/components/ContentList';
 import { loadSession } from '../features/auth/session';
 import { useEffect, useState, useRef } from 'react';
-import { Alert, Button, Chip, CircularProgress, Link, TextField, Typography } from '@mui/material';
+import { Alert, Button, CircularProgress, Link, TextField, Typography } from '@mui/material';
 import ChevronLeft from '@mui/icons-material/ChevronLeft';
 import { CMSLayout, EditorLayout, Section } from '../components/Layout';
 import { api, ApiError, type SavedDraft, type Tags } from '../lib/api-client';
@@ -23,7 +23,6 @@ import { useDraftSave } from '../features/content/hooks/useDraftSave';
 function Editor({ existing, tags }: { existing: SavedDraft<EventDraft> | null; tags: Tags }) {
   const draft = useDraftSave(existing?.payload ?? emptyDraft(), existing);
   const publication = usePublication(draft.saved?.id, draft.flush);
-  const [confirm, setConfirm] = useState(false);
   const fields = useRef<HTMLDivElement>(null);
   const errors = Object.fromEntries(publication.issues.map(issue => [issue.field, issue.message]));
   function change(value: EventDraft) { publication.clear(); draft.change(value); }
@@ -35,9 +34,9 @@ function Editor({ existing, tags }: { existing: SavedDraft<EventDraft> | null; t
   useEffect(() => { if (restored) { try { sessionStorage.removeItem('cms-restored'); } catch { /* Optional notification only. */ } } }, [restored]);
   const conflict = draft.error instanceof ApiError && draft.error.status === 409;
   return <>
-    {(duplicating || openingHistory || publication.busy) && <Typography role="status" variant="body2">{openingHistory ? '公開履歴を開いています…' : publication.busy ? '公開しています…' : '複製中…'}</Typography>}
+    {(duplicating || openingHistory || publication.busy) && <Typography role="status" variant="body2">{openingHistory ? '公開履歴を開いています…' : publication.busy ? '公開状態を更新しています…' : '複製中…'}</Typography>}
     <div ref={fields} inert={duplicating || openingHistory || publication.busy || undefined} aria-busy={duplicating || openingHistory || publication.busy}><EditorLayout aside={<>
-    <Section label="公開管理"><div className="flex flex-wrap items-center gap-cms-actions"><Chip size="small" label={publication.state?.published ? "公開済" : "下書き"} /><Button variant="outlined" color="success" disabled={draft.blocked || publication.busy || publication.processing || !publication.state?.enabled} onClick={() => setConfirm(true)}>公開</Button></div>
+    <Section label="公開管理"><PublicationControls publication={publication} title={draft.value.title} blocked={draft.blocked} />
       {publication.processing && <Typography variant="body2" role="status">反映中…</Typography>}
       {publication.state?.url && <Link href={publication.state.url} target="_blank" rel="noopener">公開ページを見る</Link>}
       {draft.saved && <div className="flex flex-col gap-cms-detail"><Typography variant="caption">作成日時 {new Date(draft.saved.createdAt).toLocaleString('ja-JP')}</Typography><Typography variant="caption">最終編集日時 {new Date(draft.saved.updatedAt).toLocaleString('ja-JP')}</Typography></div>}
@@ -56,12 +55,10 @@ function Editor({ existing, tags }: { existing: SavedDraft<EventDraft> | null; t
     </Alert>}
     {restored && <Alert severity="success">選んだ内容を下書きに戻しました。</Alert>}
     {historyError && <Alert severity="error">{historyError}</Alert>}
-    {publication.error && <Alert severity="error" action={<Button color="inherit" disabled={publication.busy} onClick={() => void publication.retry()}>再試行</Button>}>{publication.error}</Alert>}
-    {publication.state?.operation?.state === 'failed' && <Alert severity="error" action={<Button color="inherit" onClick={() => void publication.publish()}>再試行</Button>}>公開できませんでした。前の公開内容は保持されています。</Alert>}
+    {publication.error && <Alert severity="error" action={<Button color="inherit" disabled={publication.busy || publication.processing} onClick={() => void publication.retry()}>再試行</Button>}>{publication.error}</Alert>}
+    {publication.failedAction && !publication.error && <Alert severity="error" action={<Button color="inherit" disabled={publication.busy || publication.processing} onClick={() => void publication.retry()}>再試行</Button>}>{publication.failedAction === 'withdraw' ? '公開を停止できませんでした。' : '公開できませんでした。'}前の公開内容は保持されています。</Alert>}
     <EventForm errors={errors} value={draft.value} change={change} contentId={draft.saved?.id} />
   </EditorLayout></div>
-    <StatusDialog open={confirm} title="この記事を公開しますか？" subject={draft.value.title || '（タイトル未入力）'} description="現在の内容をサイトに公開します。" confirmLabel="公開する"
-      onCancel={() => setConfirm(false)} onConfirm={() => { setConfirm(false); void publication.publish(); }} />
   </>;
 }
 export function App() {

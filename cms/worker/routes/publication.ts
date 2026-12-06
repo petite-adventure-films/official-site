@@ -28,7 +28,8 @@ export async function publication(request: Request, db: Database, actor: Actor, 
       }
       return Response.json({ enabled: Boolean(adapter), version: current?.version ?? 0, published: visible,
         url: visible && url && adapter ? `${adapter.localSiteOrigin ?? 'http://127.0.0.1:4327'}${currentPath}` : null,
-        operation: op ? { id: op.id, state: op.state } : null });
+        operation: op ? { id: op.id, state: op.state, action: op.action ?? 'publish',
+          ...(op.actor_id === actor.id ? { requestId: op.operation_id } : {}) } : null });
     }
     if (request.method !== 'POST') throw new HttpError(405, 'method_not_allowed');
     if (!adapter) throw new HttpError(503, 'publication_unavailable');

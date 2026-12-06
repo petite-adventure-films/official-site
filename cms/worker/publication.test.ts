@@ -27,7 +27,9 @@ test('publication API validates, resumes accepted delivery, and exposes only con
   body.expectedVersion = 2;
   expect((await (await call(saved.id, body, adapter)).json()).state).toBe('unknown');
   const current = await (await call(saved.id, undefined, adapter)).json();
-  expect(current).toMatchObject({ published: true, version: 1, operation: { state: 'succeeded' } });
+  expect(current).toMatchObject({ published: true, version: 1, operation: { state: 'succeeded', action: 'publish', requestId: body.operationId } });
+  const otherEditor = await publication(new Request(`http://localhost/api/contents/${saved.id}/publication`), fixture.db, { ...actor, id: 'other-editor' }, saved.id, adapter);
+  expect((await otherEditor.json()).operation).not.toHaveProperty('requestId');
   expect(current.url).toBe(`http://127.0.0.1:4327/events/${saved.id}/`);
   expect((await (await call(saved.id, body, adapter)).json()).state).toBe('succeeded');
   expect(await fixture.db.prepare('SELECT COUNT(*) AS n FROM publication_revisions').first('n')).toBe(1);
