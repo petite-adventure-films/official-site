@@ -1,0 +1,374 @@
+{
+  "observedAt": "2026-12-06T03:04:59.583408+00:00",
+  "sourceOrigin": "https://en.petiteadventurefilms.com",
+  "scope": "public sitemap URLs and three additional linked routes; not complete WordPress/database/filesystem intake",
+  "countsBySource": {
+    "addl-sitemap.xml": 1,
+    "attachment-sitemap.xml": 560,
+    "page-sitemap.xml": 11,
+    "post-archive-sitemap.xml": 3,
+    "events-sitemap.xml": 10,
+    "eventsdate-sitemap.xml": 23,
+    "eventtags-sitemap.xml": 2,
+    "films-sitemap.xml": 8,
+    "filmtags-sitemap.xml": 8,
+    "news-sitemap.xml": 5,
+    "public-html-link": 3
+  },
+  "htmlResponses": 634,
+  "failedResponses": 0,
+  "attachmentReferenceUrls": 1869,
+  "exactExistingAssetUrlMatches": 0,
+  "inventorySha256": "f8c8c01e0d30f032f038ae66cd37c23cb94bfc1d648e2b4cf4d00c8333a4fcbc",
+  "existingAssetMapSha256": "aca4a69d2499a7db71ebbe4c2aa733fb2ede11d9dfdd7da61a9b6f608d21f040",
+  "sitemaps": [
+    {
+      "url": "https://en.petiteadventurefilms.com/addl-sitemap.xml",
+      "count": 1,
+      "sha256": "d735cfde1b74489db0431cd4891491910c025bf1746c5871595f0516e18b9ab6"
+    },
+    {
+      "url": "https://en.petiteadventurefilms.com/page-sitemap.xml",
+      "count": 11,
+      "sha256": "64d6b4c1c23b1497424852dfdcdad72e2fb8a4ce8fae61c2e37766fcfe2e6aa8"
+    },
+    {
+      "url": "https://en.petiteadventurefilms.com/attachment-sitemap.xml",
+      "count": 560,
+      "sha256": "f12acd4f62f0ca902aa4d5e5d21eff54605b6c06f486c427e2d9a5d02e584d67"
+    },
+    {
+      "url": "https://en.petiteadventurefilms.com/news-sitemap.xml",
+      "count": 5,
+      "sha256": "3e9e19e4f50308fcb6524be5400c6317158bf48467f88eebb90d4c76da8ed304"
+    },
+    {
+      "url": "https://en.petiteadventurefilms.com/films-sitemap.xml",
+      "count": 8,
+      "sha256": "32bb679cf9bd2961aab9f890839bf1a6ef15649592e661c710d4b043c678997a"
+    },
+    {
+      "url": "https://en.petiteadventurefilms.com/events-sitemap.xml",
+      "count": 10,
+      "sha256": "60d129178834cac16284d6adb10fb540a643563b5b05f5d474143d8d19ea6104"
+    },
+    {
+      "url": "https://en.petiteadventurefilms.com/post-archive-sitemap.xml",
+      "count": 3,
+      "sha256": "5eac49624362ade96acac26410195b2677c9371d0895cdfaf484d2bbcf496a19"
+    },
+    {
+      "url": "https://en.petiteadventurefilms.com/eventsdate-sitemap.xml",
+      "count": 23,
+      "sha256": "fd04efa0dd68bced845295c885240023cbebaf2d872dc5bd40203971e806ca46"
+    },
+    {
+      "url": "https://en.petiteadventurefilms.com/filmtags-sitemap.xml",
+      "count": 8,
+      "sha256": "11a7879056b5ed1df766cc3928ecf6948c8dd312755a013358e9c502f529125b"
+    },
+    {
+      "url": "https://en.petiteadventurefilms.com/eventtags-sitemap.xml",
+      "count": 2,
+      "sha256": "37ee2a46b65a86864eb059b9d13bee4e6037b33a8e0686f1983e5c513fe2dc99"
+    }
+  ],
+  "contentRoutes": [
+    {
+      "url": "https://en.petiteadventurefilms.com/blog/",
+      "sources": [
+        "page-sitemap.xml"
+      ],
+      "status": 200,
+      "sha256": "e30f8965666d5e8e921ff3db71b91d64efc538b8b67282014366dfe94632bcdd"
+    },
+    {
+      "url": "https://en.petiteadventurefilms.com/contact_en/",
+      "sources": [
+        "page-sitemap.xml"
+      ],
+      "status": 200,
+      "sha256": "cd99578db57c744da85dd48633b117186f518758da19f017faa1b220d0f89d20"
+    },
+    {
+      "url": "https://en.petiteadventurefilms.com/copyrights-disclaimers/",
+      "sources": [
+        "page-sitemap.xml"
+      ],
+      "status": 200,
+      "sha256": "4191cb9590a206a3ceff2d00d8f4ae22c2c504789389a262fda36c2328a57f59"
+    },
+    {
+      "url": "https://en.petiteadventurefilms.com/director/",
+      "sources": [
+        "page-sitemap.xml"
+      ],
+      "status": 200,
+      "sha256": "822dd6aa89dd347c18a23d237314bb63675d3e07588ee313ef83b01c5b2b25c2"
+    },
+    {
+      "url": "https://en.petiteadventurefilms.com/events/5317/",
+      "sources": [
+        "events-sitemap.xml"
+      ],
+      "status": 200,
+      "sha256": "7b6c8e51db00254fc16618728eeb68b6c2fdca48ee33a2291497de94149a99c2"
+    },
+    {
+      "url": "https://en.petiteadventurefilms.com/events/5318/",
+      "sources": [
+        "events-sitemap.xml"
+      ],
+      "status": 200,
+      "sha256": "2db89755a9cc30cb0539e2754a146a565e75fe247d2c841e7bb3945b43d0e4ff"
+    },
+    {
+      "url": "https://en.petiteadventurefilms.com/events/5319/",
+      "sources": [
+        "events-sitemap.xml"
+      ],
+      "status": 200,
+      "sha256": "9ead32e645fffe88dc813db2cdd0bfa74ce4e9d3a86a2c66eda6139a3300b4ea"
+    },
+    {
+      "url": "https://en.petiteadventurefilms.com/events/5321/",
+      "sources": [
+        "events-sitemap.xml"
+      ],
+      "status": 200,
+      "sha256": "0a57f6db015c5ff57faa2ba5f94b81fa830f6087a8b3ac8e9046679764b1fc31"
+    },
+    {
+      "url": "https://en.petiteadventurefilms.com/events/5322/",
+      "sources": [
+        "events-sitemap.xml"
+      ],
+      "status": 200,
+      "sha256": "3c02b6562a648e586197b8cae22f685da31782fb8ec4379ab4913c38bac9de08"
+    },
+    {
+      "url": "https://en.petiteadventurefilms.com/events/5323/",
+      "sources": [
+        "events-sitemap.xml"
+      ],
+      "status": 200,
+      "sha256": "d993db7ab6ba569dc8f59995fcaa85c952f8abe1749507f0b3a91d7b863f8e9e"
+    },
+    {
+      "url": "https://en.petiteadventurefilms.com/events/5351/",
+      "sources": [
+        "events-sitemap.xml"
+      ],
+      "status": 200,
+      "sha256": "c5dd68577e50ba6f09104c9f19ae878832bb7aa784ddf7650a44cb7d299c8957"
+    },
+    {
+      "url": "https://en.petiteadventurefilms.com/events/5354/",
+      "sources": [
+        "events-sitemap.xml"
+      ],
+      "status": 200,
+      "sha256": "d5276a018af6ee6098362f06f768d153f9ec332d304bf356876576d65dcc3f84"
+    },
+    {
+      "url": "https://en.petiteadventurefilms.com/events/5382/",
+      "sources": [
+        "events-sitemap.xml"
+      ],
+      "status": 200,
+      "sha256": "4839b37ae3a60b2c274498307dd6007f85a45f21c7ebc451c70605cb4ea1c92f"
+    },
+    {
+      "url": "https://en.petiteadventurefilms.com/events/5383/",
+      "sources": [
+        "events-sitemap.xml"
+      ],
+      "status": 200,
+      "sha256": "8e1e2ce67f97bc2ae2a0c641016d68c615e94a295dad896deb3cb902955ac55c"
+    },
+    {
+      "url": "https://en.petiteadventurefilms.com/events2015/",
+      "sources": [
+        "page-sitemap.xml"
+      ],
+      "status": 200,
+      "sha256": "1f1e0a66f39db6bcaba88883f33f0f7123b3203d60a9c2c276c58b83e114b225"
+    },
+    {
+      "url": "https://en.petiteadventurefilms.com/events2016/",
+      "sources": [
+        "page-sitemap.xml"
+      ],
+      "status": 200,
+      "sha256": "cc35dc1953cb10ad51c047f3c6a608a6fa102d1370d672d7b4d8d16b556ddce9"
+    },
+    {
+      "url": "https://en.petiteadventurefilms.com/events2017/",
+      "sources": [
+        "page-sitemap.xml"
+      ],
+      "status": 200,
+      "sha256": "de3fbef8ae79cf88c5bd7c9bf301ef995dcff3253db4e3f47d5dbbc2fcb89f53"
+    },
+    {
+      "url": "https://en.petiteadventurefilms.com/films/16/",
+      "sources": [
+        "films-sitemap.xml"
+      ],
+      "status": 200,
+      "sha256": "ff19f70d2cd923d4a313264c196d18fb94ac9ef8f1d1426a4d7c4fe12673084d"
+    },
+    {
+      "url": "https://en.petiteadventurefilms.com/films/2161/",
+      "sources": [
+        "films-sitemap.xml"
+      ],
+      "status": 200,
+      "sha256": "526e87ec9c9a11930b6164a9f726b8b161c0cb4c92c4e4e99604c8df0bb100c2"
+    },
+    {
+      "url": "https://en.petiteadventurefilms.com/films/2169/",
+      "sources": [
+        "films-sitemap.xml"
+      ],
+      "status": 200,
+      "sha256": "4bec01254b372c61868913b8a30f6659c0fb458ab64f238ca7334355f680eaa9"
+    },
+    {
+      "url": "https://en.petiteadventurefilms.com/films/2171/",
+      "sources": [
+        "films-sitemap.xml"
+      ],
+      "status": 200,
+      "sha256": "acff2cf7e8ebd2b031ed9f16a4fcb431aa61f21fab112c890affc300b2bae58c"
+    },
+    {
+      "url": "https://en.petiteadventurefilms.com/films/2173/",
+      "sources": [
+        "films-sitemap.xml"
+      ],
+      "status": 200,
+      "sha256": "11781164a816dca994c5adb53921acff95caeb62f7dc6db5d5e4d3947e61ce89"
+    },
+    {
+      "url": "https://en.petiteadventurefilms.com/films/2183/",
+      "sources": [
+        "films-sitemap.xml"
+      ],
+      "status": 200,
+      "sha256": "92d0f01bdca50d42064dbced72713e3e4d8f4d5c0a6143d842c9c2ea38232850"
+    },
+    {
+      "url": "https://en.petiteadventurefilms.com/films/2184/",
+      "sources": [
+        "films-sitemap.xml"
+      ],
+      "status": 200,
+      "sha256": "b4f1f69573fd46f8dd973a0f63d9a99046bfd58bc11c86ac29076f080a91dc01"
+    },
+    {
+      "url": "https://en.petiteadventurefilms.com/films/4455/",
+      "sources": [
+        "films-sitemap.xml"
+      ],
+      "status": 200,
+      "sha256": "dd3f9446323dc57952219569b1463b8e21c0d093c4d5882aea41b10805f2e256"
+    },
+    {
+      "url": "https://en.petiteadventurefilms.com/host-a-screening/",
+      "sources": [
+        "page-sitemap.xml"
+      ],
+      "status": 200,
+      "sha256": "553c09211972d85b27feeba34be37ed2a007e4d91c32ca547b181befd603950d"
+    },
+    {
+      "url": "https://en.petiteadventurefilms.com/news/5297/",
+      "sources": [
+        "news-sitemap.xml"
+      ],
+      "status": 200,
+      "sha256": "f3ec77758edfc2d3eb3d4b763ba4adb7e8660e04650b70ac44df58945955f276"
+    },
+    {
+      "url": "https://en.petiteadventurefilms.com/news/5324/",
+      "sources": [
+        "news-sitemap.xml"
+      ],
+      "status": 200,
+      "sha256": "2eeada4ac6a087bced27f464f1829728f5669c08973ff127dbc29870ef77423a"
+    },
+    {
+      "url": "https://en.petiteadventurefilms.com/news/5350/",
+      "sources": [
+        "news-sitemap.xml"
+      ],
+      "status": 200,
+      "sha256": "f9338cf2e3623450f3061b01d91ebd9ada581ad2a6e4e12c7a24529f583283c8"
+    },
+    {
+      "url": "https://en.petiteadventurefilms.com/news/5355/",
+      "sources": [
+        "news-sitemap.xml"
+      ],
+      "status": 200,
+      "sha256": "e39cb69c181d14aa8b9c444834e28c6922b7742cc9f749687f61abeb80b453bf"
+    },
+    {
+      "url": "https://en.petiteadventurefilms.com/news/5384/",
+      "sources": [
+        "news-sitemap.xml"
+      ],
+      "status": 200,
+      "sha256": "e2e39c4c4535e9896919ac157efd1c2aa05af67455d1e541d7b039dd3f390dd8"
+    },
+    {
+      "url": "https://en.petiteadventurefilms.com/order_en/",
+      "sources": [
+        "page-sitemap.xml"
+      ],
+      "status": 200,
+      "sha256": "df9156d6bf10e8af396c761891467c9145c8d6a5b6248bebace9567d4d3683a4"
+    },
+    {
+      "url": "https://en.petiteadventurefilms.com/privacy-policy-2/",
+      "sources": [
+        "page-sitemap.xml"
+      ],
+      "status": 200,
+      "sha256": "2b98f401a2ea32020d969cf0584638ac307ff58f825b598b6edf9e80c27ab4b8"
+    },
+    {
+      "url": "https://en.petiteadventurefilms.com/shop-information/",
+      "sources": [
+        "page-sitemap.xml"
+      ],
+      "status": 200,
+      "sha256": "adae22743fd5d7e0ee823bc2e6bcbf719ee35ab54d2bf496939d9090c881c433"
+    },
+    {
+      "url": "https://en.petiteadventurefilms.com/channel/",
+      "sources": [
+        "public-html-link"
+      ],
+      "status": 200,
+      "sha256": "ba2fe18adae9c0a6295615d8fa81c840bd9a6a884c879e239ce74b56ad64055b"
+    },
+    {
+      "url": "https://en.petiteadventurefilms.com/media/",
+      "sources": [
+        "public-html-link"
+      ],
+      "status": 200,
+      "sha256": "acbc49de44e35779c8838f37a14bfb519799fea7ace53b7a81a721c033becafa"
+    },
+    {
+      "url": "https://en.petiteadventurefilms.com/system-requirements/",
+      "sources": [
+        "public-html-link"
+      ],
+      "status": 200,
+      "sha256": "dbfc95fc2bcf0938a6bd060e35d82ff6ee4326d69e3d51d9e3f0f2e242759fe4"
+    }
+  ]
+}
