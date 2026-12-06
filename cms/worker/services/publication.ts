@@ -131,7 +131,7 @@ export class PublicationService {
         }>()
     ).results;
   }
-  private async candidate(
+  async prepareCandidate(
     draft: NonNullable<Awaited<ReturnType<ContentDraftRepository['get']>>>,
     supportsLocalBlog: boolean,
   ) {
@@ -246,7 +246,7 @@ export class PublicationService {
     const current = await this.current(input.contentId);
     if ((current?.version ?? 0) !== input.expectedPublicationVersion)
       throw new PublicationConflict('publication_version_conflict');
-    const { payload, targetSlug } = await this.candidate(
+    const { payload, targetSlug } = await this.prepareCandidate(
       draft,
       supportsLocalBlog,
     );
@@ -359,7 +359,7 @@ export class PublicationService {
           .first())
       )
         throw new PublicationConflict('missing_imported_route');
-      const candidate = await this.candidate(
+      const candidate = await this.prepareCandidate(
         { ...draft, payload: JSON.parse(imported.source_row).candidate },
         true,
       );
