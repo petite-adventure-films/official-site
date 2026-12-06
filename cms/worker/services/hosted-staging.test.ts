@@ -6,6 +6,7 @@ import { ContentDraftRepository } from '../repositories/content-drafts';
 import { emptyBlogDraft } from '../../src/features/blog/draft';
 import { PublicationService } from './publication';
 import { buildPublicationManifest } from './publication-manifest';
+import { CloudflareStagingPublication } from '../adapters/cloudflare-staging-publication';
 import { HostedStaging } from './hosted-staging';
 import type { MediaBucket } from '../routes/media';
 let fixture: Awaited<ReturnType<typeof createWorkerFixture>>;
@@ -36,6 +37,17 @@ beforeEach(async () => {
 });
 afterEach(async () => { await fixture.dispose(); });
 async function enqueue() { return coordinator.fetch(new Request('https://internal/deploy',{method:'POST',body:JSON.stringify(manifest)})); }
+test('the hosted adapter stores the original serialized candidate without a deploy Request', async () => {
+  const media = await fixture.runtime.getR2Bucket('MEDIA') as unknown as MediaBucket;
+  const request = vi.spyOn(coordinator, 'fetch');
+  const adapter = new CloudflareStagingPublication(fixture.db, media, coordinator, { id: 'test', secret: 'test' });
+  expect(await adapter.deploy(delivery)).toEqual({ status: 'unknown' });
+  expect(request.mock.calls.map(([call]) => new URL(call.url).pathname)).toEqual(['/inspect']);
+  const job = await fixture.db.prepare('SELECT manifest_key FROM hosted_staging_jobs').first<{ manifest_key: string }>();
+  const object = await media.get(job!.manifest_key);
+  expect(await new Response(object!.body).text()).toBe(JSON.stringify(manifest));
+  expect((await coordinator.claim())!.manifest).toEqual(manifest);
+});
 test('concurrent enqueue and claims preserve one immutable candidate and one execution', async () => {
   await Promise.all([enqueue(),enqueue()]);
   const claims = (await Promise.all([coordinator.claim(),coordinator.claim()])).filter(Boolean);
