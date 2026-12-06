@@ -67,12 +67,30 @@ test('wrong live release cannot confirm; exact release settles history without a
   await coordinator.reconcile();
   expect(await service.history(delivery.contentId)).toHaveLength(1);
 });
-test('confirmed pre-activation failure settles without changing public history', async () => {
+test('an interrupted attempt preserves history and cannot activate after retry', async () => {
   await enqueue(); const claim = (await coordinator.claim())!;
   expect(await coordinator.report('fail',claim)).toBe(true);
   await coordinator.reconcile();
   expect((await service.get(delivery.operationId)).state).toBe('failed');
   expect(await service.history(delivery.contentId)).toHaveLength(0);
+
+  await service.retry(delivery.operationId);
+  await service.deliver(delivery.operationId, { deploy:async candidate => {
+    expect(candidate.payload).toEqual(delivery.payload);
+    expect(candidate.hash).toBe(delivery.hash);
+    manifest = { ...manifest, delivery: candidate };
+    expect((await enqueue()).ok).toBe(true);
+    return {status:'unknown'};
+  }, inspect:async () => ({status:'unknown'}) });
+  const retry = (await coordinator.claim())!;
+  expect(retry.attempt).toBe(claim.attempt + 1);
+  expect(await coordinator.report('activate',{...claim,versionId,releaseHash})).toBe(false);
+  expect(await coordinator.report('activate',{...retry,versionId,releaseHash})).toBe(true);
+  fetcher.mockImplementation(async () => Response.json({releaseId:`${retry.operationId}-${retry.attempt}`,hash:releaseHash}));
+  expect(await coordinator.report('succeed',{...retry,versionId,releaseHash,deploymentId})).toBe(true);
+  await coordinator.reconcile();
+  expect((await service.get(delivery.operationId)).state).toBe('succeeded');
+  expect(await service.history(delivery.contentId)).toHaveLength(1);
 });
 
 test('event candidate is queued and confirmed through the hosted route without publishing later edits', async () => {
