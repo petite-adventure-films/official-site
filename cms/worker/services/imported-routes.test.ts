@@ -111,7 +111,7 @@ test('a five-type release replaces legacy copies, preserves news anchors and emi
       cwd: root, env: { ...process.env, PUBLICATION_TARGET: 'migration' }, timeout: 120_000, maxBuffer: 4 * 1024 * 1024,
     });
     const { output } = JSON.parse(stdout.trim());
-    const news = await readFile(join(output, 'news/index.html'), 'utf8');
+    const news = await readFile(join(output, 'news/archive/2016/index.html'), 'utf8');
     expect(news.match(new RegExp(`id="news-${categories.news[0].id}"`, 'g'))).toHaveLength(1);
     expect(news).toContain('Synthetic news');
     const redirects = await readFile(join(output, '_redirects'), 'utf8');

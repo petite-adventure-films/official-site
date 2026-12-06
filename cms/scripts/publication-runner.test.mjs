@@ -4,7 +4,7 @@ import { mkdtemp, mkdir, writeFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createHash, randomUUID } from 'node:crypto';
-import { startPublicationRunner } from './publication-runner.mjs';
+import { startPublicationRunner, readStaticRedirects } from './publication-runner.mjs';
 
 test('a real failed build preserves the last release, rejects browser control, and survives restart', { timeout: 30_000 }, async () => {
   const root = await mkdtemp(join(tmpdir(), 'paf-publication-runner-'));
@@ -30,4 +30,22 @@ test('a real failed build preserves the last release, rejects browser control, a
     assert.equal((await (await send('inspect')).json()).status, 'failed');
     assert.equal(await (await fetch(runner.siteOrigin)).text(), '<h1>previous publication</h1>');
   } finally { await runner?.close(); await rm(root, { recursive: true, force: true }); }
+});
+
+
+test('Japanese numbered routes retain encoded HTTP paths in the local runner', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'paf-numbered-http-'));
+  let runner;
+  try {
+    const site = join(root, 'previous/site');
+    await mkdir(join(site, 'blog/制作日誌'), { recursive: true });
+    await writeFile(join(site, 'blog/制作日誌/index.html'), '<h1>category</h1>');
+    const from = encodeURI('/blog/制作日誌/page/2/'), to = encodeURI('/blog/制作日誌/');
+    await writeFile(join(site, '_redirects'), `${from} ${to} 301\n`);
+    await writeFile(join(root, 'active.json'), JSON.stringify({ key: 'previous', redirects: await readStaticRedirects(site) }));
+    runner = await startPublicationRunner(root, { controlPort: 0, sitePort: 0 });
+    const response = await fetch(runner.siteOrigin + from, { redirect: 'manual' });
+    assert.equal(response.status, 301); assert.equal(response.headers.get('location'), to);
+    assert.equal((await fetch(runner.siteOrigin + to)).status, 200);
+  } finally { await runner?.close(); await rm(root, {recursive:true,force:true}); }
 });

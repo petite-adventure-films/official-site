@@ -1,6 +1,13 @@
 ---
 import ArchiveList from '@components/ArchiveList.astro';
-import Pager from '@components/Pager.astro';
+import YearArchiveLinks from '@components/YearArchiveLinks.astro';
+import { archiveYears } from '@/lib/year-archives';
+import {
+  getAllBlogPosts,
+  filterBlogByCategory,
+  filterRecommendedBlog,
+  filterWorkshopReportBlog,
+} from '@/lib/blog-data';
 import PostLayout from '@layouts/PostLayout.astro';
 import BlogCard from './BlogCard.astro';
 import BlogCategories from './BlogCategories.astro';
@@ -16,11 +23,12 @@ interface Props {
   heading: string;
   description: string;
   currentCategory?: string;
+  year?: number;
   tab?: 'all' | 'recommended';
 }
 
 const {
-  posts,
+  posts: suppliedPosts,
   totalPages,
   currentPage,
   pagerPath,
@@ -30,6 +38,17 @@ const {
   currentCategory = '',
   tab,
 } = Astro.props;
+const all = await getAllBlogPosts();
+const filtered =
+  pagerPath === 'blog/recommended'
+    ? filterRecommendedBlog(all)
+    : pagerPath.startsWith('blog/tag/')
+      ? filterWorkshopReportBlog(all)
+      : currentCategory
+        ? filterBlogByCategory(all, currentCategory)
+        : all;
+const years = archiveYears(filtered);
+const posts = suppliedPosts;
 const crumbs = heading === 'BLOG' ? [] : [{ to: '/blog/', name: 'BLOG' }];
 ---
 
@@ -51,7 +70,12 @@ const crumbs = heading === 'BLOG' ? [] : [{ to: '/blog/', name: 'BLOG' }];
       ))
     }
   </ArchiveList>
-  <Pager page={pagerPath} currentPage={currentPage} totalPages={totalPages} />
+  <YearArchiveLinks
+    title="BLOGアーカイブ"
+    basePath={`/${pagerPath}/`}
+    {years}
+    currentYear={Astro.props.year}
+  />
   <aside class="mt-16">
     <BlogCategories currentCategory={currentCategory} />
   </aside>

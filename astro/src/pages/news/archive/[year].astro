@@ -1,0 +1,26 @@
+---
+import PostLayout from '@layouts/PostLayout.astro';
+import NewsList from '@components/NewsList.astro';
+import YearArchiveLinks from '@components/YearArchiveLinks.astro';
+import { getAllNews } from '@/lib/news-data';
+import { archiveYears, publicationYear } from '@/lib/year-archives';
+export async function getStaticPaths() {
+  const all = await getAllNews();
+  const years = archiveYears(all);
+  return years.map((year) => ({
+    params: { year: String(year) },
+    props: { year, years, posts: all.filter((post) => publicationYear(post.published) === year) },
+  }));
+}
+const { year, years, posts } = Astro.props;
+---
+
+<PostLayout
+  title={`${year}年 - お知らせ`}
+  heading={`${year}年のお知らせ`}
+  description={`${year}年のお知らせです。`}
+  crumbs={[{ to: '/news/', name: 'お知らせ' }]}
+>
+  <NewsList {posts} />
+  <YearArchiveLinks title="お知らせアーカイブ" basePath="/news/" {years} currentYear={year} />
+</PostLayout>

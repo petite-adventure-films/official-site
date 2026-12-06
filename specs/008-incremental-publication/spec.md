@@ -50,7 +50,7 @@
 
 現在のAstro 7.4.13で、タイトル変更・新規追加・slug変更・公開停止の4操作を再検証した。各2ページだけをrenderし、旧HTMLとの合成が全件生成とパス/hash一致。公開停止では残るイベントの表示番号も変わり、その詳細を対象へ含める必要があった。[結果](verification/selected-render-result.json)・[再実行方法](quickstart.md)。
 
-対象自動判定、完全な資産/転送/sitemapの合成、年別一覧UI、部分候補の実Cloudflare配備は未実装・未検証。既存の全件候補配備成功と、部分HTML試験の成功を混同しない。version切替中の資産不整合は別ゲートにする。
+年別一覧UIと旧番号URLのローカルHTTP転送は後続で実装・検証済み（[記録](../011-wordpress-conversion/year-archives-20261206.md)）。対象自動判定、完全な資産/転送/sitemapの合成、部分候補の実Cloudflare配備は未実装・未検証。既存の全件候補配備成功と、部分HTML試験の成功を混同しない。version切替中の資産不整合は別ゲートにする。
 
 ## #413の完了条件と後続
 

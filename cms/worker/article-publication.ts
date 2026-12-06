@@ -17,6 +17,21 @@ function validPublication(type: ArticleType, value: unknown): value is ArticleDr
 }
 export async function prepareArticlePublication(db: Database, type: ArticleType, payload: unknown, contentId?: string): Promise<ArticlePublication> {
   if (type !== 'news' && contentId && validateArticleDraft(type, payload) && payload.slug === undefined) payload = { ...payload, slug: contentId };
+  // The old video intake sometimes stored an exact watch URL in the ID field.
+  // Normalize only an unchanged, provenance-backed value; keep the draft/raw ledger intact.
+  if (type === 'video' && contentId && validateArticleDraft(type, payload) && typeof payload.youtubeId === 'string' && !validYouTubeId(payload.youtubeId)) {
+    const table = await db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='wordpress_article_imports'").first();
+    const imported = table ? await db.prepare("SELECT source_row FROM wordpress_article_imports WHERE content_id = ? AND type = 'video' AND source_status = 'publish'").bind(contentId).first<{ source_row: string }>() : null;
+    if (imported && JSON.parse(imported.source_row).candidate.youtubeId === payload.youtubeId) {
+      try {
+        const url = new URL(payload.youtubeId);
+        const id = url.searchParams.get('v');
+        if (url.protocol === 'https:' && ['www.youtube.com', 'youtube.com'].includes(url.hostname) &&
+            url.pathname === '/watch' && !url.username && !url.password && !url.port && !url.hash &&
+            [...url.searchParams.keys()].length === 1 && validYouTubeId(id)) payload = { ...payload, youtubeId: id! };
+      } catch { /* Unknown legacy values remain invalid. */ }
+    }
+  }
   if (!validPublication(type, payload)) throw new Error('invalid_article_publication');
   await validateDraftReferences(db, type, payload);
   return { type, payloadSchemaVersion: `${type}-publication/v1`, content: structuredClone(payload) };

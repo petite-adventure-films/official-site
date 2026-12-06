@@ -39,7 +39,7 @@ try {
   await checkArticlePaths(output, articles);
   await writeBlogAssets(output, assets);
   if (redirects.length) {
-    await writeFile(join(output, '_redirects'), redirects.map(({ from, to }) => `${from} ${to} 301\n`).join(''), { flag: 'wx' });
+    await writeFile(join(output, '_redirects'), redirects.map(({ from, to }) => `${from} ${to} 301\n`).join(''), { flag: 'a' });
   }
   const releaseId = `${delivery.operationId}-${delivery.attempt}`;
   const releaseHash = hash({ snapshot, blogs, articles, assets, redirects });

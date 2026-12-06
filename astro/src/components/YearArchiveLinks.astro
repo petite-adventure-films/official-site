@@ -1,0 +1,32 @@
+---
+// Figma: https://www.figma.com/design/KOXqODf4v4aBYzNOyFipMO?node-id=139-74
+interface Props {
+  title: string;
+  basePath: string;
+  years: number[];
+  currentYear?: number;
+}
+const { title, basePath, years, currentYear } = Astro.props;
+---
+
+<section class="mt-16" aria-label={title}>
+  <h3 class="text-paf-text-primary text-xl font-bold">{title}</h3>
+  <ul class="mt-paf-16 gap-paf-8 flex flex-wrap">
+    {
+      years.map((year) => (
+        <li>
+          <a
+            href={`${basePath}archive/${year}/`}
+            aria-current={year === currentYear ? 'page' : undefined}
+            class:list={[
+              'border-paf-border-default px-paf-8 py-paf-4 text-paf-text-primary hover:bg-paf-bg-subtle focus-visible:outline-paf-focus-ring block border focus-visible:outline-2 focus-visible:outline-offset-2',
+              year === currentYear && 'bg-paf-bg-subtle',
+            ]}
+          >
+            {year}
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</section>

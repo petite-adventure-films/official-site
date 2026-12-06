@@ -1,41 +1,17 @@
 ---
-import { toIsoDate } from '@/lib/structured-data';
-import { NEWS_PER_PAGE } from '@/constants/pagination';
-import { wpGetList } from '@/lib/wp-api';
-import type { News } from '@/types/news';
-import ArticleContents from '@components/ArticleContents.astro';
-import NewsStructuredData from '@components/NewsStructuredData.astro';
-import Pager from '@components/Pager.astro';
 import PostLayout from '@layouts/PostLayout.astro';
-
-const { data: posts, total_pages: totalPages } = await wpGetList<News>('news', {
-  per_page: NEWS_PER_PAGE,
-});
+import NewsList from '@components/NewsList.astro';
+import YearArchiveLinks from '@components/YearArchiveLinks.astro';
+import { getAllNews } from '@/lib/news-data';
+import { archiveYears } from '@/lib/year-archives';
+const all = await getAllNews();
+const years = archiveYears(all);
 ---
 
 <PostLayout
   title="お知らせ"
   description="プチ・アドベンチャー・フィルムズからの最新のお知らせです。"
 >
-  <NewsStructuredData {posts} />
-  <ul class="[&>li:not(:first-child)]:mt-8">
-    {
-      posts.map((post) => (
-        <li>
-          <article
-            id={post.cmsPath ? `cms-${post.id}` : `news-${post.id}`}
-            data-cms-article={post.cmsMarker}
-          >
-            <span id={post.legacyAnchor} />
-            <h3 class="text-base font-bold">{post.title}</h3>
-            <ArticleContents contents={post.content} marginTop="mt-2" />
-            <div class="mt-2 text-sm text-gray-500">
-              <time datetime={toIsoDate(post.published)}>{post.published}</time>
-            </div>
-          </article>
-        </li>
-      ))
-    }
-  </ul>
-  <Pager page="news" currentPage={1} totalPages={totalPages} />
+  <NewsList posts={all.slice(0, 10)} />
+  <YearArchiveLinks title="お知らせアーカイブ" basePath="/news/" {years} />
 </PostLayout>
