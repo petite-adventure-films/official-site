@@ -34,13 +34,18 @@ node cms/scripts/register-wordpress-media-routes.mjs .local/wordpress-conversion
 - 実登録前後で既存20テーブル一致。記事・原本・資産・公開履歴は変更なし。
 - 実6,820 URLをローカルの実DBと解決処理で照合。確定資産へ301、除外404。
 - 単体検証: Unicode/escape、別実体/除外の衝突、未確定資産、途中停止・再送、入力変化、GET/HEAD/POST、固定転送先、未知URL、DB障害、静的ページへの委譲。CMS型検査と書式検査も実施。
-- 実HTTPの全経路・配信・認証境界・既存ページ維持は適用後に確認する。
+- 専用サイトの実HTTPで6,820元URLを照合: 6,819は正しい配信URLへ301、除外1件は404。不一致0。
+- 全6,472実体のHEADで200・size/MIME/ETag一致（配信Worker内部で実体hash確認）。代表画像/PDFはGETしたbytesのSHA-256も一致。
+- 匿名のサイト旧添付経路はAccessログインへ302、直接配信の未知添付は404。公開版マーカー不変、既存3転送一致。
+- 全件HTTP確認は2026-12-06 14:06〜14:13 JSTに実施（約7分）。サイト版 `d75efa37-fbec-436c-9695-90cfc6441127`、添付配信版 `9a57943b-ab17-4fea-8771-ceb45e190e5c`。
 
 | 証拠（Git対象外） | SHA-256 |
 | --- | --- |
 | 登録前SQL | `79a50b83e333c5864eceea6c41f8b689b5f8968cf9421f37c322b6598f7e1957` |
 | 登録入力 | `d6807607f0064e8e1cdb51f789d042ee955f782718f5bcd291d81cc0b1fd20c6` |
 | 登録後SQL | `238f08a0b225f87e7e9bda31d5969ef2c7f3cb5df2b20599fc202e8bc55f7a22` |
+
+実HTTP集計 `media-routes-http-20261206.json` のSHA-256は `9931dbb931e9d58e029be84c915af8748d6813469a1fca4e648edee5680b5860`。
 
 非公開由来の個別URLはGit・Issueに記載せず、元台帳と照合結果をローカル保全する。
 
