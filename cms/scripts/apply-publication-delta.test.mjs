@@ -51,3 +51,43 @@ test('an asset absent from the verified release remains blocked', () => {
   change.delivery.hash = digest(change.delivery.payload);
   assert.throws(() => applyPublicationDelta(previous, change, marker), /publication_asset_compatibility_required/);
 });
+
+test('new attachments require a capable base and remain addressable after the article changes', () => {
+  const { previous, marker, change } = inputs();
+  const id = 'asset_' + 'a'.repeat(32);
+  change.blogs[0].content.body.doc.content.push({ type: 'assetImage', attrs: { assetId: id } });
+  change.delivery.hash = digest(change.delivery.payload);
+  const media = { id, extension: 'png', sha256: 'b'.repeat(64), sizeBytes: 12 };
+  change.publicationMedia = [media];
+
+  assert.throws(() => applyPublicationDelta(previous, change, marker), /publication_asset_compatibility_required/);
+  const capable = { ...marker, publicationMediaVersion: 1 };
+  const published = applyPublicationDelta(previous, change, capable);
+  assert.deepEqual(published.publicationMedia, [media]);
+  assert.equal(published.assets.length, 0);
+
+  const next = inputs().change;
+  const nextBase = { releaseId: change.delivery.operationId + '-1', hash: manifestReleaseHash(published), publicationMediaVersion: 1 };
+  next.delta = { ...next.delta, previousPath: newPath, base: nextBase };
+  const revised = applyPublicationDelta(published, next, nextBase);
+  assert.deepEqual(revised.publicationMedia, [media]);
+  next.publicationMedia = [media];
+  assert.throws(() => applyPublicationDelta(published, next, nextBase), /publication_asset_not_referenced/);
+});
+
+test('the same previously bundled attachment keeps its static bytes', () => {
+  const { previous, marker, change } = inputs();
+  const id = 'asset_' + 'a'.repeat(32);
+  const staticAsset = { id, extension: 'png', bytes: 'AQID' };
+  previous.assets.push(staticAsset);
+  marker.hash = manifestReleaseHash(previous);
+  change.blogs[0].content.body.doc.content.push({ type: 'assetImage', attrs: { assetId: id } });
+  change.delivery.hash = digest(change.delivery.payload);
+  const sha256 = createHash('sha256').update(Buffer.from(staticAsset.bytes, 'base64')).digest('hex');
+  change.publicationMedia = [{ id, extension: 'png', sha256, sizeBytes: 3 }];
+  const updated = applyPublicationDelta(previous, change, marker);
+  assert.deepEqual(updated.assets, [staticAsset]);
+  assert.deepEqual(updated.publicationMedia, []);
+  change.publicationMedia[0].sha256 = 'b'.repeat(64);
+  assert.throws(() => applyPublicationDelta(previous, change, marker), /publication_asset_identity_changed/);
+});

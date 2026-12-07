@@ -9,6 +9,9 @@
       "database_id": "be43518c-b1b2-4a08-b04a-1703dee825f2",
     },
   ],
+  "r2_buckets": [
+    { "binding": "MEDIA", "bucket_name": "paf-cms-migration-media" },
+  ],
   "name": "paf-site-migration",
   "account_id": "53b7ac20e59cefa91e5b88831768a248",
   "compatibility_date": "2026-07-02",

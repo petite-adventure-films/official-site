@@ -1,3 +1,4 @@
+import { publicationMediaVersion } from '../../packages/content-schema/publication-media.ts';
 import { publicationTarget } from './publication-target.mjs';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
@@ -82,6 +83,10 @@ try {
         previous = await repository.restore(baseMarker, directory);
         env.PAF_RELEASE_BASE = directory;
         env.PAF_RELEASE_BASE_MARKER = JSON.stringify(baseMarker);
+      } else if (c.manifest.publicationMedia?.length) {
+        baseMarker = await liveMarker();
+        if (baseMarker.publicationMediaVersion !== publicationMediaVersion)
+          throw Error('publication_asset_compatibility_required');
       }
       const manifest = c.manifest.delta
         ? applyPublicationDelta(await repository.restoreManifest(previous), c.manifest, baseMarker)

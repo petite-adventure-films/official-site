@@ -1,3 +1,4 @@
+import { publicationMediaVersion } from '../../../packages/content-schema/publication-media';
 import { publicationTrigger } from './publication-trigger';
 import { publicationTarget } from './publication-target';
 import type { Database } from '../repositories/content-drafts';
@@ -7,7 +8,8 @@ import { PublicationService } from './publication';
 import { CloudflareStagingPublication } from '../adapters/cloudflare-staging-publication';
 
 type Job = { operation_id: string; attempt: number; content_hash: string; manifest_key: string;
-  state: string; claim_token: string | null; version_id: string | null; release_hash: string | null; deployment_id: string | null };
+  state: string; claim_token: string | null; version_id: string | null; release_hash: string | null; deployment_id: string | null;
+  publication_media_json?: string | null };
 export type HostedEnvironment = { PUBLICATION_TARGET?: string; MIGRATION_ARTIFACT_MODE?: string; DB: Database; MEDIA: MediaBucket; STAGING_BUILD_SECRET?: string;
   STAGING_DEPLOY_HOOK?: string; MIGRATION_ACTIONS_TOKEN?: string; STAGING_SITE_ACCESS_ID?: string; STAGING_SITE_ACCESS_SECRET?: string };
 const uuid = (v: unknown): v is string => typeof v === 'string' && /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(v);
@@ -33,8 +35,15 @@ export class HostedStaging {
           .bind(d.operationId, d.attempt, d.hash, key, new Date().toISOString()).first<Job>();
         if (inserted) {
           await this.env.MEDIA.put(key, new TextEncoder().encode(JSON.stringify(value)).buffer);
-          await this.env.DB.prepare("UPDATE hosted_staging_jobs SET state = 'queued' WHERE operation_id = ? AND attempt = ? AND state = 'preparing'")
-            .bind(d.operationId, d.attempt).run();
+          const media = this.env.PUBLICATION_TARGET === 'migration' && value.publicationMedia?.length
+            ? JSON.stringify(value.publicationMedia) : null;
+          if (media) {
+            await this.env.DB.prepare("UPDATE hosted_staging_jobs SET state = 'queued', publication_media_json = ? WHERE operation_id = ? AND attempt = ? AND state = 'preparing'")
+              .bind(media, d.operationId, d.attempt).run();
+          } else {
+            await this.env.DB.prepare("UPDATE hosted_staging_jobs SET state = 'queued' WHERE operation_id = ? AND attempt = ? AND state = 'preparing'")
+              .bind(d.operationId, d.attempt).run();
+          }
         }
       }
       await this.trigger();
@@ -87,8 +96,11 @@ export class HostedStaging {
           headers: { 'CF-Access-Client-Id': this.env.STAGING_SITE_ACCESS_ID!, 'CF-Access-Client-Secret': this.env.STAGING_SITE_ACCESS_SECRET! },
         });
         if (!current.ok || !current.headers.get('Content-Type')?.includes('application/json')) return false;
-        const marker = await current.json() as { releaseId: string; hash: string; artifactsHash?: string };
-        if (marker.releaseId !== base.releaseId || marker.hash !== base.hash || marker.artifactsHash !== base.artifactsHash) return false;
+        const marker = await current.json() as {
+          releaseId: string; hash: string; artifactsHash?: string; publicationMediaVersion?: number;
+        };
+        if (marker.releaseId !== base.releaseId || marker.hash !== base.hash ||
+            marker.artifactsHash !== base.artifactsHash || marker.publicationMediaVersion !== base.publicationMediaVersion) return false;
       }
       // Exactly one permit. A repeated request cannot activate an old build again.
       return Boolean(await this.env.DB.prepare(`UPDATE hosted_staging_jobs SET state = 'activating', version_id = ?, release_hash = ?
@@ -108,8 +120,18 @@ export class HostedStaging {
       redirect: 'manual', cache: 'no-store', headers: { 'CF-Access-Client-Id': this.env.STAGING_SITE_ACCESS_ID!, 'CF-Access-Client-Secret': this.env.STAGING_SITE_ACCESS_SECRET! },
     });
     if (!live.ok || !live.headers.get('Content-Type')?.includes('application/json')) return false;
-    const marker = await live.json() as { releaseId: string; hash: string };
+    const marker = await live.json() as { releaseId: string; hash: string; publicationMediaVersion?: number };
     if (marker.releaseId !== `${row.operation_id}-${row.attempt}` || marker.hash !== row.release_hash) return false;
+    if (row.publication_media_json) {
+      if (this.env.PUBLICATION_TARGET !== 'migration' || marker.publicationMediaVersion !== publicationMediaVersion) return false;
+      // A verified deployment can only grant the identities from its frozen candidate.
+      await this.env.DB.prepare(`INSERT INTO publication_media (asset_id, sha256, operation_id, attempt)
+        SELECT refs.value ->> '$.id', refs.value ->> '$.sha256', j.operation_id, j.attempt
+        FROM json_each(?) AS refs CROSS JOIN hosted_staging_jobs j
+        WHERE j.operation_id = ? AND j.attempt = ? AND j.state = 'activating'
+        ON CONFLICT(asset_id) DO NOTHING`)
+        .bind(row.publication_media_json, row.operation_id, row.attempt).run();
+    }
     await this.env.DB.prepare(`UPDATE hosted_staging_jobs SET state = 'succeeded', deployment_id = ?
       WHERE operation_id = ? AND attempt = ? AND state = 'activating'`).bind(input.deploymentId, row.operation_id, row.attempt).run();
     return true;
