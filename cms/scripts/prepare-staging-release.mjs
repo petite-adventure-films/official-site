@@ -19,7 +19,7 @@ if (!manifestPath || process.argv.length !== 3) throw new Error('Usage: node cms
 
 const manifest = JSON.parse(await readFile(manifestPath, 'utf8'));
 validateStagingManifest(manifest, process.env.PUBLICATION_TARGET);
-const { delivery, snapshot, blogs, articles = [], assets, reusedAssets = [], redirects, withdrawn = [] } = manifest;
+const { delivery, snapshot, blogs, articles = [], assets, reusedAssets = [], redirects, withdrawn = [], taxonomy } = manifest;
 const publicationDate = manifest.buildDate ?? new Intl.DateTimeFormat('sv-SE', {
   timeZone: 'Asia/Tokyo', year: 'numeric', month: '2-digit', day: '2-digit',
 }).format();
@@ -55,13 +55,13 @@ try {
   const blogFile = join(scratch, 'blogs.json');
   const planFile = join(scratch, 'plan.json');
   await writeFile(eventFile, JSON.stringify(snapshot), { mode: 0o600 });
-  await writeFile(blogFile, JSON.stringify({ withdrawn, blogs, articles,
+  await writeFile(blogFile, JSON.stringify({ withdrawn, blogs, articles, taxonomy,
     assets: [...assets, ...reusedAssets].map(({ id, extension }) => ({ id, extension })) }), { mode: 0o600 });
   await writeFile(planFile, JSON.stringify({ previous: previous?.routes ?? null }), { mode: 0o600 });
   const buildOutput = join(scratch, 'rendered');
   execFileSync(process.execPath, ['scripts/build-staging.mjs'], {
     cwd: astro, stdio: ['ignore', 'ignore', 'inherit'],
-    env: { ...process.env, CMS_EVENT_SNAPSHOT: '', CMS_RELEASE_SNAPSHOT: eventFile,
+    env: { ...process.env, PAF_CMS_ONLY: taxonomy ? '1' : '', CMS_EVENT_SNAPSHOT: '', CMS_RELEASE_SNAPSHOT: eventFile,
       CMS_BLOG_RELEASE_SNAPSHOT: blogFile, CMS_SITE_ORIGIN: siteOrigin, TZ: 'Asia/Tokyo',
       PAF_PUBLICATION_PLAN: planFile, PAF_PUBLICATION_DATE: publicationDate, PAF_STAGING_OUTPUT: buildOutput,
       PAF_INCREMENTAL_VIDEO: previous ? '1' : '' },

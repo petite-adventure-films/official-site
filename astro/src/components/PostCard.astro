@@ -1,4 +1,6 @@
 ---
+import { publicationDateLabel } from '@/lib/publication-date';
+
 interface Props {
   href: string;
   title: string;
@@ -47,7 +49,7 @@ const hasThumbnail = Astro.slots.has('thumbnail');
     {
       published && (
         <div class="mt-2 text-xs text-gray-500">
-          <time datetime={published}>{published}</time>
+          <time datetime={published}>{publicationDateLabel(published)}</time>
         </div>
       )
     }

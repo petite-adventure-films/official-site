@@ -1,6 +1,6 @@
 import type { ArticleDraft, ArticleType } from '../../../cms/src/features/articles/draft';
 import { readCmsRelease } from './released-cms-blogs';
-import snapshot from '../../data/wordpress-export.json';
+import { legacyWordPressContent } from './legacy-wp-content';
 export type ArticleEntry = {
   imported?: import('../../../packages/content-schema/types/cms-events').ImportedRoute;
   type: ArticleType;
@@ -9,15 +9,14 @@ export type ArticleEntry = {
   content: ArticleDraft;
 };
 export async function releasedCmsArticles(type: ArticleType) {
-  const { articles, render, assetPath } = await readCmsRelease();
-  const filmNames = new Map<string, string>();
-  for (const item of [
-    ...snapshot.content.media,
-    ...snapshot.content.channels,
-    ...snapshot.content.events,
-  ]) {
-    if (Array.isArray(item.film_tags))
-      for (const tag of item.film_tags) filmNames.set(String(tag.term_id), tag.name);
+  const { articles, render, assetPath, taxonomy } = await readCmsRelease();
+  const filmNames = new Map(taxonomy?.filmTags.map(({ id, name }) => [id, name]));
+  if (!taxonomy) {
+    const { media, channels, events } = await legacyWordPressContent();
+    for (const item of [...media, ...channels, ...events]) {
+      if (Array.isArray(item.film_tags))
+        for (const tag of item.film_tags) filmNames.set(String(tag.term_id), tag.name);
+    }
   }
   return articles
     .filter((article) => article.type === type)

@@ -17,7 +17,7 @@ import {
 } from '../../../packages/content-schema/external-video';
 import { readFile } from 'node:fs/promises';
 import { validLink, type BlogDraft } from '../../../cms/src/features/blog/draft';
-import snapshot from '../../data/wordpress-export.json' with { type: 'json' };
+import { legacyWordPressContent } from './legacy-wp-content';
 
 type Node = {
   type: string;
@@ -154,12 +154,18 @@ export function createBodyRenderer(
   }
   return render;
 }
+type ReleaseTaxonomy = {
+  filmTags: { id: string; name: string }[];
+  blogCategories: { id: string; name: string }[];
+};
+
 export async function readCmsRelease() {
   const file = process.env.CMS_BLOG_RELEASE_SNAPSHOT;
   if (!file)
     return {
       blogs: [],
       articles: [],
+      taxonomy: undefined,
       render: (): string => '',
       assetPath: (): string => {
         throw new Error('missing_release');
@@ -169,10 +175,12 @@ export async function readCmsRelease() {
     blogs,
     articles = [],
     assets,
+    taxonomy,
   } = JSON.parse(await readFile(file, 'utf8')) as {
     blogs: Entry[];
     articles?: import('./released-cms-articles').ArticleEntry[];
     assets: { id: string; extension: string }[];
+    taxonomy?: ReleaseTaxonomy;
   };
   const files = new Map(
     assets.map((asset) => [asset.id, `/__cms-media/${asset.id}.${asset.extension}`]),
@@ -183,17 +191,18 @@ export async function readCmsRelease() {
     return path;
   }
   const render = createBodyRenderer(assetPath);
-  return { blogs, articles, render, assetPath };
+  return { blogs, articles, render, assetPath, taxonomy };
 }
 export async function releasedCmsBlogs() {
-  const { blogs, render } = await readCmsRelease();
+  const { blogs, render, taxonomy } = await readCmsRelease();
+  const sourceBlogs = taxonomy ? [] : (await legacyWordPressContent()).blogs;
   const categories = new Map(
-    snapshot.content.blogs.flatMap((post) =>
-      post.categories.map((tag) => [String(tag.term_id), tag.name] as const),
-    ),
+    taxonomy ? taxonomy.blogCategories.map(({ id, name }) => [id, name] as const)
+      : sourceBlogs.flatMap((post) => post.categories.map((tag) => [String(tag.term_id), tag.name] as const)),
   );
   const films = new Map(
-    snapshot.content.blogs.flatMap((post) =>
+    taxonomy ? taxonomy.filmTags.map(({ id, name }) => [id, name] as const)
+      : sourceBlogs.flatMap((post) =>
       Array.isArray(post.film_tags)
         ? post.film_tags.map((tag) => [String(tag.term_id), tag.name] as const)
         : [],
@@ -202,12 +211,11 @@ export async function releasedCmsBlogs() {
   const seen = new Set<number>();
   for (const blog of blogs) {
     if (!blog.legacy) continue;
-    const source = snapshot.content.blogs.find((post) => post.id === blog.legacy?.id);
+    const source = sourceBlogs.find((post) => post.id === blog.legacy?.id);
     if (
-      !source ||
-      decodeURIComponent(source.name) !== blog.legacy.slug ||
-      source.published !== blog.legacy.publishedAt ||
-      blog.publishedAt !== source.published ||
+      (!taxonomy && (!source || decodeURIComponent(source.name) !== blog.legacy.slug ||
+        source.published !== blog.legacy.publishedAt)) ||
+      blog.publishedAt !== blog.legacy.publishedAt ||
       seen.has(source.id)
     )
       throw new Error('invalid_legacy_blog_release');
