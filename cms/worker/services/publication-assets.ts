@@ -8,9 +8,11 @@ export async function buildPublicationAssets(
   media: MediaBucket | undefined,
   ids: Set<string>,
   target?: string,
+  onlyCandidate = false,
 ) {
   const assets = [];
   const reusedAssets = [];
+  const publicationMedia = [];
   const expectedOriginals = new Map<string, number>();
   type AssetRow = { asset_json: string; confirmed_sha256?: string | null };
   const migrationRows = new Map<string, AssetRow>();
@@ -36,8 +38,19 @@ export async function buildPublicationAssets(
       const { storageKey, ...asset } = registeredMigrationMedia(id, row.asset_json, row.confirmed_sha256);
       const expectedSize = expectedOriginals.get(storageKey);
       if (expectedSize !== undefined && expectedSize !== asset.sizeBytes) throw new Error('invalid_registered_migration_media');
-      expectedOriginals.set(storageKey, asset.sizeBytes);
+      if (!onlyCandidate) expectedOriginals.set(storageKey, asset.sizeBytes);
       reusedAssets.push(asset);
+      continue;
+    }
+    if (target === 'migration') {
+      const { original } = JSON.parse(row.asset_json);
+      const { storageKey, ...asset } = registeredMigrationMedia(id, row.asset_json, original?.sha256);
+      const object = await media?.get(storageKey);
+      if (!object || object.size !== asset.sizeBytes) throw new Error('missing_blog_asset');
+      const bytes = await readLimited(object.body, asset.sizeBytes);
+      if (bytes.byteLength !== asset.sizeBytes || await sha256(bytes) !== asset.sha256)
+        throw new Error('invalid_blog_asset');
+      publicationMedia.push(asset);
       continue;
     }
     const { original } = JSON.parse(row.asset_json);
@@ -52,7 +65,11 @@ export async function buildPublicationAssets(
     assets.push({ id, extension, bytes: Buffer.from(bytes).toString('base64') });
   }
   if (expectedOriginals.size) await confirmMigrationOriginals(media, expectedOriginals);
-  return { assets, ...(reusedAssets.length ? { reusedAssets } : {}) };
+  return {
+    assets,
+    ...(reusedAssets.length ? { reusedAssets } : {}),
+    ...(publicationMedia.length ? { publicationMedia } : {}),
+  };
 }
 
 async function confirmMigrationOriginals(media: MediaBucket | undefined, remaining: Map<string, number>) {

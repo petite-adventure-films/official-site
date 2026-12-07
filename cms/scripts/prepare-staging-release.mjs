@@ -1,3 +1,4 @@
+import { publicationMediaIndexPath, publicationMediaVersion } from '../../packages/content-schema/publication-media.ts';
 import { publicationTarget } from './publication-target.mjs';
 import { manifestReleaseHash, validateStagingManifest } from './staging-manifest.mjs';
 import { execFileSync } from 'node:child_process';
@@ -19,7 +20,7 @@ if (!manifestPath || process.argv.length !== 3) throw new Error('Usage: node cms
 
 const manifest = JSON.parse(await readFile(manifestPath, 'utf8'));
 validateStagingManifest(manifest, process.env.PUBLICATION_TARGET);
-const { delivery, snapshot, blogs, articles = [], assets, reusedAssets = [], redirects, withdrawn = [], taxonomy } = manifest;
+const { delivery, snapshot, blogs, articles = [], assets, reusedAssets = [], publicationMedia = [], redirects, withdrawn = [], taxonomy } = manifest;
 const publicationDate = manifest.buildDate ?? new Intl.DateTimeFormat('sv-SE', {
   timeZone: 'Asia/Tokyo', year: 'numeric', month: '2-digit', day: '2-digit',
 }).format();
@@ -56,7 +57,7 @@ try {
   const planFile = join(scratch, 'plan.json');
   await writeFile(eventFile, JSON.stringify(snapshot), { mode: 0o600 });
   await writeFile(blogFile, JSON.stringify({ withdrawn, blogs, articles, taxonomy,
-    assets: [...assets, ...reusedAssets].map(({ id, extension }) => ({ id, extension })) }), { mode: 0o600 });
+    assets: [...assets, ...reusedAssets, ...publicationMedia].map(({ id, extension }) => ({ id, extension })) }), { mode: 0o600 });
   await writeFile(planFile, JSON.stringify({ previous: previous?.routes ?? null }), { mode: 0o600 });
   const buildOutput = join(scratch, 'rendered');
   execFileSync(process.execPath, ['scripts/build-staging.mjs'], {
@@ -80,6 +81,11 @@ try {
   } else {
     await writeBlogAssets(assembled, assets);
   }
+  if (process.env.PUBLICATION_TARGET === 'migration') {
+    const index = join(assembled, publicationMediaIndexPath);
+    await mkdir(join(index, '..'), { recursive: true });
+    await writeFile(index, JSON.stringify(Object.fromEntries(publicationMedia.map(asset => [asset.id, asset.sha256]))));
+  }
   await writeNumberedListRedirects(assembled);
   if (redirects.length) {
     await writeFile(join(assembled, '_redirects'), redirects.map(({ from, to }) => `${from} ${to} 301\n`).join(''), { flag: 'a' });
@@ -89,7 +95,10 @@ try {
   await checkArticlePaths(assembled, articles);
   const releaseId = `${delivery.operationId}-${delivery.attempt}`;
   const releaseHash = manifestReleaseHash(manifest);
-  const { artifactsHash } = await writePublicationState(assembled, { releaseId, hash: releaseHash }, code, plan.routes);
+  const { artifactsHash } = await writePublicationState(assembled, {
+    releaseId, hash: releaseHash,
+    ...(process.env.PUBLICATION_TARGET === 'migration' ? { publicationMediaVersion } : {}),
+  }, code, plan.routes);
   await rm(output, { recursive: true, force: true });
   await rename(assembled, output);
   await rename(assembled + '.publication.json', output + '.publication.json');

@@ -5,7 +5,7 @@ import type { MediaBucket } from '../routes/media';
 import { sha256 } from './media-files';
 import { buildPublicationAssets } from './publication-assets';
 
-test('migration carries confirmed assets without reading R2 and still embeds a new attachment', async () => {
+test('migration carries checked media identities without sending attachment bytes', async () => {
   const sqlite = new DatabaseSync(':memory:');
   sqlite.exec(`CREATE TABLE media_uploads (id TEXT PRIMARY KEY, asset_json TEXT);
     CREATE TABLE wordpress_media_objects (asset_id TEXT PRIMARY KEY, sha256 TEXT, state TEXT);`);
@@ -36,7 +36,8 @@ test('migration carries confirmed assets without reading R2 and still embeds a n
     const ids = new Set([confirmedId, newId]);
     await expect(buildPublicationAssets(db, media, ids, 'migration')).resolves.toEqual({
       reusedAssets: [{ id: confirmedId, extension: 'pdf', sha256: confirmedHash, sizeBytes: 3 }],
-      assets: [{ id: newId, extension: 'pdf', bytes: 'AQID' }],
+      assets: [],
+      publicationMedia: [{ id: newId, extension: 'pdf', sha256: newHash, sizeBytes: 3 }],
     });
     expect(get).toHaveBeenCalledExactlyOnceWith(`originals/${newHash.slice(0, 2)}/${newHash}.pdf`);
     expect(list.mock.calls).toEqual([[{ prefix: 'originals/', cursor: undefined }], [{ prefix: 'originals/', cursor: 'next' }]]);
@@ -54,6 +55,13 @@ test('migration carries confirmed assets without reading R2 and still embeds a n
     await expect(buildPublicationAssets(db, media, new Set([confirmedId]), 'migration'))
       .rejects.toThrow('invalid_registered_migration_media');
     expect(get).toHaveBeenCalledTimes(2);
+    const listed = list.mock.calls.length;
+    await expect(buildPublicationAssets(db, media, new Set([newId]), 'migration', true))
+      .resolves.toMatchObject({ publicationMedia: [{ id: newId, sha256: newHash }] });
+    expect(list).toHaveBeenCalledTimes(listed);
+    get.mockResolvedValueOnce({ size: 3, body: new Blob(['bad']).stream() });
+    await expect(buildPublicationAssets(db, media, new Set([newId]), 'migration', true))
+      .rejects.toThrow('invalid_blog_asset');
   } finally {
     sqlite.close();
   }

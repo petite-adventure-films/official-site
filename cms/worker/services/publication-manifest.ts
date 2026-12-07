@@ -97,7 +97,7 @@ export async function buildPublicationManifest(db: Database, media: MediaBucket 
   const news = articles.filter(article => article.type === 'news').sort((a, b) => b.publishedAt.localeCompare(a.publishedAt) || a.path.localeCompare(b.path));
   news.forEach(article => { article.path = newsArchivePath(article.path.split('#cms-')[1], article.publishedAt); });
   let publicationAssets: Awaited<ReturnType<typeof buildPublicationAssets>> = { assets: [] };
-  if (!onlyCandidate) {
+  if (!onlyCandidate || target === 'migration') {
     const ids = new Set<string>();
     function collect(node: BodyNode) {
       for (const { id } of bodyAssetReferences(node)) ids.add(id);
@@ -108,7 +108,7 @@ export async function buildPublicationManifest(db: Database, media: MediaBucket 
       if (article.content.articleBody) collect(article.content.articleBody.doc);
       for (const id of article.content.attachmentAssetIds ?? []) ids.add(id);
     }
-    publicationAssets = await buildPublicationAssets(db, media, ids, target);
+    publicationAssets = await buildPublicationAssets(db, media, ids, target, onlyCandidate);
   }
   const base = onlyCandidate ? await db.prepare(`SELECT j.operation_id, j.attempt, j.release_hash
     FROM hosted_staging_jobs j JOIN publication_operations p ON p.id = j.operation_id

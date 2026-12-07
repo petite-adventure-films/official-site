@@ -2,9 +2,10 @@ import { createHash } from 'node:crypto';
 const hash = (value) =>
   createHash('sha256').update(JSON.stringify(value)).digest('hex');
 
-export function manifestReleaseHash({ snapshot, blogs, articles = [], assets, redirects, reusedAssets = [], withdrawn = [], buildDate, taxonomy }) {
+export function manifestReleaseHash({ snapshot, blogs, articles = [], assets, redirects, reusedAssets = [], publicationMedia = [], withdrawn = [], buildDate, taxonomy }) {
   return hash({ snapshot, blogs, articles, assets, redirects,
-    ...(reusedAssets.length ? { reusedAssets } : {}), ...(withdrawn.length ? { withdrawn } : {}),
+    ...(reusedAssets.length ? { reusedAssets } : {}), ...(publicationMedia.length ? { publicationMedia } : {}),
+    ...(withdrawn.length ? { withdrawn } : {}),
     ...(buildDate ? { buildDate } : {}), ...(taxonomy ? { taxonomy } : {}) });
 }
 
@@ -23,6 +24,7 @@ export function validateStagingManifest(manifest, target) {
     articles = [],
     assets,
     reusedAssets = [],
+    publicationMedia = [],
     redirects,
     taxonomy,
   } = manifest;
@@ -44,10 +46,11 @@ export function validateStagingManifest(manifest, target) {
         blogs.some(({ content }) => content.categoryId && !categoryIds.has(content.categoryId)))
       throw new Error('Unknown CMS release taxonomy reference');
   }
-  if (!Array.isArray(reusedAssets) || (reusedAssets.length && target !== 'migration'))
+  if (![reusedAssets, publicationMedia].every(Array.isArray) ||
+      ((reusedAssets.length || publicationMedia.length) && target !== 'migration'))
     throw new Error('Invalid reused migration media');
   const assetIds = new Set(assets.map(asset => asset.id));
-  for (const asset of reusedAssets) {
+  for (const asset of [...reusedAssets, ...publicationMedia]) {
     if (!asset || Object.keys(asset).length !== 4 || !/^asset_[a-f0-9]{32}$/.test(asset.id) ||
       !['jpg', 'png', 'gif', 'webp', 'pdf'].includes(asset.extension) ||
       !/^[a-f0-9]{64}$/.test(asset.sha256) ||
