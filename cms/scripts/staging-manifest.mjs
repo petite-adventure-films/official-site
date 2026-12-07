@@ -2,9 +2,16 @@ import { createHash } from 'node:crypto';
 const hash = (value) =>
   createHash('sha256').update(JSON.stringify(value)).digest('hex');
 
-export function manifestReleaseHash({ snapshot, blogs, articles = [], assets, redirects, reusedAssets = [], withdrawn = [], buildDate }) {
+export function manifestReleaseHash({ snapshot, blogs, articles = [], assets, redirects, reusedAssets = [], withdrawn = [], buildDate, taxonomy }) {
   return hash({ snapshot, blogs, articles, assets, redirects,
-    ...(reusedAssets.length ? { reusedAssets } : {}), ...(withdrawn.length ? { withdrawn } : {}), ...(buildDate ? { buildDate } : {}) });
+    ...(reusedAssets.length ? { reusedAssets } : {}), ...(withdrawn.length ? { withdrawn } : {}),
+    ...(buildDate ? { buildDate } : {}), ...(taxonomy ? { taxonomy } : {}) });
+}
+
+function validTerms(terms) {
+  return Array.isArray(terms) && terms.every(term => term && typeof term.id === 'string' &&
+    term.id.length > 0 && typeof term.name === 'string' && term.name.trim().length > 0) &&
+    new Set(terms.map(term => term.id)).size === terms.length;
 }
 
 /** Validate the fixed candidate before running the staging build. */
@@ -17,6 +24,7 @@ export function validateStagingManifest(manifest, target) {
     assets,
     reusedAssets = [],
     redirects,
+    taxonomy,
   } = manifest;
   if (
     !/^[a-f0-9-]{36}$/i.test(delivery?.operationId) ||
@@ -27,6 +35,15 @@ export function validateStagingManifest(manifest, target) {
     ![blogs, articles, assets, redirects].every(Array.isArray)
   )
     throw new Error('Invalid publication manifest');
+  if (taxonomy !== undefined) {
+    if (target !== 'migration' || !taxonomy || !validTerms(taxonomy.filmTags) || !validTerms(taxonomy.blogCategories))
+      throw new Error('Invalid CMS release taxonomy');
+    const filmIds = new Set(taxonomy.filmTags.map(term => term.id));
+    const categoryIds = new Set(taxonomy.blogCategories.map(term => term.id));
+    if ([...blogs, ...articles].some(({ content }) => !Array.isArray(content?.filmTagIds) || content.filmTagIds.some(id => !filmIds.has(id))) ||
+        blogs.some(({ content }) => content.categoryId && !categoryIds.has(content.categoryId)))
+      throw new Error('Unknown CMS release taxonomy reference');
+  }
   if (!Array.isArray(reusedAssets) || (reusedAssets.length && target !== 'migration'))
     throw new Error('Invalid reused migration media');
   const assetIds = new Set(assets.map(asset => asset.id));

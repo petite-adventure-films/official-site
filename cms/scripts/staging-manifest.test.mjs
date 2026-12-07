@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { validateStagingManifest } from './staging-manifest.mjs';
+import { manifestReleaseHash, validateStagingManifest } from './staging-manifest.mjs';
 function eventManifest() {
   const payload = { type: 'event', payloadSchemaVersion: 'event-publication/v1', slug: 'review-event', title: 'Fixed candidate' };
   return { delivery: { operationId: 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', contentId: 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb', attempt: 1, payload,
@@ -17,6 +17,25 @@ test('accepts the event candidate only when its content, identity and canonical 
 test('rejects unsafe redirects', () => {
   const manifest = eventManifest(); manifest.redirects.push({ from: '//other.example/', to: '/events/review-event/' });
   assert.throws(() => validateStagingManifest(manifest));
+});
+test('CMS release taxonomy is restricted to migration and participates in the release hash', () => {
+  const manifest = eventManifest();
+  manifest.blogs.push({ content: { categoryId: 'c1', filmTagIds: ['f1'] } });
+  const legacyHash = manifestReleaseHash(manifest);
+  manifest.taxonomy = {
+    blogCategories: [{ id: 'c1', name: '分類' }],
+    filmTags: [{ id: 'f1', name: '作品' }],
+  };
+  assert.doesNotThrow(() => validateStagingManifest(manifest, 'migration'));
+  assert.throws(() => validateStagingManifest(manifest, 'staging'), /Invalid CMS release taxonomy/);
+  assert.notEqual(manifestReleaseHash(manifest), legacyHash);
+  const hash = manifestReleaseHash(manifest);
+  manifest.taxonomy.filmTags[0].name = '変更後';
+  assert.notEqual(manifestReleaseHash(manifest), hash);
+  manifest.taxonomy.filmTags.push({ id: 'f1', name: '重複' });
+  assert.throws(() => validateStagingManifest(manifest, 'migration'), /Invalid CMS release taxonomy/);
+  manifest.taxonomy.filmTags = [];
+  assert.throws(() => validateStagingManifest(manifest, 'migration'), /Unknown CMS release taxonomy reference/);
 });
 
 test('reused migration assets require the migration target and an unambiguous immutable identity', () => {

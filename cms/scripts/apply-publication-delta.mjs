@@ -9,6 +9,7 @@ export function applyPublicationDelta(previous, change, marker) {
     manifestReleaseHash(previous) !== marker.hash ||
     `${previous.delivery.operationId}-${previous.delivery.attempt}` !== marker.releaseId)
     throw Error('invalid_publication_delta_base');
+  if (previous.taxonomy && !change.taxonomy) throw Error('missing_publication_delta_taxonomy');
 
   const withdrawn = (previous.withdrawn ?? []).filter(item => item.contentId !== delivery.contentId);
   withdrawn.push(...(change.withdrawn ?? []));
@@ -55,6 +56,7 @@ export function applyPublicationDelta(previous, change, marker) {
   const eventIds = new Set(events.flatMap(event => event.payload.eventTagIds));
   const manifest = {
     delivery, blogs, articles, redirects, assets, reusedAssets, withdrawn, buildDate: delta.buildDate,
+    ...(change.taxonomy ? { taxonomy: change.taxonomy } : {}),
     snapshot: {
       schemaVersion: snapshot.schemaVersion, events,
       filmTags: snapshot.filmTags.filter(tag => filmIds.has(tag.id)),

@@ -2,7 +2,7 @@ import { publicationDate } from '@/lib/publication-date';
 import { withdrawnSourceIds } from './withdrawn-sources';
 import { releasedCmsArticles } from './released-cms-articles';
 import { releasedEventSummaries } from './released-cms-events';
-import snapshotData from '../../data/wordpress-export.json';
+import { legacyWordPressContent } from './legacy-wp-content';
 
 export const WP_API_BASE = 'local-wordpress-snapshot';
 
@@ -28,29 +28,23 @@ type LegacyRecord = {
   [key: string]: unknown;
 };
 
-type WordPressSnapshot = {
-  content: {
-    blogs: LegacyRecord[];
-    news: LegacyRecord[];
-    events: LegacyRecord[];
-    media: LegacyRecord[];
-    channels: LegacyRecord[];
-  };
-  taxonomies: {
-    blogTags: LegacyTerm[];
-  };
+type WordPressContent = {
+  blogs: LegacyRecord[];
+  news: LegacyRecord[];
+  events: LegacyRecord[];
+  media: LegacyRecord[];
+  channels: LegacyRecord[];
 };
 
 const withdrawn = withdrawnSourceIds();
 const snapshot = {
-  ...snapshotData,
   content: Object.fromEntries(
-    Object.entries(snapshotData.content).map(([key, rows]) => [
+    Object.entries(await legacyWordPressContent()).map(([key, rows]) => [
       key,
-      Array.isArray(rows) ? rows.filter((row) => !withdrawn.has(row.id)) : rows,
+      rows.filter((row) => !withdrawn.has(row.id)),
     ]),
-  ),
-} as WordPressSnapshot;
+  ) as WordPressContent,
+};
 const LEGACY_WORKSHOP_REPORT_TAG_ID = 5026;
 const blogs = snapshot.content.blogs.map(({ recommended, tag_ids: legacyTagIds, ...blog }) => ({
   ...blog,

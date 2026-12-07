@@ -34,6 +34,10 @@ export async function buildPublicationManifest(db: Database, media: MediaBucket 
     ? { schemaVersion: 'cms-events/v1', events: [], filmTags: [], eventTags: [] }
     : await exportPublishedEvents(db, dates);
   const available = await tags(db);
+  const taxonomy = target === 'migration' ? {
+    filmTags: available.filmTags.map(({ id, name }) => ({ id, name })),
+    blogCategories: (await db.prepare('SELECT id, name FROM blog_categories ORDER BY id').all<{ id: string; name: string }>()).results,
+  } : undefined;
   const operation = await db.prepare('SELECT created_at FROM publication_operations WHERE id = ?').bind(delivery.operationId).first<{ created_at: string }>();
   if (!isWithdrawal && delivery.payload.type === 'event') {
     snapshot.events = [...snapshot.events.filter(event => event.id !== delivery.contentId),
@@ -116,6 +120,7 @@ export async function buildPublicationManifest(db: Database, media: MediaBucket 
       FROM publication_state s JOIN event_canonical_urls u ON u.content_id = s.content_id
       WHERE s.content_id = ?`).bind(delivery.contentId).first<{ slug: string }>() : null;
   return { delivery, snapshot, redirects, blogs, articles, ...publicationAssets,
+    ...(taxonomy ? { taxonomy } : {}),
     ...(base ? { delta: {
       previousPath: previous ? publicationPath(previous.slug) : null,
       buildDate: new Intl.DateTimeFormat('sv-SE', {
