@@ -91,12 +91,26 @@ try {
       const manifest = c.manifest.delta
         ? applyPublicationDelta(await repository.restoreManifest(previous), c.manifest, baseMarker)
         : c.manifest;
+      // Rollback must already understand the immutable display URL before we emit it.
+      if (baseMarker?.displayVersion === 1 && c.manifest.publicationMedia?.length) {
+        const { displayImages } = await import('../../astro/scripts/display-images.mjs');
+        const generated = await displayImages(c.manifest.publicationMedia, (id, body) =>
+          fetch(`${coordinator}/display/${id}`, {
+            method: body ? 'PUT' : 'GET', body, redirect: 'manual',
+            headers: { Authorization: `Bearer ${STAGING_BUILD_SECRET}`, 'X-Claim': c.token },
+            signal: AbortSignal.timeout(60_000),
+          }));
+        if (Object.keys(generated).length)
+          manifest.display = { ...manifest.display, ...generated };
+      }
       await writeFile(input, JSON.stringify(manifest), { mode: 0o600 });
       const { stdout } = await exec(process.execPath, ['cms/scripts/prepare-staging-release.mjs',input], {
         cwd: root, env, timeout: 600_000, maxBuffer: 4 * 1024 * 1024,
       });
       const prepared = JSON.parse(stdout.trim());
       if (prepared.releaseId !== `${c.operationId}-${c.attempt}` || !/^[a-f0-9]{64}$/.test(prepared.releaseHash)) throw new Error('Invalid prepared release');
+      // The coordinator can recover the exact display set from the live marker even after a lost receipt.
+      if (manifest.display) await repository.put('blobs/' + prepared.displayHash, Buffer.from(JSON.stringify(manifest.display)));
       if (artifactMode !== 'legacy') await repository.save(prepared, input, previous);
       console.log(JSON.stringify({ rendered: prepared.rendered.length, removed: prepared.removed.length, artifactMode }));
       return { ...prepared, baseMarker };
@@ -121,7 +135,7 @@ try {
       });
       if (!response.ok) throw new Error('Release marker unavailable');
       const marker = await response.json();
-      if (marker.releaseId !== p.releaseId || marker.hash !== p.releaseHash || marker.artifactsHash !== p.artifactsHash) throw new Error('Release marker mismatch');
+      if (marker.releaseId !== p.releaseId || marker.hash !== p.releaseHash || marker.artifactsHash !== p.artifactsHash || marker.displayHash !== p.displayHash) throw new Error('Release marker mismatch');
       return { versionId:p.versionId, releaseHash:p.releaseHash, deploymentId:latest.id };
     },
     succeed: (c,receipt) => call('succeed', { ...identity(c), ...receipt }),

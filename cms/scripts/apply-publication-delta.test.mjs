@@ -66,11 +66,15 @@ test('new attachments require a capable base and remain addressable after the ar
   assert.deepEqual(published.publicationMedia, [media]);
   assert.equal(published.assets.length, 0);
 
+  const beforeDisplay = manifestReleaseHash(published);
+  published.display = { [id]: 'c'.repeat(64) };
+  assert.notEqual(manifestReleaseHash(published), beforeDisplay);
   const next = inputs().change;
   const nextBase = { releaseId: change.delivery.operationId + '-1', hash: manifestReleaseHash(published), publicationMediaVersion: 1 };
   next.delta = { ...next.delta, previousPath: newPath, base: nextBase };
   const revised = applyPublicationDelta(published, next, nextBase);
   assert.deepEqual(revised.publicationMedia, [media]);
+  assert.deepEqual(revised.display, published.display);
   next.publicationMedia = [media];
   assert.throws(() => applyPublicationDelta(published, next, nextBase), /publication_asset_not_referenced/);
 });

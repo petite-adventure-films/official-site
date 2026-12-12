@@ -63,6 +63,7 @@ export function createBodyRenderer(
   assetPath: (id: unknown) => string = () => {
     throw new Error('unexpected_body_asset');
   },
+  display = new Map<string, string>(),
 ) {
   function renderMarks(value: string, marks: Node[]): string {
     return marks.reduce((value, mark) => {
@@ -102,11 +103,12 @@ export function createBodyRenderer(
       const display = node.type === 'inlineExternalVideo' ? 'display:inline-block;' : '';
       return `<${wrapper} style="${display}width:${String(width)}px;max-width:100%;aspect-ratio:${String(width)}/${String(height)}"><iframe ${htmlAttrs} ${node.attrs.loading === undefined ? 'loading="lazy" ' : ''}referrerpolicy="strict-origin-when-cross-origin" style="width:100%;height:100%"></iframe></${wrapper}>`;
     }
-    if (imageTypes.includes(node.type))
-      return renderMarks(
-        `<img${htmlAttributes({ ...imageAttributes(node.attrs ?? {}, assetPath), ...(node.type === 'inlineAssetImage' ? { style: 'display:inline' } : {}) })}>`,
-        node.marks ?? [],
-      );
+    if (imageTypes.includes(node.type)) {
+      const img = `<img${htmlAttributes({ ...imageAttributes(node.attrs ?? {}, assetPath), ...(node.type === 'inlineAssetImage' ? { style: 'display:inline' } : {}) })}>`;
+      const src = !(Array.isArray(node.attrs?.sources) && node.attrs.sources.length) && display.get(String(node.attrs?.assetId));
+      const picture = src ? `<picture><source type="image/webp" srcset="${escape(src)}">${img}</picture>` : img;
+return renderMarks(picture, node.marks ?? []);
+    }
     if (node.type === 'hardBreak') return renderMarks('<br>', node.marks ?? []);
     if (node.type === 'wordBreak') return renderMarks('<wbr>', node.marks ?? []);
     if (node.type === 'horizontalRule') return '<hr>';
@@ -179,7 +181,7 @@ export async function readCmsRelease() {
   } = JSON.parse(await readFile(file, 'utf8')) as {
     blogs: Entry[];
     articles?: import('./released-cms-articles').ArticleEntry[];
-    assets: { id: string; extension: string }[];
+    assets: { id: string; extension: string; display?: string }[];
     taxonomy?: ReleaseTaxonomy;
   };
   const files = new Map(
@@ -190,7 +192,11 @@ export async function readCmsRelease() {
     if (!path) throw new Error('missing_blog_release_asset');
     return path;
   }
-  const render = createBodyRenderer(assetPath);
+  const display = new Map<string, string>();
+  for (const asset of assets) {
+    if (asset.display) display.set(asset.id, `/__cms-media/${asset.id}.${asset.display}.webp`);
+  }
+  const render = createBodyRenderer(assetPath, display);
   return { blogs, articles, render, assetPath, taxonomy };
 }
 export async function releasedCmsBlogs() {

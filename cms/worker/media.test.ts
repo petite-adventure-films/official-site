@@ -70,3 +70,17 @@ test('presigned production upload binds PUT, content type, expiry and a staging 
   expect(url.pathname).toBe('/test-media/uploads/' + result.id);expect(url.searchParams.get('X-Amz-SignedHeaders')).toContain('content-type');expect(Number(url.searchParams.get('X-Amz-Expires'))).toBeLessThanOrEqual(900);expect(url.searchParams.get('X-Amz-Signature')).toMatch(/^[a-f0-9]{64}$/);
   expect(inspectMedia(png.buffer.slice(png.byteOffset, png.byteOffset + png.length), 'image/png')).toEqual({ width: 1, height: 1 });
 });
+
+test('registers the saved WebP under its own MIME, hash and storage key', async () => {
+  const bytes = Buffer.from('UklGRjAAAABXRUJQVlA4TCQAAAAvv8NPAAfQ/wLXvf8BAUnS//9hRP8z/vOf//znP//5z3/+fwA=', 'base64');
+  const body = { ...await input(bytes, 'image/webp'), filename: 'flyer.webp', displayVersion: 1 };
+  const start = await req('/api/media/uploads', 'POST', body);
+  expect(start.status).toBe(201);
+  const { id } = await start.json() as { id: string };
+  await send(id, bytes, body.mimeType);
+  const result = await req('/api/media/' + id + '/complete', 'POST', {});
+  expect(await result.json()).toMatchObject({ id, originalFilename: 'flyer.webp', original: {
+    width: 960, height: 320, sha256: body.sha256, mimeType: 'image/webp',
+    storageKey: `originals/${body.sha256.slice(0,2)}/${body.sha256}.webp`,
+  } });
+});

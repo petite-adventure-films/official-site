@@ -2,8 +2,8 @@ import { createHash } from 'node:crypto';
 const hash = (value) =>
   createHash('sha256').update(JSON.stringify(value)).digest('hex');
 
-export function manifestReleaseHash({ snapshot, blogs, articles = [], assets, redirects, reusedAssets = [], publicationMedia = [], withdrawn = [], buildDate, taxonomy }) {
-  return hash({ snapshot, blogs, articles, assets, redirects,
+export function manifestReleaseHash({ snapshot, blogs, articles = [], assets, redirects, reusedAssets = [], publicationMedia = [], withdrawn = [], buildDate, taxonomy, display }) {
+  return hash({ ...(display ? { display } : {}), snapshot, blogs, articles, assets, redirects,
     ...(reusedAssets.length ? { reusedAssets } : {}), ...(publicationMedia.length ? { publicationMedia } : {}),
     ...(withdrawn.length ? { withdrawn } : {}),
     ...(buildDate ? { buildDate } : {}), ...(taxonomy ? { taxonomy } : {}) });
@@ -58,6 +58,13 @@ export function validateStagingManifest(manifest, target) {
       asset.sizeBytes > (asset.extension === 'pdf' ? 20 : 10) * 1024 * 1024 ||
       assetIds.has(asset.id)) throw new Error('Invalid reused migration media');
     assetIds.add(asset.id);
+  }
+  if (manifest.display !== undefined) {
+    const images = new Set(publicationMedia.filter(a => ['jpg','png','webp'].includes(a.extension)).map(a => a.id));
+    if (!manifest.display || typeof manifest.display !== 'object' || Array.isArray(manifest.display) ||
+        target !== 'migration' || Object.entries(manifest.display).some(([id, digest]) =>
+          !images.has(id) || typeof digest !== 'string' || !/^[a-f0-9]{64}$/.test(digest)))
+      throw Error('invalid_display_manifest');
   }
   const validPath = (value) =>
     typeof value === 'string' && /^\/(?!\/)[^\s\\?#*]+\/$/.test(value);

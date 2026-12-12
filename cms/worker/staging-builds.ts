@@ -1,3 +1,4 @@
+import { displayMedia } from './services/display-media';
 import { readLimited, sha256 } from './services/media-files';
 import { HostedStaging, type HostedEnvironment } from './services/hosted-staging';
 
@@ -13,6 +14,11 @@ export default {
     for (let i = 0; i < left.length; i++) difference |= left[i] ^ right[i];
     if (difference !== 0) return reply(401);
     const action = new URL(request.url).pathname.slice(1);
+    const display = /^display\/(asset_[a-f0-9]{32})$/.exec(action);
+    if (display && env.PUBLICATION_TARGET === 'migration') {
+      try { return await displayMedia(request, env, display[1]); }
+      catch { return reply(503); }
+    }
     const artifact = /^artifacts\/(blobs\/[a-f0-9]{64}|releases\/[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}-[1-9][0-9]{0,8})$/.exec(action);
     if (artifact && env.PUBLICATION_TARGET === 'migration') {
       try {

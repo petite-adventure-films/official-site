@@ -371,3 +371,24 @@ test('retains link marks on explicit and discretionary breaks', async () => {
     ).toBe(`<a href="https://example.org/"><${tag}></a>`);
   }
 });
+
+test('display WebP preserves the fallback URL, link and alt text', async () => {
+  const { createBodyRenderer } = await import('./released-cms-blogs');
+  const render = createBodyRenderer(id => '/' + String(id) + '.png', new Map([['a','/display.webp']]));
+  const html = render({type:'doc',content:[{type:'assetImage',attrs:{assetId:'a',alt:'チラシ'},
+    marks:[{type:'assetLink',attrs:{assetId:'a'}}]}]});
+  expect(html).toContain('<a href="/a.png"><picture><source type="image/webp" srcset="/display.webp"><img src="/a.png" alt="チラシ"></picture></a>');
+});
+
+test('display images preserve explicit links and never add zoom links', async () => {
+  const { createBodyRenderer } = await import('./released-cms-blogs');
+  const render = createBodyRenderer(() => '/saved.webp', new Map([['a','/display.webp']]));
+  const image = { type: 'assetImage', attrs: { assetId: 'a', alt: '上映会' } };
+  expect(render(image)).toContain('<picture>');
+  expect(render(image)).not.toContain('<a ');
+  expect(createBodyRenderer(() => '/saved.webp')(image)).not.toContain('<a ');
+  expect(render({ ...image, attrs: { assetId: 'a', alt: '' } })).not.toContain('<a ');
+  const linked = render({ ...image, marks: [{ type: 'link', attrs: { href: 'https://example.com/' } }] });
+  expect(linked).toContain('<a href="https://example.com/"><picture>');
+  expect(linked.match(/<a /g)).toHaveLength(1);
+});

@@ -45,7 +45,7 @@ test('failed upload leaves text intact and lost completion response retries one 
   await page.route('**/api/media/*/complete', async route => { assetId = route.request().url().split('/').at(-2)!;await route.fetch();await route.abort(); }, { times: 1 });
   await page.getByRole('button', { name: '登録', exact: true }).click();await expect(page.getByRole('alert')).toContainText('登録できません');
   await page.getByRole('button', { name: '登録', exact: true }).click();await expect(page.getByRole('textbox', { name: '代替テキスト', exact: true })).toBeVisible();
-  const assets = await (await request.get('/api/media?kind=image&q=retry.png')).json();expect(assets.count).toBe(1);expect(assets.items[0].id).toBe(assetId);
+  const assets = await (await request.get('/api/media?kind=image&q=retry.webp')).json();expect(assets.count).toBe(1);expect(assets.items[0].id).toBe(assetId);
   await page.getByRole('button', { name: 'キャンセル' }).click();await expect(page.locator('.cms-body-editor')).toHaveText('失ってはいけない本文');
 });
 test('all supported image formats decode after upload, insertion and reload', async ({ page, request }) => {
@@ -60,4 +60,24 @@ test('all supported image formats decode after upload, insertion and reload', as
   await expect.poll(() => body.locator('img').evaluateAll(images => images.every(image => (image as HTMLImageElement).naturalWidth === 32 && (image as HTMLImageElement).naturalHeight === 24))).toBe(true);
   const payload = (await (await request.get('/api/contents/' + page.url().split('/').at(-2)!)).json()).payload;
   expect(JSON.stringify(payload)).not.toContain('storageKey');expect(JSON.stringify(payload)).not.toContain('uploadUrl');
+});
+
+test('resizes JPEG and transparent PNG before registration and transfer', async ({ page }) => {
+  await page.goto('/cms/blog/new');
+  for (const type of ['image/jpeg','image/png']) {
+    const source = await page.evaluate(mime => {
+      const canvas = document.createElement('canvas');
+      canvas.width = 4032; canvas.height = 3024;
+      canvas.getContext('2d')!.fillRect(0,0,100,100);
+      return canvas.toDataURL(mime).split(',')[1];
+    }, type);
+    await page.getByRole('button', { name: '画像', exact: true }).click();
+    await page.getByLabel('登録するファイル').setInputFiles({
+      name: type === 'image/jpeg' ? 'photo.jpg' : 'poster.png', mimeType: type, buffer: Buffer.from(source, 'base64'),
+    });
+    const complete = page.waitForResponse(r => r.url().endsWith('/complete'));
+    await page.getByRole('button', { name: '登録', exact: true }).click();
+    expect((await (await complete).json()).original).toMatchObject({ width: 2560, height: 1920, mimeType: 'image/webp' });
+    await page.keyboard.press('Escape');
+  }
 });
