@@ -79,7 +79,7 @@ test('73号棟の年表と陳述書のPDFをキーボードで開いて戻れる
   await expect(page.locator('[data-tkhd73-timeline-detail]:not([open])')).toHaveCount(0);
   const links = page.locator('a[data-pdf-viewer]');
   expect(await links.count()).toBeGreaterThan(3);
-  const small = await links.evaluateAll((items) =>
+  const small = await page.locator('details a, a[data-pdf-viewer]').evaluateAll((items) =>
     items
       .filter((item) => {
         const box = item.getBoundingClientRect();
