@@ -1,4 +1,5 @@
 ---
+import { legacyArticleMarkup } from '@/lib/legacy-article-markup';
 import { publicationKey } from '@/lib/publication-key';
 import ArticleContents from '@components/ArticleContents.astro';
 import ArticleHeaderTags from '@components/ArticleHeaderTags.astro';
@@ -111,6 +112,6 @@ const articleData = {
     <ArticleHeaderTags filmTags={detail.film_tags} />
   </div>
   <AttachedInfo info={detail.categories.map((category) => category.name)} />
-  <ArticleContents contents={detail.content} />
+  <ArticleContents contents={legacyArticleMarkup(detail.content ?? '')} />
   <PublishedDate date={detail.published} class="mt-8" />
 </PostLayout>

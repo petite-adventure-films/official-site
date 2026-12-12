@@ -1,4 +1,5 @@
 ---
+import { legacyArticleMarkup } from '@/lib/legacy-article-markup';
 import { toIsoDate } from '@/lib/structured-data';
 import { publicationDateLabel } from '@/lib/publication-date';
 import type { News } from '@/types/news';
@@ -8,6 +9,7 @@ interface Props {
   posts: News[];
 }
 const { posts } = Astro.props;
+const seen = new Set<string>();
 ---
 
 <NewsStructuredData {posts} />
@@ -21,7 +23,10 @@ const { posts } = Astro.props;
         >
           <span id={post.legacyAnchor} />
           <h3 class="text-base font-bold">{post.title}</h3>
-          <ArticleContents contents={post.content} marginTop="mt-2" />
+          <ArticleContents
+            contents={legacyArticleMarkup(post.content ?? '', seen)}
+            marginTop="mt-2"
+          />
           <div class="mt-2 text-sm text-gray-500">
             <time datetime={toIsoDate(post.published)}>{publicationDateLabel(post.published)}</time>
           </div>
