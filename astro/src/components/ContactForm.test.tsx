@@ -9,18 +9,16 @@ afterEach(() => {
 });
 
 describe('validateContactForm', () => {
-  it('uses the same validation rules as the existing contact form', () => {
+  it('reports missing required fields and invalid email format', () => {
     expect(
       validateContactForm({
         name: '',
         email: 'invalid',
-        emailConfirm: 'other@example.com',
         message: '',
       }),
     ).toEqual({
       name: '必須項目です',
       email: 'メールアドレスの形式が正しくありません',
-      emailConfirm: 'メールアドレスが一致していません',
       message: '必須項目です',
     });
   });
@@ -35,11 +33,8 @@ describe('ContactForm', () => {
     expect(confirmButton.hasAttribute('disabled')).toBe(true);
 
     await user.type(screen.getByLabelText('名前'), '山田太郎');
-    await user.type(
-      screen.getByLabelText('メールアドレス', { selector: '#contact-email' }),
-      'a@example.com',
-    );
-    await user.type(screen.getByLabelText('メールアドレス確認'), 'a@example.com');
+    expect(document.querySelectorAll('input[type="email"]')).toHaveLength(1);
+    await user.type(screen.getByLabelText('メールアドレス'), 'a@example.com');
     await user.type(screen.getByLabelText('お問い合わせ内容'), 'お問い合わせです。');
 
     expect(confirmButton.hasAttribute('disabled')).toBe(false);
@@ -54,7 +49,7 @@ describe('ContactForm', () => {
     const user = userEvent.setup();
     render(<ContactForm />);
 
-    const email = screen.getByLabelText('メールアドレス', { selector: '#contact-email' });
+    const email = screen.getByLabelText('メールアドレス');
     await user.type(email, 'invalid');
     await user.tab();
 
