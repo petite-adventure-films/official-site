@@ -131,6 +131,18 @@ test('73号棟の解体写真は選択した画像で停止し、キーボード
   await gallery.getByRole('button', { name: '前の画像' }).focus();
   await page.keyboard.press('Enter');
   await expect(active).toHaveAttribute('alt', /14日 1$/);
+  const flags = page.locator('article h1 > span');
+  await expect(flags).toHaveCount(2);
+  for (const flag of await flags.all()) {
+    const lines = await flag.evaluate((el) => {
+      const style = getComputedStyle(el);
+      return (
+        (el.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom)) /
+        parseFloat(style.lineHeight)
+      );
+    });
+    expect(lines).toBeCloseTo(1, 1);
+  }
   await page.locator('article h1').screenshot({ path: info.outputPath('flag.png') });
   await page
     .getByRole('tablist', { name: '解体写真の年' })
