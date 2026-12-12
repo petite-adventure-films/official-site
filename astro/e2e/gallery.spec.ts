@@ -101,3 +101,39 @@ test('73号棟の年表と陳述書のPDFをキーボードで開いて戻れる
     await expect(link).toHaveCSS('outline-style', 'solid');
   }
 });
+
+test('73号棟の解体写真は選択した画像で停止し、キーボードで移動できる', async ({ page }, info) => {
+  if (info.project.name === 'chromium-mobile')
+    await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto('/takahatadai73/');
+  await page.clock.install();
+  const year = page.getByRole('tab', { name: '2014', exact: true });
+  await year.focus();
+  await page.keyboard.press('Enter');
+  await expect(year).toHaveAttribute('aria-selected', 'true');
+  await expect(year).toHaveCSS('outline-style', 'solid');
+  const month = page.getByRole('button', { name: /^9\s*📷/ });
+  await month.focus();
+  await page.keyboard.press('Space');
+  await expect(month).toHaveAttribute('aria-pressed', 'true');
+  const gallery = page.getByRole('region', { name: '2014年9月14日の73号棟解体写真' });
+  const active = gallery.locator('[data-carousel-item][data-active="true"] img');
+  await expect(active).toHaveAttribute('alt', /14日 1$/);
+  await page.clock.fastForward(6000);
+  await expect(active).toHaveAttribute('alt', /14日 1$/);
+  const next = gallery.getByRole('button', { name: '次の画像' });
+  await next.focus();
+  await page.keyboard.press('Enter');
+  await expect(next).toHaveCSS('outline-style', 'solid');
+  await expect(active).toHaveAttribute('alt', /14日 2$/);
+  await page.clock.fastForward(6000);
+  await expect(active).toHaveAttribute('alt', /14日 2$/);
+  await gallery.getByRole('button', { name: '前の画像' }).focus();
+  await page.keyboard.press('Enter');
+  await expect(active).toHaveAttribute('alt', /14日 1$/);
+  await page.locator('article h1').screenshot({ path: info.outputPath('flag.png') });
+  await page
+    .getByRole('tablist', { name: '解体写真の年' })
+    .locator('..')
+    .screenshot({ path: info.outputPath('gallery.png') });
+});
