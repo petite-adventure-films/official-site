@@ -28,7 +28,7 @@ if (!/^\d{4}-\d{2}-\d{2}$/.test(publicationDate) || !Number.isFinite(Date.parse(
   throw Error('invalid_publication_date');
 
 async function codeIdentity() {
-  const paths = ['astro/src', 'astro/data', 'astro/public', 'astro/scripts', 'astro/astro.config.mjs',
+  const paths = ['astro/worker', 'astro/src', 'astro/data', 'astro/public', 'astro/scripts', 'astro/astro.config.mjs',
     'astro/package.json', 'astro/pnpm-lock.yaml', 'packages/content-schema', 'cms/scripts'];
   const output = execFileSync('git', ['ls-files', '-z', '--cached', '--others', '--exclude-standard', '--', ...paths], { cwd: root });
   const hash = createHash('sha256').update(siteOrigin);
@@ -57,7 +57,7 @@ try {
   const planFile = join(scratch, 'plan.json');
   await writeFile(eventFile, JSON.stringify(snapshot), { mode: 0o600 });
   await writeFile(blogFile, JSON.stringify({ withdrawn, blogs, articles, taxonomy,
-    assets: [...assets, ...reusedAssets, ...publicationMedia].map(({ id, extension }) => ({ id, extension })) }), { mode: 0o600 });
+    assets: [...assets, ...reusedAssets, ...publicationMedia].map(({ id, extension }) => ({ id, extension, display: manifest.display?.[id] })) }), { mode: 0o600 });
   await writeFile(planFile, JSON.stringify({ previous: previous?.routes ?? null }), { mode: 0o600 });
   const buildOutput = join(scratch, 'rendered');
   execFileSync(process.execPath, ['scripts/build-staging.mjs'], {
@@ -97,7 +97,7 @@ try {
   const releaseHash = manifestReleaseHash(manifest);
   const { artifactsHash } = await writePublicationState(assembled, {
     releaseId, hash: releaseHash,
-    ...(process.env.PUBLICATION_TARGET === 'migration' ? { publicationMediaVersion } : {}),
+    ...(process.env.PUBLICATION_TARGET === 'migration' ? { publicationMediaVersion, displayVersion: 1 } : {}),
   }, code, plan.routes);
   await rm(output, { recursive: true, force: true });
   await rename(assembled, output);

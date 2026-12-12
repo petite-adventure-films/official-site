@@ -37,12 +37,12 @@ export async function media(request: Request, db: Database, env: MediaEnvironmen
   if (url.pathname === '/api/media/uploads' && request.method === 'POST') {
     if (!env.LOCAL_MEDIA && !env.MEDIA_SIGNING) throw new HttpError(503, 'media_unavailable');
     const body = await readJson(request);
-    if (!body || typeof body !== 'object' || Object.keys(body).some(k => !['operationId', 'filename', 'mimeType', 'sizeBytes', 'sha256'].includes(k)) ||
-      typeof body.operationId !== 'string' || !/^[a-f0-9-]{36}$/i.test(body.operationId) || typeof body.filename !== 'string' || !body.filename.trim() || body.filename.length > 255 || /[\x00-\x1f\x7f]/.test(body.filename) ||
+    if (!body || typeof body !== 'object' || Object.keys(body).some(k => !['operationId', 'filename', 'mimeType', 'sizeBytes', 'sha256', 'displayVersion'].includes(k)) ||
+      (body.displayVersion !== undefined && body.displayVersion !== 1) || typeof body.operationId !== 'string' || !/^[a-f0-9-]{36}$/i.test(body.operationId) || typeof body.filename !== 'string' || !body.filename.trim() || body.filename.length > 255 || /[\x00-\x1f\x7f]/.test(body.filename) ||
       !Object.hasOwn(mediaTypes, body.mimeType) || !Number.isSafeInteger(body.sizeBytes) || body.sizeBytes < 1 || typeof body.sha256 !== 'string' || !/^[a-f0-9]{64}$/.test(body.sha256)) throw new HttpError(422, 'invalid_payload');
     if (body.sizeBytes > maxMediaBytes(body.mimeType)) throw new HttpError(413, 'file_too_large');
     const input: Input = { filename: body.filename, mimeType: body.mimeType, sizeBytes: body.sizeBytes, sha256: body.sha256 };
-    const json = JSON.stringify(input), now = Date.now();
+    const json = JSON.stringify(body.displayVersion === 1 ? { ...input, displayVersion: 1 } : input), now = Date.now();
     await db.prepare('INSERT OR IGNORE INTO media_uploads(id, actor, operation_id, request_json, created_at, expires_at) VALUES (?, ?, ?, ?, ?, ?)').bind(`asset_${crypto.randomUUID().replaceAll('-', '')}`, actor.id, body.operationId, json, new Date(now).toISOString(), now + 15 * 60_000).run();
     const row = (await db.prepare('SELECT * FROM media_uploads WHERE actor = ? AND operation_id = ?').bind(actor.id, body.operationId).first<Upload>())!;
     if (row.request_json !== json) throw new HttpError(409, 'operation_conflict');

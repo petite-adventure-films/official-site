@@ -13,7 +13,7 @@ type Environment = LegacyMediaEnvironment & {
 const unavailable = () => new Response(null, { status: 503, headers: { 'Cache-Control': 'no-store' } });
 const missing = () => new Response(null, { status: 404, headers: { 'Cache-Control': 'no-store' } });
 
-async function publishedCmsMedia(request: Request, env: Environment, id: string, extension: string) {
+async function publishedCmsMedia(request: Request, env: Environment, id: string, extension: string, display?: string) {
   const grant = await env.DB.prepare('SELECT sha256 FROM publication_media WHERE asset_id = ?')
     .bind(id).first<{ sha256: string }>();
   let hash = grant?.sha256;
@@ -28,14 +28,21 @@ async function publishedCmsMedia(request: Request, env: Environment, id: string,
   const row = await env.DB.prepare('SELECT asset_json FROM media_uploads WHERE id = ?')
     .bind(id).first<{ asset_json: string }>();
   if (!row) return unavailable();
-  const asset = registeredMigrationMedia(id, row.asset_json, hash);
-  if (asset.extension !== extension) return missing();
+  const original = registeredMigrationMedia(id, row.asset_json, hash);
+  const record = JSON.parse(row.asset_json) as {
+    original: { mimeType: string };
+    renditions?: Array<Pick<typeof original, 'sha256' | 'storageKey' | 'sizeBytes'>>;
+  };
+  const asset = display ? record.renditions?.[0] : original;
+  if (!asset || (display && (extension !== 'webp' || asset.sha256 !== display ||
+      asset.storageKey !== `renditions/${display.slice(0, 2)}/${display}.webp`))) return missing();
+  if (!display && original.extension !== extension) return missing();
   const object = await env.MEDIA.get(asset.storageKey);
   if (!object || object.size !== asset.sizeBytes) return unavailable();
   const bytes = await object.arrayBuffer();
   if (bytes.byteLength !== asset.sizeBytes || await sha256(bytes) !== asset.sha256) return unavailable();
   return new Response(request.method === 'HEAD' ? null : bytes, { headers: {
-    'Content-Type': JSON.parse(row.asset_json).original.mimeType,
+    'Content-Type': display ? 'image/webp' : record.original.mimeType,
     'Content-Length': String(asset.sizeBytes),
     'Content-Disposition': `${extension === 'pdf' ? 'attachment' : 'inline'}; filename="${id}.${extension}"`,
     'Cache-Control': 'private, max-age=31536000, immutable',
@@ -51,9 +58,9 @@ export default {
     if (path === publicationMediaIndexPath) return missing();
     if (path.startsWith('/wp/wp-content/uploads/'))
       return legacyMediaRedirect(request, env);
-    const match = /^\/__cms-media\/(asset_[a-f0-9]{32})\.(jpg|png|gif|webp|pdf)$/.exec(path);
+    const match = /^\/__cms-media\/(asset_[a-f0-9]{32})(?:\.([a-f0-9]{64}))?\.(jpg|png|gif|webp|pdf)$/.exec(path);
     if (match && ['GET', 'HEAD'].includes(request.method)) {
-      const [, id, extension] = match;
+      const [, id, display, extension] = match;
       try {
         // Keep the same immutable address usable by both current and previously served HTML.
         const row = await env.DB.prepare(`SELECT m.sha256, u.asset_json
@@ -61,6 +68,7 @@ export default {
           WHERE m.asset_id = ? AND m.state = 'confirmed'`).bind(id)
           .first<{ sha256: string; asset_json: string }>();
         if (row) {
+          if (display) return missing();
           const asset = registeredMigrationMedia(id, row.asset_json, row.sha256);
           if (asset.extension !== extension) return new Response(null, { status: 404 });
           return new Response(null, { status: 302, headers: {
@@ -68,7 +76,7 @@ export default {
             'Cache-Control': 'private, no-store', 'Referrer-Policy': 'no-referrer',
           } });
         }
-        const published = await publishedCmsMedia(request, env, id, extension);
+        const published = await publishedCmsMedia(request, env, id, extension, display);
         if (published) return published;
       } catch {
         return unavailable();

@@ -371,3 +371,11 @@ test('retains link marks on explicit and discretionary breaks', async () => {
     ).toBe(`<a href="https://example.org/"><${tag}></a>`);
   }
 });
+
+test('display WebP preserves the fallback URL, link and alt text', async () => {
+  const { createBodyRenderer } = await import('./released-cms-blogs');
+  const render = createBodyRenderer(id => '/' + String(id) + '.png', new Map([['a','/display.webp']]));
+  const html = render({type:'doc',content:[{type:'assetImage',attrs:{assetId:'a',alt:'チラシ'},
+    marks:[{type:'assetLink',attrs:{assetId:'a'}}]}]});
+  expect(html).toContain('<a href="/a.png"><picture><source type="image/webp" srcset="/display.webp"><img src="/a.png" alt="チラシ"></picture></a>');
+});

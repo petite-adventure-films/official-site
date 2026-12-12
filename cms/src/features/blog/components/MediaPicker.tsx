@@ -1,5 +1,6 @@
 // Figma: https://www.figma.com/design/hk5yiH5HW5Es7RMSzzJIIa?node-id=181-1879
 // Selection composes existing MUI and Field/Section; representative state awaits user review.
+import { prepareImage } from '../prepare-image';
 import { useEffect, useRef, useState } from 'react';
 import { Alert, Button, Dialog, DialogActions, DialogContent, DialogTitle, List, ListItemButton, ListItemText, TextField, Typography } from '@mui/material';
 import { Field, Section } from '../../../components/Layout';
@@ -10,7 +11,7 @@ export function MediaPicker({ kind, close, insert }: { kind: Asset['kind']; clos
   const [items, setItems] = useState<Asset[]>([]), [q, setQ] = useState(''), [page, setPage] = useState(1), [count, setCount] = useState(0);
   const [selected, setSelected] = useState<Asset | null>(null), [text, setText] = useState('');
   const [file, setFile] = useState<File | null>(null), [busy, setBusy] = useState(false), [loading, setLoading] = useState(true), [error, setError] = useState(''), [refresh, setRefresh] = useState(0);
-  const pending = useRef<{ file: File; operationId: string } | null>(null);
+  const pending = useRef<{ file: File; prepared: File; operationId: string } | null>(null);
   const choose = (asset: Asset) => { setSelected(asset); setText(kind === 'image' ? asset.defaultAltText ?? '' : asset.originalFilename); };
   useEffect(() => {
     let active = true; setLoading(true);
@@ -23,13 +24,18 @@ export function MediaPicker({ kind, close, insert }: { kind: Asset['kind']; clos
     try {
       const allowed = kind === 'image' ? ['image/png', 'image/jpeg', 'image/gif', 'image/webp'] : ['application/pdf'];
       if (!allowed.includes(file.type) || file.size === 0 || file.size > (kind === 'image' ? 10 : 20) * 1024 * 1024) throw new Error('invalid_file');
-      if (pending.current?.file !== file) pending.current = { file, operationId: crypto.randomUUID() };
-      const digest = await crypto.subtle.digest('SHA-256', await file.arrayBuffer());
+      if (pending.current?.file !== file) {
+        const prepared = await prepareImage(file);
+        if (prepared.size > (kind === 'image' ? 10 : 20) * 1024 * 1024) throw Error('invalid_file');
+        pending.current = { file, prepared, operationId: crypto.randomUUID() };
+      }
+      const { prepared, operationId } = pending.current;
+      const digest = await crypto.subtle.digest('SHA-256', await prepared.arrayBuffer());
       const sha256 = Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, '0')).join('');
-      const registration = await api<Upload>('/api/media/uploads', { method: 'POST', body: JSON.stringify({ operationId: pending.current.operationId, filename: file.name, mimeType: file.type, sizeBytes: file.size, sha256 }) });
+      const registration = await api<Upload>('/api/media/uploads', { method: 'POST', body: JSON.stringify({ operationId, ...(kind === 'image' ? { displayVersion: 1 } : {}), filename: prepared.name, mimeType: prepared.type, sizeBytes: prepared.size, sha256 }) });
       let asset = registration.asset;
       if (!asset) {
-        const result = await fetch(registration.uploadUrl, { method: 'PUT', headers: registration.headers, body: file });
+        const result = await fetch(registration.uploadUrl, { method: 'PUT', headers: registration.headers, body: prepared });
         if (!result.ok) throw new Error('upload_failed');
         asset = await api<Asset>(`/api/media/${registration.id}/complete`, { method: 'POST', body: '{}' });
       }

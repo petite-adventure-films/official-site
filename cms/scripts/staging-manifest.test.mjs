@@ -117,3 +117,14 @@ test('generated news requires exactly one retained legacy anchor', async () => {
     }
   } finally { await rm(root, { recursive: true, force: true }); }
 });
+
+test('only candidate CMS images can have immutable WebP addresses', () => {
+  const manifest = eventManifest();
+  const id = 'asset_' + 'a'.repeat(32);
+  manifest.display = { [id]: 'b'.repeat(64) };
+  assert.throws(() => validateStagingManifest(manifest, 'migration'), /invalid_display_manifest/);
+  manifest.publicationMedia = [{ id, extension: 'jpg', sizeBytes: 1000, sha256: 'c'.repeat(64) }];
+  assert.doesNotThrow(() => validateStagingManifest(manifest, 'migration'));
+  manifest.display[id] = '../invalid';
+  assert.throws(() => validateStagingManifest(manifest, 'migration'), /invalid_display_manifest/);
+});

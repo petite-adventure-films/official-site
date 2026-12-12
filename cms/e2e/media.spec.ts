@@ -61,3 +61,23 @@ test('all supported image formats decode after upload, insertion and reload', as
   const payload = (await (await request.get('/api/contents/' + page.url().split('/').at(-2)!)).json()).payload;
   expect(JSON.stringify(payload)).not.toContain('storageKey');expect(JSON.stringify(payload)).not.toContain('uploadUrl');
 });
+
+test('resizes JPEG and transparent PNG before registration and transfer', async ({ page }) => {
+  await page.goto('/cms/blog/new');
+  for (const type of ['image/jpeg','image/png']) {
+    const source = await page.evaluate(mime => {
+      const canvas = document.createElement('canvas');
+      canvas.width = 4032; canvas.height = 3024;
+      canvas.getContext('2d')!.fillRect(0,0,100,100);
+      return canvas.toDataURL(mime).split(',')[1];
+    }, type);
+    await page.getByRole('button', { name: '画像', exact: true }).click();
+    await page.getByLabel('登録するファイル').setInputFiles({
+      name: type === 'image/jpeg' ? 'photo.jpg' : 'poster.png', mimeType: type, buffer: Buffer.from(source, 'base64'),
+    });
+    const complete = page.waitForResponse(r => r.url().endsWith('/complete'));
+    await page.getByRole('button', { name: '登録', exact: true }).click();
+    expect((await (await complete).json()).original).toMatchObject({ width: 2560, height: 1920, mimeType: type });
+    await page.keyboard.press('Escape');
+  }
+});

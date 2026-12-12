@@ -1,3 +1,4 @@
+import { displayMedia } from './display-media';
 import { DatabaseSync } from 'node:sqlite';
 import { readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
@@ -23,13 +24,13 @@ test('candidate files are private until activation, then survive receipt retries
     const ids = ['a', 'b', 'c'].map(letter => 'asset_' + letter.repeat(32));
     const media = await Promise.all(ids.map(async (id, index) => {
       const extension = index === 1 ? 'pdf' : 'png';
-      const bytes = new TextEncoder().encode('test original ' + index).buffer;
+      const bytes = new TextEncoder().encode('test original '.repeat(10) + index).buffer;
       const checksum = await sha256(bytes);
       const storageKey = `originals/${checksum.slice(0, 2)}/${checksum}.${extension}`;
       const mimeType = extension === 'pdf' ? 'application/pdf' : 'image/png';
       const original = { storageKey, mimeType, sizeBytes: bytes.byteLength, sha256: checksum };
       sql.prepare('INSERT INTO media_uploads VALUES (?, ?, ?, ?, ?, ?, ?)').run(
-        id, 'author', crypto.randomUUID(), '{}', '2026-12-07', 0, JSON.stringify({ id, original }),
+        id, 'author', crypto.randomUUID(), '{"displayVersion":1}', '2026-12-07', 0, JSON.stringify({ id, original, renditions: [] }),
       );
       return { id, extension, sha256: checksum, sizeBytes: bytes.byteLength, storageKey, bytes };
     }));
@@ -51,6 +52,25 @@ test('candidate files are private until activation, then survive receipt retries
     expect(queued.ok).toBe(true);
     const claim = await coordinator.claim();
     expect(claim?.manifest.publicationMedia).toEqual(publicationMedia);
+    if (!claim?.token) throw Error('claim missing');
+    const rendition = Uint8Array.from(Buffer.from('UklGRjAAAABXRUJQVlA4TCQAAAAvv8NPAAfQ/wLXvf8BAUnS//9hRP8z/vOf//znP//5z3/+fwA=', 'base64')).buffer;
+    const digest = await sha256(rendition);
+    const bucket = new Map(media.map(item => [item.storageKey, item.bytes]));
+    const transfer = (id: string, token: string, body?: ArrayBuffer) =>
+      displayMedia(new Request('https://internal/display/' + id, {
+        headers: { 'X-Claim': token }, method: body ? 'PUT' : 'GET', body,
+      }), { DB: db, MEDIA: {
+        get: async key => {
+          const value = bucket.get(key);
+          return value ? { size: value.byteLength, body: new Blob([value]).stream() } : null;
+        },
+        put: async (key, value) => { bucket.set(key, value); },
+      } }, id);
+    expect((await transfer(ids[0], 'wrong', rendition)).status).toBe(403);
+    expect((await transfer(ids[2], claim.token, rendition)).status).toBe(403);
+    expect(await (await transfer(ids[0], claim.token)).arrayBuffer()).toEqual(media[0].bytes);
+    expect(await (await transfer(ids[0], claim.token, rendition)).json()).toEqual({ sha256: digest });
+    expect(await (await transfer(ids[0], claim.token)).json()).toEqual({ sha256: digest });
     const report = { operationId, attempt: 1, hash, token: claim?.token, versionId, releaseHash, deploymentId };
     expect(await coordinator.report('activate', report)).toBe(true);
 
@@ -58,8 +78,8 @@ test('candidate files are private until activation, then survive receipt retries
     const env = {
       DB: db as unknown as Parameters<typeof site.fetch>[1]['DB'],
       MEDIA: { get: async (key: string) => {
-        const object = media.find(asset => asset.storageKey === key);
-        return object ? { size: object.sizeBytes, arrayBuffer: async () => object.bytes } : null;
+        const object = bucket.get(key);
+        return object ? { size: object.byteLength, arrayBuffer: async () => object } : null;
       } },
       ASSETS: { fetch: async (request: Request) => new URL(request.url).pathname === publicationMediaIndexPath
         ? Response.json(activeIndex) : new Response(null, { status: 404 }) },
@@ -68,12 +88,17 @@ test('candidate files are private until activation, then survive receipt retries
       `https://migration.test/__cms-media/${asset.id}.${asset.extension}`, { method },
     ), env);
 
+    const display = (hash = digest) => site.fetch(new Request(
+      `https://migration.test/__cms-media/${ids[0]}.${hash}.webp`), env);
+    expect((await display()).status).toBe(404);
     expect((await serve(media[0])).status).toBe(404);
     expect(await coordinator.report('succeed', report)).toBe(false);
     expect(sql.prepare('SELECT * FROM publication_media').all()).toHaveLength(0);
 
     liveRelease = operationId + '-1';
     activeIndex = Object.fromEntries(publicationMedia.map(asset => [asset.id, asset.sha256]));
+    expect((await display('0'.repeat(64))).status).toBe(404);
+    expect(await (await display()).arrayBuffer()).toEqual(rendition);
     expect(await (await serve(media[0])).arrayBuffer()).toEqual(media[0].bytes);
     expect((await serve(media[1], 'HEAD')).headers.get('Content-Disposition')).toMatch(/^attachment;/);
     expect((await serve(media[2])).status).toBe(404);
@@ -82,6 +107,7 @@ test('candidate files are private until activation, then survive receipt retries
     expect(await coordinator.report('succeed', report)).toBe(true);
     expect(await coordinator.report('succeed', report)).toBe(true);
     activeIndex = {};
+    expect(await (await display()).arrayBuffer()).toEqual(rendition);
     for (const asset of media.slice(0, 2))
       expect(await (await serve(asset)).arrayBuffer()).toEqual(asset.bytes);
     expect((await serve(media[2])).status).toBe(404);

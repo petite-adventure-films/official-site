@@ -86,6 +86,7 @@ export function applyPublicationDelta(previous, change, marker) {
   const filmIds = new Set(events.flatMap(event => event.payload.filmTagIds));
   const eventIds = new Set(events.flatMap(event => event.payload.eventTagIds));
   const manifest = {
+    ...(previous.display ? { display: previous.display } : {}),
     delivery, blogs, articles, redirects, assets, reusedAssets, publicationMedia, withdrawn, buildDate: delta.buildDate,
     ...(change.taxonomy ? { taxonomy: change.taxonomy } : {}),
     snapshot: {
