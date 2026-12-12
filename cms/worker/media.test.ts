@@ -35,6 +35,10 @@ test('upload confirms one immutable asset, authenticates downloads and preserves
   expect((await (await req('/api/media?kind=image&q=' + encodeURIComponent('画像'))).json() as any).count).toBe(1);
   expect((await (await req('/api/media?kind=document')).json() as any).count).toBe(0);
   const saved = await (await save()).json() as any;expect(saved.payload).toEqual(payload);
+  for (const path of [`/api/media/${asset.id}/file`, `/api/media/${asset.id}/complete`, `/api/local/media/${asset.id}`, `/api/media/${asset.id}`]) {
+    expect([404, 405], path).toContain((await req(path, 'DELETE')).status);
+  }
+  expect(Buffer.from(await (await req(`/api/media/${asset.id}/file`)).arrayBuffer())).toEqual(png);
   const copy = await (await req(`/api/contents/${saved.id}/duplicate`, 'POST', { operationId: crypto.randomUUID(), expectedVersion: saved.version })).json() as any;expect(copy.payload.body).toEqual(payload.body);
 });
 test('PDF is a downloadable document and image references cannot use it', async () => {

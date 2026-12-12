@@ -17,7 +17,7 @@ function check(condition, code) {
 
 // Only read a trusted, offline restore. Never copy objects from the live bucket
 // to fill gaps: a missing object must fail the check.
-export function auditRestoredMedia(database, directory) {
+export function auditRestoredMedia(database, directory, targetId) {
   const root = realpathSync(directory);
   const db = new DatabaseSync(database, { readOnly: true });
   const totals = {
@@ -78,7 +78,12 @@ export function auditRestoredMedia(database, directory) {
     check(assets.has(id), 'missing_registered_asset');
     return assets.get(id);
   }
-  function countReferences(value) {
+  const related = new Set();
+  const uses = [];
+  function record(id, location) {
+    if (related.has(id)) uses.push({ assetId: id, ...location });
+  }
+  function countReferences(value, location) {
     if (!value || typeof value !== 'object') return 0;
     let count = 0;
     for (const [key, field] of Object.entries(value)) {
@@ -88,9 +93,10 @@ export function auditRestoredMedia(database, directory) {
         check(Array.isArray(ids), 'invalid_reference_list');
         for (const id of ids) {
           resolve(id);
+          record(id, location);
           count++;
         }
-      } else count += countReferences(field);
+      } else count += countReferences(field, location);
     }
     return count;
   }
@@ -126,26 +132,83 @@ export function auditRestoredMedia(database, directory) {
       assets.set(row.id, asset);
       totals.confirmed++;
     }
+    if (targetId !== undefined) {
+      const keys = (asset) =>
+        [asset.original, ...(asset.renditions ?? [])].map(
+          (part) => part.storageKey,
+        );
+      const selected = new Set(keys(resolve(targetId)));
+      for (const [id, asset] of assets) {
+        if (keys(asset).some((key) => selected.has(key))) related.add(id);
+      }
+      totals.protection = {
+        deletionAllowed: false,
+        registrations: [...related],
+        uses,
+      };
+      for (const row of db
+        .prepare(
+          `
+        SELECT r.path, m.asset_id FROM wordpress_media_routes r
+        LEFT JOIN wordpress_current_media_sources s ON s.source_url=r.source_url
+        LEFT JOIN wordpress_media_objects m ON m.sha256=s.sha256 AND m.state='confirmed'
+      `,
+        )
+        .iterate()) {
+        resolve(row.asset_id);
+        record(row.asset_id, {
+          table: 'wordpress_media_routes',
+          path: row.path,
+        });
+      }
+    }
     for (const table of [
       'content_drafts',
       'protected_drafts',
       'publication_revisions',
     ]) {
       let count = 0;
-      for (const row of db.prepare('SELECT payload FROM ' + table).iterate()) {
-        count += countReferences(JSON.parse(row.payload));
+      const query =
+        targetId === undefined
+          ? 'SELECT payload FROM ' + table
+          : table === 'publication_revisions'
+            ? `SELECT r.id,r.content_id,r.payload,
+          EXISTS(SELECT 1 FROM publication_state s WHERE s.revision_id=r.id
+            AND NOT EXISTS(SELECT 1 FROM publication_withdrawals w WHERE w.content_id=s.content_id)) AS live
+          FROM publication_revisions r`
+            : table === 'protected_drafts'
+              ? 'SELECT id,content_id,payload FROM protected_drafts'
+              : 'SELECT id,id AS content_id,payload FROM content_drafts';
+      for (const row of db.prepare(query).iterate()) {
+        count += countReferences(JSON.parse(row.payload), {
+          table,
+          id: row.id,
+          contentId: row.content_id,
+          live: row.live,
+        });
       }
       totals.references[table] = count;
     }
     totals.references.pending = 0;
     for (const row of db
       .prepare(
-        "SELECT payload, draft_snapshot FROM publication_operations WHERE state IN ('ready','delivering','unknown')",
+        'SELECT ' +
+          (targetId === undefined ? '' : 'id,') +
+          "payload,draft_snapshot FROM publication_operations WHERE state IN ('ready','delivering','unknown')",
       )
       .iterate()) {
-      totals.references.pending += countReferences(JSON.parse(row.payload));
+      totals.references.pending += countReferences(JSON.parse(row.payload), {
+        table: 'publication_operations',
+        id: row.id,
+        column: 'payload',
+      });
       totals.references.pending += countReferences(
         JSON.parse(row.draft_snapshot),
+        {
+          table: 'publication_operations',
+          id: row.id,
+          column: 'draft_snapshot',
+        },
       );
     }
     for (const row of db
@@ -161,7 +224,7 @@ export function auditRestoredMedia(database, directory) {
     }
     for (const row of db
       .prepare(
-        'SELECT publication_media_json FROM hosted_staging_jobs WHERE publication_media_json IS NOT NULL',
+        'SELECT operation_id,attempt,publication_media_json FROM hosted_staging_jobs WHERE publication_media_json IS NOT NULL',
       )
       .iterate()) {
       const media = JSON.parse(row.publication_media_json);
@@ -174,6 +237,11 @@ export function auditRestoredMedia(database, directory) {
             item.extension === extensions.get(original.mimeType),
           'job_media_mismatch',
         );
+        record(item.id, {
+          table: 'hosted_staging_jobs',
+          id: row.operation_id,
+          attempt: row.attempt,
+        });
         totals.jobReferences++;
       }
     }
@@ -200,6 +268,7 @@ export function auditRestoredMedia(database, directory) {
         );
         totals.displayGrants++;
       }
+      record(row.asset_id, { table: 'publication_media' });
       totals.grants++;
     }
     return totals;
@@ -210,9 +279,14 @@ export function auditRestoredMedia(database, directory) {
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   try {
-    check(process.argv.length === 4, 'expected_database_and_objects_directory');
+    check(
+      [4, 5].includes(process.argv.length),
+      'expected_database_and_objects_directory',
+    );
     console.log(
-      JSON.stringify(auditRestoredMedia(process.argv[2], process.argv[3])),
+      JSON.stringify(
+        auditRestoredMedia(process.argv[2], process.argv[3], process.argv[4]),
+      ),
     );
   } catch (error) {
     // SQLite errors and filesystem paths may contain private data.
