@@ -72,9 +72,9 @@ export default function GoodbyeGallery({ entries }: GoodbyeGalleryProps) {
               role="tab"
               aria-selected={selected}
               className={[
-                'w-1/3 border-white py-2 text-sm focus:outline-none sm:hover:text-black',
+                'w-1/3 border-white py-2 text-sm sm:hover:text-black',
                 year !== years[0] ? 'border-l' : '',
-                selected ? 'bg-white/25' : 'bg-tkhd73-green-shadow/25 text-gray-500',
+                selected ? 'bg-white' : 'bg-tkhd73-green-shadow text-gray-700',
               ].join(' ')}
               onClick={() => {
                 selectFirstEntry(year);
@@ -105,8 +105,8 @@ export default function GoodbyeGallery({ entries }: GoodbyeGalleryProps) {
                 aria-pressed={hasMonth ? selected : undefined}
                 className={[
                   'flex h-full w-full flex-col items-center justify-center text-sm leading-none',
-                  selected ? 'bg-white/25' : '',
-                  hasMonth ? 'sm:hover:bg-white/25' : 'bg-tkhd73-green-shadow/25 text-gray-500',
+                  selected ? 'bg-white' : '',
+                  hasMonth ? 'sm:hover:bg-white' : 'bg-gray-100 text-gray-600',
                 ].join(' ')}
                 onClick={() => {
                   if (selectedYear) {
@@ -153,10 +153,9 @@ export default function GoodbyeGallery({ entries }: GoodbyeGalleryProps) {
         key={selectedKey}
         images={selectedEntry.images}
         ariaLabel={`${String(selectedEntry.year)}年${String(selectedEntry.month)}月${String(selectedEntry.day)}日の73号棟解体写真`}
-        autoplay
         showBullets
         loop
-        className="mt-4 [&_.relative.border]:border-white"
+        className="mt-4 [&_.relative.border]:border-white [&_button>span]:bg-black/75"
       />
     </div>
   );
