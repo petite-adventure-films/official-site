@@ -73,6 +73,12 @@ test('candidate files are private until activation, then survive receipt retries
       } }, id);
     expect((await transfer(ids[0], 'wrong', rendition)).status).toBe(403);
     expect((await transfer(ids[2], claim.token, rendition)).status).toBe(403);
+    // New uploads already contain the final WebP. Only legacy requests opt into resizing.
+    const setRequest = sql.prepare('UPDATE media_uploads SET request_json=? WHERE id=?');
+    setRequest.run('{}', ids[0]);
+    expect((await transfer(ids[0], claim.token)).status).toBe(204);
+    expect((await transfer(ids[0], claim.token, rendition)).status).toBe(403);
+    setRequest.run('{"displayVersion":1}', ids[0]);
     expect(await (await transfer(ids[0], claim.token)).arrayBuffer()).toEqual(media[0].bytes);
     expect(await (await transfer(ids[0], claim.token, rendition)).json()).toEqual({ sha256: digest });
     expect(await (await transfer(ids[0], claim.token)).json()).toEqual({ sha256: digest });
