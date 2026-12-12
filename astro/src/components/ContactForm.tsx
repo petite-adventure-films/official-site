@@ -3,14 +3,13 @@ import { useMemo, useState } from 'react';
 type FormValues = {
   name: string;
   email: string;
-  emailConfirm: string;
   message: string;
 };
 
 type FormErrors = Partial<Record<keyof FormValues, string>>;
 type TouchedFields = Partial<Record<keyof FormValues, boolean>>;
 
-const initialValues: FormValues = { name: '', email: '', emailConfirm: '', message: '' };
+const initialValues: FormValues = { name: '', email: '', message: '' };
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export function validateContactForm(values: FormValues): FormErrors {
@@ -22,13 +21,6 @@ export function validateContactForm(values: FormValues): FormErrors {
   if (values.email.length === 0) errors.email = '必須項目です';
   else if (!EMAIL_PATTERN.test(values.email)) {
     errors.email = 'メールアドレスの形式が正しくありません';
-  }
-
-  if (values.emailConfirm.length === 0) errors.emailConfirm = '必須項目です';
-  else if (!EMAIL_PATTERN.test(values.emailConfirm)) {
-    errors.emailConfirm = 'メールアドレスの形式が正しくありません';
-  } else if (values.email !== values.emailConfirm) {
-    errors.emailConfirm = 'メールアドレスが一致していません';
   }
 
   if (values.message.length === 0) errors.message = '必須項目です';
@@ -106,6 +98,7 @@ export default function ContactForm() {
         aria-invalid={Boolean(touched.name && errors.name)}
         aria-describedby={touched.name && errors.name ? 'contact-name-error' : undefined}
         name="name"
+        autoComplete="name"
         type="text"
         className={inputClass}
         value={values.name}
@@ -130,6 +123,7 @@ export default function ContactForm() {
         aria-invalid={Boolean(touched.email && errors.email)}
         aria-describedby={touched.email && errors.email ? 'contact-email-error' : undefined}
         name="email"
+        autoComplete="email"
         type="email"
         className={inputClass}
         value={values.email}
@@ -143,32 +137,6 @@ export default function ContactForm() {
         required
       />
       {errorMessage('email')}
-
-      <div className="mt-4">
-        <label className={labelClass} htmlFor="contact-email-confirm">
-          メールアドレス確認
-        </label>
-      </div>
-      <input
-        id="contact-email-confirm"
-        aria-invalid={Boolean(touched.emailConfirm && errors.emailConfirm)}
-        aria-describedby={
-          touched.emailConfirm && errors.emailConfirm ? 'contact-emailConfirm-error' : undefined
-        }
-        name="emailConfirm"
-        type="email"
-        className={inputClass}
-        value={values.emailConfirm}
-        onChange={(event) => {
-          update('emailConfirm', event.target.value);
-        }}
-        onBlur={() => {
-          markTouched('emailConfirm');
-        }}
-        disabled={confirming}
-        required
-      />
-      {errorMessage('emailConfirm')}
 
       <div className="mt-4">
         <label className={labelClass} htmlFor="contact-message">

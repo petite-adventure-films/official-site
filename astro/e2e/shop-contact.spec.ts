@@ -52,13 +52,15 @@ test('contact errors are associated with fields and confirmation remains editabl
 }) => {
   await page.goto('/contact/');
   const email = page.getByLabel('メールアドレス', { exact: true });
+  await expect(page.locator('main input[type="email"]')).toHaveCount(1);
+  await expect(page.getByLabel('名前', { exact: true })).toHaveAttribute('autocomplete', 'name');
+  await expect(email).toHaveAttribute('autocomplete', 'email');
   await email.fill('invalid');
   await email.blur();
   await expect(email).toHaveAttribute('aria-invalid', 'true');
   await expect(email).toHaveAccessibleDescription('メールアドレスの形式が正しくありません');
   await page.getByLabel('名前', { exact: true }).fill('画面確認');
   await email.fill('review@example.com');
-  await page.getByLabel('メールアドレス確認').fill('review@example.com');
   await page.getByLabel('お問い合わせ内容').fill('ローカル画面確認。送信しません。');
   await expect(email).toHaveAttribute('aria-invalid', 'false');
   await expect(email).not.toHaveAttribute('aria-describedby');
@@ -67,6 +69,11 @@ test('contact errors are associated with fields and confirmation remains editabl
   await page.getByRole('button', { name: '内容を編集する' }).click();
   await expect(email).toBeEnabled();
   await expect(email).toHaveValue('review@example.com');
+  await email.fill('edited@example.com');
+  await page.getByRole('button', { name: '内容を確認する' }).click();
+  await expect(email).toBeDisabled();
+  await expect(email).toHaveValue('edited@example.com');
+  await expect(page.getByLabel('お問い合わせ内容')).toHaveValue('ローカル画面確認。送信しません。');
 });
 
 test('商品情報の選択色とフォーカスはキーボード操作に追従する', async ({ page }, info) => {
