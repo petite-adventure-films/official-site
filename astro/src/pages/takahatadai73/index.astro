@@ -124,7 +124,7 @@ const movementGalleryEntries = movements.map((flyers) => {
       <Image
         src={bgImage}
         alt=""
-        class="fixed inset-0 -z-10 object-cover size-full"
+        class="fixed inset-0 -z-10 size-full object-cover"
         loading="eager"
       />
     )
@@ -148,7 +148,7 @@ const movementGalleryEntries = movements.map((flyers) => {
 
     <article class="mt-96 mb-32">
       <header>
-        <h1 class="palt text-4xl font-black text-black">
+        <h1 class="palt text-3xl font-black text-black min-[360px]:text-4xl">
           <span class="bg-tkhd73-yellow mx-auto block w-fit -skew-y-6 p-4">
             <span class="text-tkhd73-green">きいろい</span>はたに
           </span>
@@ -273,7 +273,7 @@ const movementGalleryEntries = movements.map((flyers) => {
                 const logo = takahatadaiImage(timeline.logo);
                 return (
                   <li class="relative">
-                    <span class="bg-tkhd73-ur absolute top-0 -left-5 block rounded size-2" />
+                    <span class="bg-tkhd73-ur absolute top-0 -left-5 block size-2 rounded" />
                     <span class="text-tkhd73-ur block font-bold">{timeline.year}年</span>
                     <p class="flex">
                       {logo && <Image src={logo} alt="" class="h-6 w-auto" />}
@@ -293,13 +293,13 @@ const movementGalleryEntries = movements.map((flyers) => {
         <p class="mt-4 text-center text-xs">※2020年10月現在</p>
 
         <div class="relative mt-8 border-t border-white">
-          <div class="absolute left-1/2 w-px -translate-x-1/2 bg-gray-100 inset-y-0"></div>
+          <div class="absolute inset-y-0 left-1/2 w-px -translate-x-1/2 bg-gray-100"></div>
           <div class="sticky top-12 z-10 flex h-20 items-center justify-evenly py-8">
             <span class="hidden w-1/2 text-center sm:block">UR</span>
             <button
               type="button"
               data-tkhd73-toggle-timeline
-              class="bg-tkhd73-green-shadow text-tkhd73-green absolute top-1/2 left-1/2 block rounded-full border-2 border-white text-xs leading-none sm:hover:bg-white size-16 -translate-1/2"
+              class="bg-tkhd73-green-shadow text-tkhd73-green absolute top-1/2 left-1/2 block size-16 -translate-1/2 rounded-full border-2 border-white text-xs leading-none sm:hover:bg-white"
             >
               詳細を<br />全部<br /><span data-tkhd73-toggle-label>開く</span>
             </button>
@@ -313,7 +313,7 @@ const movementGalleryEntries = movements.map((flyers) => {
                   <ol>
                     {Object.entries(years).map(([year, months]) => (
                       <li>
-                        <div class="bg-tkhd73-green mx-auto mt-4 flex items-center justify-center rounded-full border-2 border-white text-xs text-white size-10">
+                        <div class="bg-tkhd73-green mx-auto mt-4 flex size-10 items-center justify-center rounded-full border-2 border-white text-xs text-white">
                           {year}
                         </div>
                         <ol>
@@ -324,7 +324,7 @@ const movementGalleryEntries = movements.map((flyers) => {
                                 class="group"
                                 open={data.display_default}
                               >
-                                <summary class="bg-tkhd73-green-shadow text-tkhd73-green relative mx-auto flex cursor-pointer list-none items-center justify-center rounded-full border-2 border-white text-xs group-open:bg-white marker:hidden sm:hover:bg-white [&::-webkit-details-marker]:hidden size-8">
+                                <summary class="bg-tkhd73-green-shadow text-tkhd73-green relative mx-auto flex size-8 cursor-pointer list-none items-center justify-center rounded-full border-2 border-white text-xs group-open:bg-white marker:hidden sm:hover:bg-white [&::-webkit-details-marker]:hidden">
                                   {month}
                                   {hasPartyEvents('ur', data) && (
                                     <span class="bg-tkhd73-green absolute top-1/2 -left-3 block h-3 w-2 -translate-y-1/2 [clip-path:polygon(0%_50%,100%_0%,100%_100%)] group-open:bg-white" />
