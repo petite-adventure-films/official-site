@@ -68,3 +68,75 @@ test('contact errors are associated with fields and confirmation remains editabl
   await expect(email).toBeEnabled();
   await expect(email).toHaveValue('review@example.com');
 });
+
+test('商品情報の選択色とフォーカスはキーボード操作に追従する', async ({ page }, info) => {
+  if (info.project.name === 'chromium-mobile')
+    await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto('/pafshop/goodbye_ur/');
+  const list = page.getByRole('tablist', { name: '商品情報' });
+  const tabs = list.getByRole('tab');
+  await tabs.first().focus();
+  for (const index of [1, 2, 0]) {
+    await page.keyboard.press('ArrowRight');
+    await expect(tabs.nth(index)).toBeFocused();
+    await expect(tabs.nth(index)).toHaveCSS('outline-style', 'solid');
+    await expect(tabs.nth(index)).toHaveAttribute('aria-selected', 'true');
+    const ratios = await tabs.evaluateAll((buttons) => {
+      const ctx = document.createElement('canvas').getContext('2d');
+      if (!ctx) throw new Error('Canvas is unavailable');
+      const luminance = (color: string) => {
+        ctx.fillStyle = color;
+        ctx.fillRect(0, 0, 1, 1);
+        const [r, g, b] = Array.from(ctx.getImageData(0, 0, 1, 1).data, (channel) => {
+          const c = channel / 255;
+          return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+        });
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      };
+      return buttons.map((button) => {
+        const style = getComputedStyle(button);
+        return (luminance(style.backgroundColor) + 0.05) / (luminance(style.color) + 0.05);
+      });
+    });
+    for (const ratio of ratios) expect(ratio).toBeGreaterThanOrEqual(4.5);
+    if (index === 1) {
+      console.log('SHOP contrast', ratios);
+      await list.screenshot({ path: info.outputPath('tabs.png') });
+    }
+  }
+});
+
+test('DVDとブルーレイの構成を同じ用語の説明として順番に伝える', async ({ page }, info) => {
+  if (info.project.name === 'chromium-mobile')
+    await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto('/pafshop/my_indian_diary/');
+  const specs = page.locator('main dl').first();
+  const group = specs.locator(':scope > div').first();
+  await expect(group.locator(':scope > dt')).toHaveText('構成');
+  await expect(group.locator(':scope > dd')).toHaveText(['DVD2枚組', 'ブルーレイ1枚組']);
+  await expect(group.getByRole('term')).toHaveCount(1);
+  await expect(group.getByRole('definition')).toHaveCount(2);
+  console.log('SHOP structure', await group.ariaSnapshot());
+  await specs.screenshot({ path: info.outputPath('disc.png') });
+});
+
+test('共有の定義リストは用語に続けて説明を直接配置する', async ({ page }) => {
+  for (const path of [
+    '/pafshop/goodbye_ur/',
+    '/system-requirements/',
+    '/specified-commercial-transaction-law/',
+    '/takahatadai73/',
+  ]) {
+    await page.goto(path);
+    const groups = page.locator('main dl > div:has(> dt)');
+    expect(await groups.count(), path).toBeGreaterThan(0);
+    const invalid = await groups.evaluateAll(
+      (items) =>
+        items.filter(
+          (item) =>
+            !/^DT( DD)+$/.test(Array.from(item.children, (child) => child.tagName).join(' ')),
+        ).length,
+    );
+    expect(invalid, path).toBe(0);
+  }
+});

@@ -12,15 +12,9 @@ const { list, class: className } = Astro.props;
     list.map((detail) => (
       <div class="flex flex-wrap gap-x-1 [&>dt]:after:content-[':']">
         <dt class="flex items-center gap-x-1">{detail.index}</dt>
-        {Array.isArray(detail.text) ? (
-          <div class="inline-flex flex-wrap gap-x-1 [&_dd:not(:last-of-type)]:after:content-['、']">
-            {detail.text.map((t) => (
-              <dd>{t}</dd>
-            ))}
-          </div>
-        ) : (
-          <dd>{detail.text}</dd>
-        )}
+        {(Array.isArray(detail.text) ? detail.text : [detail.text]).map((text) => (
+          <dd class="not-last:after:content-['、']">{text}</dd>
+        ))}
       </div>
     ))
   }
