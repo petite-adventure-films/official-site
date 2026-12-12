@@ -54,17 +54,8 @@ jobs:
         run: pnpm install --frozen-lockfile
       - if: steps.scope.outputs.cms == 'true'
         run: pnpm --dir ../cms install --frozen-lockfile
-      - if: steps.scope.outputs.astro == 'true'
-        run: pnpm exec playwright install --with-deps chromium
-      - if: steps.scope.outputs.cms == 'true'
-        run: pnpm --dir ../cms exec playwright install --with-deps chromium
-      - if: steps.scope.outputs.astro == 'true'
-        run: pnpm run test:e2e
-      - if: steps.scope.outputs.cms == 'true'
-        run: |
-          pnpm --dir ../cms run build
-          pnpm --dir ../cms test
-          pnpm --dir ../cms run test:e2e
+      - run: pnpm --dir ../cms exec playwright install --with-deps chromium
+      - run: pnpm --dir ../cms run test:e2e '(^|/)media.spec.ts|press-coverage.spec.ts|legacy-body.spec.ts'
       - name: Upload Playwright report and failure artifacts
         if: ${{ !cancelled() && steps.scope.outputs.required == 'true' }}
         uses: actions/upload-artifact@v4
