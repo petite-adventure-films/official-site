@@ -23,11 +23,11 @@ test('candidate files are private until activation, then survive receipt retries
     const deploymentId = crypto.randomUUID(), releaseHash = 'f'.repeat(64), hash = 'a'.repeat(64);
     const ids = ['a', 'b', 'c'].map(letter => 'asset_' + letter.repeat(32));
     const media = await Promise.all(ids.map(async (id, index) => {
-      const extension = index === 1 ? 'pdf' : 'png';
+      const extension = index === 1 ? 'pdf' : 'webp';
       const bytes = new TextEncoder().encode('test original '.repeat(10) + index).buffer;
       const checksum = await sha256(bytes);
       const storageKey = `originals/${checksum.slice(0, 2)}/${checksum}.${extension}`;
-      const mimeType = extension === 'pdf' ? 'application/pdf' : 'image/png';
+      const mimeType = extension === 'pdf' ? 'application/pdf' : 'image/webp';
       const original = { storageKey, mimeType, sizeBytes: bytes.byteLength, sha256: checksum };
       sql.prepare('INSERT INTO media_uploads VALUES (?, ?, ?, ?, ?, ?, ?)').run(
         id, 'author', crypto.randomUUID(), '{"displayVersion":1}', '2026-12-07', 0, JSON.stringify({ id, original, renditions: [] }),

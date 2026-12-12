@@ -45,7 +45,7 @@ test('failed upload leaves text intact and lost completion response retries one 
   await page.route('**/api/media/*/complete', async route => { assetId = route.request().url().split('/').at(-2)!;await route.fetch();await route.abort(); }, { times: 1 });
   await page.getByRole('button', { name: '登録', exact: true }).click();await expect(page.getByRole('alert')).toContainText('登録できません');
   await page.getByRole('button', { name: '登録', exact: true }).click();await expect(page.getByRole('textbox', { name: '代替テキスト', exact: true })).toBeVisible();
-  const assets = await (await request.get('/api/media?kind=image&q=retry.png')).json();expect(assets.count).toBe(1);expect(assets.items[0].id).toBe(assetId);
+  const assets = await (await request.get('/api/media?kind=image&q=retry.webp')).json();expect(assets.count).toBe(1);expect(assets.items[0].id).toBe(assetId);
   await page.getByRole('button', { name: 'キャンセル' }).click();await expect(page.locator('.cms-body-editor')).toHaveText('失ってはいけない本文');
 });
 test('all supported image formats decode after upload, insertion and reload', async ({ page, request }) => {
@@ -77,7 +77,7 @@ test('resizes JPEG and transparent PNG before registration and transfer', async 
     });
     const complete = page.waitForResponse(r => r.url().endsWith('/complete'));
     await page.getByRole('button', { name: '登録', exact: true }).click();
-    expect((await (await complete).json()).original).toMatchObject({ width: 2560, height: 1920, mimeType: type });
+    expect((await (await complete).json()).original).toMatchObject({ width: 2560, height: 1920, mimeType: 'image/webp' });
     await page.keyboard.press('Escape');
   }
 });

@@ -379,3 +379,14 @@ test('display WebP preserves the fallback URL, link and alt text', async () => {
     marks:[{type:'assetLink',attrs:{assetId:'a'}}]}]});
   expect(html).toContain('<a href="/a.png"><picture><source type="image/webp" srcset="/display.webp"><img src="/a.png" alt="チラシ"></picture></a>');
 });
+
+test('only unlinked, nondecorative display images link to the stored WebP', async () => {
+  const { createBodyRenderer } = await import('./released-cms-blogs');
+  const render = createBodyRenderer(() => '/saved.webp', new Map([['a','/display.webp']]));
+  const image = { type: 'assetImage', attrs: { assetId: 'a', alt: '上映会' } };
+  expect(render(image)).toContain('<a href="/saved.webp" aria-label="上映会を拡大"><picture>');
+  expect(render({ ...image, attrs: { assetId: 'a', alt: '' } })).not.toContain('<a ');
+  const linked = render({ ...image, marks: [{ type: 'link', attrs: { href: 'https://example.com/' } }] });
+  expect(linked).toContain('<a href="https://example.com/"><picture>');
+  expect(linked.match(/<a /g)).toHaveLength(1);
+});

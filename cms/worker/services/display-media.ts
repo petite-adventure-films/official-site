@@ -15,7 +15,7 @@ export async function displayMedia(request: Request, env: HostedEnvironment, id:
   if (!row) return empty(request.method === 'GET' ? 204 : 403);
   const source = registeredMigrationMedia(id, row.asset_json, row.digest);
   const asset = JSON.parse(row.asset_json);
-  if (!['jpg','png'].includes(source.extension)) return empty(415);
+  if (!['jpg','png','webp'].includes(source.extension)) return empty(415);
   const existing = asset.renditions[0];
   if (existing) {
     const object = await env.MEDIA.get(existing.storageKey);

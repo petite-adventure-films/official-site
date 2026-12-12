@@ -106,7 +106,13 @@ export function createBodyRenderer(
     if (imageTypes.includes(node.type)) {
       const img = `<img${htmlAttributes({ ...imageAttributes(node.attrs ?? {}, assetPath), ...(node.type === 'inlineAssetImage' ? { style: 'display:inline' } : {}) })}>`;
       const src = !(Array.isArray(node.attrs?.sources) && node.attrs.sources.length) && display.get(String(node.attrs?.assetId));
-      return renderMarks(src ? `<picture><source type="image/webp" srcset="${escape(src)}">${img}</picture>` : img, node.marks ?? []);
+      const picture = src ? `<picture><source type="image/webp" srcset="${escape(src)}">${img}</picture>` : img;
+      const linked = node.marks?.some(mark => mark.type === 'assetLink' || mark.type === 'link');
+      const alt = node.attrs?.alt;
+      const large = src && !linked && typeof alt === 'string' && alt.trim()
+        ? `<a href="${escape(assetPath(node.attrs?.assetId))}" aria-label="${escape(alt)}を拡大">${picture}</a>`
+        : picture;
+      return renderMarks(large, node.marks ?? []);
     }
     if (node.type === 'hardBreak') return renderMarks('<br>', node.marks ?? []);
     if (node.type === 'wordBreak') return renderMarks('<wbr>', node.marks ?? []);

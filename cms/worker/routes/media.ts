@@ -38,7 +38,7 @@ export async function media(request: Request, db: Database, env: MediaEnvironmen
     if (!env.LOCAL_MEDIA && !env.MEDIA_SIGNING) throw new HttpError(503, 'media_unavailable');
     const body = await readJson(request);
     if (!body || typeof body !== 'object' || Object.keys(body).some(k => !['operationId', 'filename', 'mimeType', 'sizeBytes', 'sha256', 'displayVersion'].includes(k)) ||
-      (body.displayVersion !== undefined && body.displayVersion !== 1) || typeof body.operationId !== 'string' || !/^[a-f0-9-]{36}$/i.test(body.operationId) || typeof body.filename !== 'string' || !body.filename.trim() || body.filename.length > 255 || /[\x00-\x1f\x7f]/.test(body.filename) ||
+      (body.displayVersion !== undefined && (body.displayVersion !== 1 || body.mimeType !== 'image/webp')) || typeof body.operationId !== 'string' || !/^[a-f0-9-]{36}$/i.test(body.operationId) || typeof body.filename !== 'string' || !body.filename.trim() || body.filename.length > 255 || /[\x00-\x1f\x7f]/.test(body.filename) ||
       !Object.hasOwn(mediaTypes, body.mimeType) || !Number.isSafeInteger(body.sizeBytes) || body.sizeBytes < 1 || typeof body.sha256 !== 'string' || !/^[a-f0-9]{64}$/.test(body.sha256)) throw new HttpError(422, 'invalid_payload');
     if (body.sizeBytes > maxMediaBytes(body.mimeType)) throw new HttpError(413, 'file_too_large');
     const input: Input = { filename: body.filename, mimeType: body.mimeType, sizeBytes: body.sizeBytes, sha256: body.sha256 };

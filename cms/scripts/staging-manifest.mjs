@@ -60,7 +60,7 @@ export function validateStagingManifest(manifest, target) {
     assetIds.add(asset.id);
   }
   if (manifest.display !== undefined) {
-    const images = new Set(publicationMedia.filter(a => ['jpg','png'].includes(a.extension)).map(a => a.id));
+    const images = new Set(publicationMedia.filter(a => ['jpg','png','webp'].includes(a.extension)).map(a => a.id));
     if (!manifest.display || typeof manifest.display !== 'object' || Array.isArray(manifest.display) ||
         target !== 'migration' || Object.entries(manifest.display).some(([id, digest]) =>
           !images.has(id) || typeof digest !== 'string' || !/^[a-f0-9]{64}$/.test(digest)))

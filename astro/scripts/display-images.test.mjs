@@ -28,3 +28,18 @@ test('checks digest before processing and reuses validated candidates', async ()
   await assert.rejects(displayImages([asset], async () => new Response('tampered')), /source_mismatch/);
   assert.deepEqual(await displayImages([asset], async () => new Response(null,{status:204})), {});
 });
+
+test('saved WebP generates a smaller display WebP with its own hash', async () => {
+  const bytes = await sharp({create: { width: 1920, height: 1080, channels: 3, background: 'green' }}).webp({ quality: 90 }).toBuffer();
+  const hash = b => createHash('sha256').update(b).digest('hex');
+  const asset = { id: 'asset_'+'e'.repeat(32), sizeBytes: bytes.length, sha256: hash(bytes), extension: 'webp' };
+  const result = await displayImages([asset], async (_, body) => {
+    if (!body) return new Response(bytes);
+    const { width, height, format } = await sharp(body).metadata();
+    assert.deepEqual([width,height,format],[960,540,'webp']);
+    assert(body.length < bytes.length);
+    return Response.json({ sha256: hash(body) });
+  });
+  assert.match(result[asset.id], /^[a-f0-9]{64}$/);
+  assert.notEqual(result[asset.id], asset.sha256);
+});
