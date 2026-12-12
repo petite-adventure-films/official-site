@@ -14,17 +14,19 @@ const unavailable = () => new Response(null, { status: 503, headers: { 'Cache-Co
 const missing = () => new Response(null, { status: 404, headers: { 'Cache-Control': 'no-store' } });
 
 async function publishedCmsMedia(request: Request, env: Environment, id: string, extension: string, display?: string) {
-  const grant = await env.DB.prepare('SELECT sha256 FROM publication_media WHERE asset_id = ?')
-    .bind(id).first<{ sha256: string }>();
+  const grant = await env.DB.prepare('SELECT sha256, display_sha256 FROM publication_media WHERE asset_id = ?')
+    .bind(id).first<{ sha256: string; display_sha256: string | null }>();
   let hash = grant?.sha256;
-  if (!hash) {
+  if (!hash || (display && grant?.display_sha256 !== display)) {
     // This binding sees only the files belonging to the Worker version handling the request.
     const index = await env.ASSETS.fetch(new Request(new URL(publicationMediaIndexPath, request.url)));
-    if (index.status === 404) return null;
+    if (index.status === 404) return display ? missing() : null;
     if (!index.ok) return unavailable();
-    hash = (await index.json() as Record<string, string>)[id];
+    const active = await index.json() as Record<string, string>;
+    if (display && active[id + '.display'] !== display) return missing();
+    hash = active[id];
   }
-  if (!hash) return null;
+  if (!hash) return display ? missing() : null;
   const row = await env.DB.prepare('SELECT asset_json FROM media_uploads WHERE id = ?')
     .bind(id).first<{ asset_json: string }>();
   if (!row) return unavailable();

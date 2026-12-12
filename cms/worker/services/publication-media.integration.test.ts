@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
 import site from '../../../astro/worker/migration-site';
 import type { Database } from '../repositories/content-drafts';
-import { publicationMediaIndexPath, publicationMediaVersion } from '../../../packages/content-schema/publication-media';
+import { mediaIndex, publicationMediaIndexPath, publicationMediaVersion } from '../../../packages/content-schema/publication-media';
 import { HostedStaging } from './hosted-staging';
 import { sha256 } from './media-files';
 
@@ -12,7 +12,7 @@ test('candidate files are private until activation, then survive receipt retries
   const sql = new DatabaseSync(':memory:');
   try {
     sql.exec('PRAGMA foreign_keys=ON; CREATE TABLE publication_operations(id TEXT PRIMARY KEY, attempt INTEGER, content_hash TEXT, state TEXT);');
-    for (const file of ['0009_media_uploads.sql', '0010_hosted_staging_jobs.sql', '0023_publication_media.sql'])
+    for (const file of ['0009_media_uploads.sql', '0010_hosted_staging_jobs.sql', '0023_publication_media.sql', '0024_publication_display.sql'])
       sql.exec(readFileSync(new URL('../../migrations/' + file, import.meta.url), 'utf8'));
     sql.exec('CREATE TABLE wordpress_media_objects (asset_id TEXT PRIMARY KEY, sha256 TEXT, state TEXT);');
     const db = { prepare: (query: string) => ({ bind: (...params: string[]) => ({
@@ -37,14 +37,19 @@ test('candidate files are private until activation, then survive receipt retries
     const publicationMedia = media.slice(0, 2).map(({ id, extension, sha256, sizeBytes }) => ({ id, extension, sha256, sizeBytes }));
     sql.prepare("INSERT INTO publication_operations VALUES (?, 1, ?, 'delivering')").run(operationId, hash);
     let liveRelease = 'prior';
+    let displayHash: string | undefined;
+    let archived = new ArrayBuffer(0);
     let frozenCandidate: ArrayBuffer;
     const coordinator = new HostedStaging({
       DB: db, PUBLICATION_TARGET: 'migration',
       MEDIA: {
         put: async (_key, bytes) => { frozenCandidate = bytes; },
-        get: async () => ({ size: frozenCandidate.byteLength, body: new Blob([frozenCandidate]).stream() }),
+        get: async key => {
+          const data = key === 'publication-artifacts/v1/blobs/' + displayHash ? archived : frozenCandidate;
+          return { size: data.byteLength, body: new Blob([data]).stream() };
+        },
       },
-    }, async () => Response.json({ releaseId: liveRelease, hash: releaseHash, publicationMediaVersion }));
+    }, async () => Response.json({ releaseId: liveRelease, hash: releaseHash, publicationMediaVersion, displayHash }));
     const queued = await coordinator.fetch(new Request('https://internal/deploy', {
       method: 'POST',
       body: JSON.stringify({ delivery: { operationId, attempt: 1, hash, payload: { type: 'blog' } }, publicationMedia }),
@@ -96,7 +101,24 @@ test('candidate files are private until activation, then survive receipt retries
     expect(sql.prepare('SELECT * FROM publication_media').all()).toHaveLength(0);
 
     liveRelease = operationId + '-1';
-    activeIndex = Object.fromEntries(publicationMedia.map(asset => [asset.id, asset.sha256]));
+    activeIndex = mediaIndex(publicationMedia);
+    // A cached rendition from an interrupted build is not a grant.
+    expect((await display()).status).toBe(404);
+    expect((await serve(media[0])).status).toBe(200);
+    activeIndex = mediaIndex(publicationMedia, { [ids[0]]: 'b'.repeat(64) });
+    expect((await display()).status).toBe(404);
+    const approved = { [ids[0]]: digest };
+    activeIndex = mediaIndex(publicationMedia, approved);
+    const encoded = new TextEncoder().encode(JSON.stringify(approved)).buffer;
+    displayHash = await sha256(encoded);
+    expect(await coordinator.report('succeed', report)).toBe(false);
+    expect(sql.prepare('SELECT * FROM publication_media').all()).toHaveLength(0);
+    archived = new TextEncoder().encode(JSON.stringify({ [ids[0]]: 'b'.repeat(64) })).buffer;
+    displayHash = await sha256(archived);
+    expect(await coordinator.report('succeed', report)).toBe(false);
+    expect(sql.prepare('SELECT * FROM publication_media').all()).toHaveLength(0);
+    archived = encoded;
+    displayHash = await sha256(encoded);
     expect((await display('0'.repeat(64))).status).toBe(404);
     expect(await (await display()).arrayBuffer()).toEqual(rendition);
     expect(await (await serve(media[0])).arrayBuffer()).toEqual(media[0].bytes);
@@ -106,8 +128,13 @@ test('candidate files are private until activation, then survive receipt retries
 
     expect(await coordinator.report('succeed', report)).toBe(true);
     expect(await coordinator.report('succeed', report)).toBe(true);
+    expect(sql.prepare('SELECT display_sha256 FROM publication_media WHERE asset_id=?').get(ids[0]))
+      .toMatchObject({ display_sha256: digest });
     activeIndex = {};
     expect(await (await display()).arrayBuffer()).toEqual(rendition);
+    // A stored-image-only grant must never expose a later rendition.
+    sql.prepare('UPDATE publication_media SET display_sha256=NULL WHERE asset_id=?').run(ids[0]);
+    expect((await display()).status).toBe(404);
     for (const asset of media.slice(0, 2))
       expect(await (await serve(asset)).arrayBuffer()).toEqual(asset.bytes);
     expect((await serve(media[2])).status).toBe(404);

@@ -1,3 +1,4 @@
+import { readLimited, sha256 } from './media-files';
 import { publicationMediaVersion } from '../../../packages/content-schema/publication-media';
 import { publicationTrigger } from './publication-trigger';
 import { publicationTarget } from './publication-target';
@@ -120,17 +121,40 @@ export class HostedStaging {
       redirect: 'manual', cache: 'no-store', headers: { 'CF-Access-Client-Id': this.env.STAGING_SITE_ACCESS_ID!, 'CF-Access-Client-Secret': this.env.STAGING_SITE_ACCESS_SECRET! },
     });
     if (!live.ok || !live.headers.get('Content-Type')?.includes('application/json')) return false;
-    const marker = await live.json() as { releaseId: string; hash: string; publicationMediaVersion?: number };
+    const marker = await live.json() as { releaseId: string; hash: string; publicationMediaVersion?: number; displayHash?: string };
     if (marker.releaseId !== `${row.operation_id}-${row.attempt}` || marker.hash !== row.release_hash) return false;
     if (row.publication_media_json) {
       if (this.env.PUBLICATION_TARGET !== 'migration' || marker.publicationMediaVersion !== publicationMediaVersion) return false;
+      let display: Record<string, string> = {};
+      if (marker.displayHash !== undefined) {
+        if (!hash(marker.displayHash)) return false;
+        const object = await this.env.MEDIA.get('publication-artifacts/v1/blobs/' + marker.displayHash);
+        if (!object || object.size > 2 * 1024 * 1024) return false;
+        const bytes = await readLimited(object.body, object.size);
+        if (await sha256(bytes) !== marker.displayHash) return false;
+        display = JSON.parse(new TextDecoder().decode(bytes));
+        if (!display || typeof display !== 'object' || Array.isArray(display) ||
+            Object.entries(display).some(([id, digest]) => !/^asset_[a-f0-9]{32}$/.test(id) || !hash(digest))) return false;
+      }
+      const refs = JSON.parse(row.publication_media_json) as { id: string; sha256: string }[];
+      const grants = refs.map(({ id, sha256 }) => ({ id, sha256, display: display[id] }));
+      const encodedGrants = JSON.stringify(grants);
+      if (grants.some(grant => grant.display)) {
+        const mismatch = await this.env.DB.prepare(`SELECT 1 FROM json_each(?) AS refs
+          LEFT JOIN media_uploads u ON u.id = refs.value ->> '$.id'
+          WHERE refs.value ->> '$.display' IS NOT NULL AND
+            (json_extract(u.asset_json, '$.original.sha256') IS NOT (refs.value ->> '$.sha256')
+             OR json_extract(u.asset_json, '$.renditions[0].sha256') IS NOT (refs.value ->> '$.display'))
+          LIMIT 1`).bind(encodedGrants).first();
+        if (mismatch) return false;
+      }
       // A verified deployment can only grant the identities from its frozen candidate.
-      await this.env.DB.prepare(`INSERT INTO publication_media (asset_id, sha256, operation_id, attempt)
-        SELECT refs.value ->> '$.id', refs.value ->> '$.sha256', j.operation_id, j.attempt
+      await this.env.DB.prepare(`INSERT INTO publication_media (asset_id, sha256, display_sha256, operation_id, attempt)
+        SELECT refs.value ->> '$.id', refs.value ->> '$.sha256', refs.value ->> '$.display', j.operation_id, j.attempt
         FROM json_each(?) AS refs CROSS JOIN hosted_staging_jobs j
         WHERE j.operation_id = ? AND j.attempt = ? AND j.state = 'activating'
         ON CONFLICT(asset_id) DO NOTHING`)
-        .bind(row.publication_media_json, row.operation_id, row.attempt).run();
+        .bind(encodedGrants, row.operation_id, row.attempt).run();
     }
     await this.env.DB.prepare(`UPDATE hosted_staging_jobs SET state = 'succeeded', deployment_id = ?
       WHERE operation_id = ? AND attempt = ? AND state = 'activating'`).bind(input.deploymentId, row.operation_id, row.attempt).run();

@@ -1,4 +1,4 @@
-import { publicationMediaIndexPath, publicationMediaVersion } from '../../packages/content-schema/publication-media.ts';
+import { mediaIndex, publicationMediaIndexPath, publicationMediaVersion } from '../../packages/content-schema/publication-media.ts';
 import { publicationTarget } from './publication-target.mjs';
 import { manifestReleaseHash, validateStagingManifest } from './staging-manifest.mjs';
 import { execFileSync } from 'node:child_process';
@@ -84,7 +84,7 @@ try {
   if (process.env.PUBLICATION_TARGET === 'migration') {
     const index = join(assembled, publicationMediaIndexPath);
     await mkdir(join(index, '..'), { recursive: true });
-    await writeFile(index, JSON.stringify(Object.fromEntries(publicationMedia.map(asset => [asset.id, asset.sha256]))));
+    await writeFile(index, JSON.stringify(mediaIndex(publicationMedia, manifest.display)));
   }
   await writeNumberedListRedirects(assembled);
   if (redirects.length) {
@@ -95,14 +95,16 @@ try {
   await checkArticlePaths(assembled, articles);
   const releaseId = `${delivery.operationId}-${delivery.attempt}`;
   const releaseHash = manifestReleaseHash(manifest);
+  const displayHash = manifest.display
+    ? createHash('sha256').update(JSON.stringify(manifest.display)).digest('hex') : undefined;
   const { artifactsHash } = await writePublicationState(assembled, {
     releaseId, hash: releaseHash,
-    ...(process.env.PUBLICATION_TARGET === 'migration' ? { publicationMediaVersion, displayVersion: 1 } : {}),
+    ...(process.env.PUBLICATION_TARGET === 'migration' ? { publicationMediaVersion, displayVersion: 1, displayHash } : {}),
   }, code, plan.routes);
   await rm(output, { recursive: true, force: true });
   await rename(assembled, output);
   await rename(assembled + '.publication.json', output + '.publication.json');
-  console.log(JSON.stringify({ releaseId, releaseHash, artifactsHash, output, rendered: plan.rendered, removed: plan.removed }));
+  console.log(JSON.stringify({ releaseId, releaseHash, artifactsHash, displayHash, output, rendered: plan.rendered, removed: plan.removed }));
 } finally {
   if (scratch) await rm(scratch, { recursive: true, force: true });
   await rm(lock, { recursive: true, force: true });

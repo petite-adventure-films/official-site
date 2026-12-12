@@ -109,6 +109,8 @@ try {
       });
       const prepared = JSON.parse(stdout.trim());
       if (prepared.releaseId !== `${c.operationId}-${c.attempt}` || !/^[a-f0-9]{64}$/.test(prepared.releaseHash)) throw new Error('Invalid prepared release');
+      // The coordinator can recover the exact display set from the live marker even after a lost receipt.
+      if (manifest.display) await repository.put('blobs/' + prepared.displayHash, Buffer.from(JSON.stringify(manifest.display)));
       if (artifactMode !== 'legacy') await repository.save(prepared, input, previous);
       console.log(JSON.stringify({ rendered: prepared.rendered.length, removed: prepared.removed.length, artifactMode }));
       return { ...prepared, baseMarker };
@@ -133,7 +135,7 @@ try {
       });
       if (!response.ok) throw new Error('Release marker unavailable');
       const marker = await response.json();
-      if (marker.releaseId !== p.releaseId || marker.hash !== p.releaseHash || marker.artifactsHash !== p.artifactsHash) throw new Error('Release marker mismatch');
+      if (marker.releaseId !== p.releaseId || marker.hash !== p.releaseHash || marker.artifactsHash !== p.artifactsHash || marker.displayHash !== p.displayHash) throw new Error('Release marker mismatch');
       return { versionId:p.versionId, releaseHash:p.releaseHash, deploymentId:latest.id };
     },
     succeed: (c,receipt) => call('succeed', { ...identity(c), ...receipt }),
