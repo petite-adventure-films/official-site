@@ -22,6 +22,8 @@
   "vars": {
     "PUBLICATION_TARGET": "migration",
     "STAGING_HOSTED_PUBLICATION": "true",
+    "MEDIA_ACCOUNT_ID": "53b7ac20e59cefa91e5b88831768a248",
+    "MEDIA_BUCKET_NAME": "paf-cms-migration-media",
   },
   "assets": {
     "directory": "./dist",
