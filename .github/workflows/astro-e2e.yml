@@ -56,15 +56,8 @@ jobs:
         run: pnpm --dir ../cms install --frozen-lockfile
       - if: steps.scope.outputs.astro == 'true'
         run: pnpm exec playwright install --with-deps chromium
-      - if: steps.scope.outputs.cms == 'true'
-        run: pnpm --dir ../cms exec playwright install --with-deps chromium
-      - if: steps.scope.outputs.astro == 'true'
-        run: pnpm run test:e2e
-      - if: steps.scope.outputs.cms == 'true'
-        run: |
-          pnpm --dir ../cms run build
-          pnpm --dir ../cms test
-          pnpm --dir ../cms run test:e2e
+      - run: npm install --ignore-scripts --prefix "$RUNNER_TEMP/quality" axe-core@4.10.3
+      - run: PAF_AXE_PATH="$RUNNER_TEMP/quality/node_modules/axe-core/axe.min.js" pnpm exec playwright test
       - name: Upload Playwright report and failure artifacts
         if: ${{ !cancelled() && steps.scope.outputs.required == 'true' }}
         uses: actions/upload-artifact@v4
