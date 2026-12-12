@@ -22,9 +22,10 @@ test('candidate files are private until activation, then survive receipt retries
     const operationId = crypto.randomUUID(), versionId = crypto.randomUUID();
     const deploymentId = crypto.randomUUID(), releaseHash = 'f'.repeat(64), hash = 'a'.repeat(64);
     const ids = ['a', 'b', 'c'].map(letter => 'asset_' + letter.repeat(32));
+    // The private registration intentionally shares its bytes and R2 key with the public WebP.
     const media = await Promise.all(ids.map(async (id, index) => {
       const extension = index === 1 ? 'pdf' : 'webp';
-      const bytes = new TextEncoder().encode('test original '.repeat(10) + index).buffer;
+      const bytes = new TextEncoder().encode('test original '.repeat(10) + extension).buffer;
       const checksum = await sha256(bytes);
       const storageKey = `originals/${checksum.slice(0, 2)}/${checksum}.${extension}`;
       const mimeType = extension === 'pdf' ? 'application/pdf' : 'image/webp';
@@ -138,6 +139,19 @@ test('candidate files are private until activation, then survive receipt retries
       .toMatchObject({ display_sha256: digest });
     activeIndex = {};
     expect(await (await display()).arrayBuffer()).toEqual(rendition);
+    expect(media[2].storageKey).toBe(media[0].storageKey);
+    expect((await serve(media[2], 'HEAD')).status).toBe(404);
+    const original = media[0];
+    bucket.delete(original.storageKey);
+    expect((await serve(original)).status).toBe(503);
+    bucket.set(original.storageKey, new ArrayBuffer(original.sizeBytes));
+    const corrupt = await serve(original);
+    expect(corrupt.status).toBe(503);
+    expect(corrupt.headers.get('Cache-Control')).toBe('no-store');
+    expect((await corrupt.arrayBuffer()).byteLength).toBe(0);
+    bucket.set(original.storageKey, original.bytes);
+    expect(await (await serve(original)).arrayBuffer()).toEqual(original.bytes);
+    expect((await serve(media[2])).status).toBe(404);
     // A stored-image-only grant must never expose a later rendition.
     sql.prepare('UPDATE publication_media SET display_sha256=NULL WHERE asset_id=?').run(ids[0]);
     expect((await display()).status).toBe(404);

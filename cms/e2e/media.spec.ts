@@ -75,9 +75,27 @@ test('resizes JPEG and transparent PNG before registration and transfer', async 
     await page.getByLabel('登録するファイル').setInputFiles({
       name: type === 'image/jpeg' ? 'photo.jpg' : 'poster.png', mimeType: type, buffer: Buffer.from(source, 'base64'),
     });
+    const registration = page.waitForRequest(r => r.method() === 'POST' && r.url().endsWith('/api/media/uploads'));
     const complete = page.waitForResponse(r => r.url().endsWith('/complete'));
     await page.getByRole('button', { name: '登録', exact: true }).click();
-    expect((await (await complete).json()).original).toMatchObject({ width: 2560, height: 1920, mimeType: 'image/webp' });
+    const input = (await registration).postDataJSON();
+    expect(input).not.toHaveProperty('displayVersion');
+    const asset = await (await complete).json();
+    expect(asset.original).toMatchObject({
+      width: 1280, height: 960, mimeType: 'image/webp', sha256: input.sha256, sizeBytes: input.sizeBytes,
+    });
+    expect(asset.renditions).toEqual([]);
+    if (type === 'image/png') {
+      const alpha = await page.evaluate(async id => {
+        const file = await fetch('/api/media/' + id + '/file');
+        const bitmap = await createImageBitmap(await file.blob());
+        const ctx = document.createElement('canvas').getContext('2d')!;
+        ctx.drawImage(bitmap, 0, 0);
+        bitmap.close();
+        return [ctx.getImageData(5, 5, 1, 1).data[3], ctx.getImageData(80, 80, 1, 1).data[3]];
+      }, asset.id);
+      expect(alpha).toEqual([255, 0]);
+    }
     await page.keyboard.press('Escape');
   }
 });
