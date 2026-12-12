@@ -3,10 +3,10 @@ import { fitImage, prepareImage, animatedPng } from './prepare-image';
 
 afterEach(() => vi.unstubAllGlobals());
 test('fits the long edge without upscaling or rounding a side to zero', () => {
-  expect(fitImage(4032, 3024)).toEqual([2560, 1920]);
-  expect(fitImage(3024, 4032)).toEqual([1920, 2560]);
-  expect(fitImage(1, 2561)).toEqual([1, 2560]);
-  expect(fitImage(2559, 2560)).toEqual([2559, 2560]);
+  expect(fitImage(4032, 3024)).toEqual([1280, 960]);
+  expect(fitImage(3024, 4032)).toEqual([960, 1280]);
+  expect(fitImage(1, 1281)).toEqual([1, 1280]);
+  expect(fitImage(1279, 1280)).toEqual([1279, 1280]);
 });
 test('preserves animations and files that need no conversion', async () => {
   const bytes = new ArrayBuffer(20);
@@ -34,12 +34,12 @@ test('uses the resized WebP, with no JPEG fallback on encoding failure', async (
   const image = new File(['original'], 'test.jpg', { type: 'image/jpeg' });
   const result = await prepareImage(image, encode);
   expect(result).toMatchObject({ name: 'test.webp', type: 'image/webp', size: 3 });
-  expect(encode).toHaveBeenCalledWith(pixels, false);
-  expect(drawImage).toHaveBeenCalledWith(expect.anything(), 0, 0, 2560, 1920);
+  expect(encode).toHaveBeenCalledWith(pixels);
+  expect(drawImage).toHaveBeenCalledWith(expect.anything(), 0, 0, 1280, 960);
   await expect(prepareImage(image, encode)).rejects.toThrow('encode_failed');
   expect(close).toHaveBeenCalledTimes(2);
 });
-test('small PNG is encoded losslessly without enlargement', async () => {
+test('small PNG is encoded without enlargement', async () => {
   const bytes = new ArrayBuffer(20);
   new DataView(bytes).setUint32(12, 0x49444154);
   vi.stubGlobal('createImageBitmap', async () => ({ width: 60, height: 40, close() {} }));
@@ -48,6 +48,6 @@ test('small PNG is encoded losslessly without enlargement', async () => {
   vi.stubGlobal('document', { createElement: () => ({ getContext: () => ({ drawImage, getImageData: () => pixels }) }) });
   const encode = vi.fn().mockResolvedValue(new Uint8Array([1]));
   await prepareImage(new File([bytes], 'test.png', { type: 'image/png' }), encode);
-  expect(encode).toHaveBeenCalledWith(pixels, true);
+  expect(encode).toHaveBeenCalledWith(pixels);
   expect(drawImage).toHaveBeenCalledWith(expect.anything(), 0, 0, 60, 40);
 });

@@ -1,4 +1,4 @@
-const maxEdge = 2560;
+const maxEdge = 1280;
 export function fitImage(width: number, height: number) {
   const scale = Math.min(1, maxEdge / Math.max(width, height));
   return [width, height].map(n => Math.max(1, Math.round(n * scale)));
@@ -16,7 +16,7 @@ export function animatedPng(bytes: ArrayBuffer) {
   throw Error('invalid_png');
 }
 
-async function encodeWebp(pixels: ImageData, lossless: boolean) {
+async function encodeWebp(pixels: ImageData) {
   const worker = new Worker(new URL('./encode-webp.worker.ts', import.meta.url), { type: 'module' });
   let timeout: ReturnType<typeof setTimeout> | undefined;
   try {
@@ -25,7 +25,7 @@ async function encodeWebp(pixels: ImageData, lossless: boolean) {
       timeout = setTimeout(fail, 60_000);
       worker.onerror = worker.onmessageerror = fail;
       worker.onmessage = ({ data }) => data?.length ? resolve(data) : fail();
-      worker.postMessage({ pixels, lossless }, [pixels.data.buffer]);
+      worker.postMessage({ pixels }, [pixels.data.buffer]);
     });
   } finally {
     clearTimeout(timeout);
@@ -50,9 +50,7 @@ export async function prepareImage(file: File, encode = encodeWebp): Promise<Fil
     context.imageSmoothingQuality = 'high';
     context.drawImage(image, 0, 0, canvas.width, canvas.height);
     const pixels = context.getImageData(0, 0, canvas.width, canvas.height);
-    const lossless = file.type === 'image/png' ||
-      (file.type === 'image/webp' && pixels.data.some((v, i) => i % 4 === 3 && v !== 255));
-    const bytes = await encode(pixels, lossless);
+    const bytes = await encode(pixels);
     const name = file.name.replace(/\.[^.]*$/, '').slice(0, 250) + '.webp';
     return new File([bytes], name, { type: 'image/webp' });
   } finally {

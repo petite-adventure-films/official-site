@@ -32,7 +32,7 @@ export function MediaPicker({ kind, close, insert }: { kind: Asset['kind']; clos
       const { prepared, operationId } = pending.current;
       const digest = await crypto.subtle.digest('SHA-256', await prepared.arrayBuffer());
       const sha256 = Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, '0')).join('');
-      const registration = await api<Upload>('/api/media/uploads', { method: 'POST', body: JSON.stringify({ operationId, ...(prepared.type === 'image/webp' ? { displayVersion: 1 } : {}), filename: prepared.name, mimeType: prepared.type, sizeBytes: prepared.size, sha256 }) });
+      const registration = await api<Upload>('/api/media/uploads', { method: 'POST', body: JSON.stringify({ operationId, filename: prepared.name, mimeType: prepared.type, sizeBytes: prepared.size, sha256 }) });
       let asset = registration.asset;
       if (!asset) {
         const result = await fetch(registration.uploadUrl, { method: 'PUT', headers: registration.headers, body: prepared });
