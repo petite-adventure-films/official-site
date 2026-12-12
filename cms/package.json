@@ -8,6 +8,7 @@
   "packageManager": "pnpm@10.28.2",
   "scripts": {
     "test:backup": "node --test scripts/backup/generations.test.mjs",
+    "test:portable": "node --test scripts/backup/portable.test.mjs",
     "dev": "node scripts/dev.mjs",
     "dev:ui": "vite --host 127.0.0.1",
     "dev:api": "wrangler dev --config wrangler.local.jsonc --local --ip 127.0.0.1 --port 8787",
