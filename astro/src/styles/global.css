@@ -63,3 +63,36 @@
 .m2_t {
   margin-top: 1em;
 }
+
+.gallery-indicator {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  flex: none;
+}
+
+.gallery-indicator::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border: 1px solid var(--paf-color-border-default);
+  background: var(--color-gray-100);
+}
+
+.gallery-indicator:is([aria-pressed='true'], [aria-current='true'])::before {
+  background: black;
+  border-color: black;
+}
+
+.tkhd73-pdf {
+  min-width: 24px;
+  min-height: 24px;
+  scroll-margin-top: 9rem;
+}
+
+.gallery-indicator:focus-visible,
+.tkhd73-pdf:focus-visible {
+  outline: var(--paf-focus-width) solid var(--paf-color-focus-ring);
+  outline-offset: 1px;
+}

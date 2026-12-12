@@ -30,3 +30,72 @@ for (const path of ['/four-walling/', '/workshop/', '/films/goodbye_ur/', '/pafs
     await checkSelection(1);
   });
 }
+
+test('gallery targets select the intended slide at their edges', async ({ page }, info) => {
+  if (info.project.name === 'chromium-mobile')
+    await page.setViewportSize({ width: 320, height: 800 });
+  for (const path of [
+    '/four-walling/',
+    '/workshop/',
+    '/films/goodbye_ur/',
+    '/pafshop/goodbye_ur/',
+  ]) {
+    await page.goto(path);
+    const buttons = page.locator('[data-bullet]');
+    expect(await buttons.count()).toBeGreaterThan(1);
+    for (const button of await buttons.all()) {
+      await expect(button).toHaveCSS('width', '24px');
+      await expect(button).toHaveCSS('height', '24px');
+    }
+    const first = buttons.first();
+    const second = buttons.nth(1);
+    await second.click({ position: { x: 1, y: 12 } });
+    await expect(second).toHaveAttribute('aria-pressed', 'true');
+    await first.click({ position: { x: 22, y: 12 } });
+    await expect(first).toHaveAttribute('aria-pressed', 'true');
+    await first.focus();
+    await page.keyboard.press('Tab');
+    await expect(second).toBeFocused();
+    await expect(second).toHaveCSS('outline-style', 'solid');
+    await page.keyboard.press('Enter');
+    await expect(second).toHaveAttribute('aria-pressed', 'true');
+    if (path === '/films/goodbye_ur/') {
+      await buttons
+        .first()
+        .locator('..')
+        .screenshot({ path: info.outputPath('targets.png') });
+    }
+  }
+});
+
+test('73号棟の年表と陳述書のPDFをキーボードで開いて戻れる', async ({ page }, info) => {
+  if (info.project.name === 'chromium-mobile')
+    await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto('/takahatadai73/');
+  await page.locator('details:has(a[data-pdf-viewer])').evaluateAll((items) => {
+    for (const item of items) item.setAttribute('open', '');
+  });
+  const links = page.locator('a[data-pdf-viewer]');
+  expect(await links.count()).toBeGreaterThan(3);
+  const small = await links.evaluateAll((items) =>
+    items
+      .filter((item) => {
+        const box = item.getBoundingClientRect();
+        return box.width < 24 || box.height < 24;
+      })
+      .map((item) => item.textContent),
+  );
+  expect(small).toEqual([]);
+  for (const link of [page.locator('details a[data-pdf-viewer]').first(), links.last()]) {
+    await link.focus();
+    await page.keyboard.press('Enter');
+    const dialog = page.getByRole('dialog');
+    await expect(dialog).toHaveAccessibleName(
+      (await link.getAttribute('data-pdf-viewer-title')) + 'のPDF',
+    );
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeHidden();
+    await expect(link).toBeFocused();
+    await expect(link).toHaveCSS('outline-style', 'solid');
+  }
+});
