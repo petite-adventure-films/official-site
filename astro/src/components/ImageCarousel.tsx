@@ -144,7 +144,7 @@ export default function ImageCarousel({
               type="button"
               aria-label={`画像${String(index + 1)}`}
               aria-current={index === currentIndex ? 'true' : undefined}
-              className="gallery-indicator"
+              data-bullet={index}
               onClick={() => {
                 goTo(index);
               }}

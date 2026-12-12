@@ -49,7 +49,10 @@ test('gallery targets select the intended slide at their edges', async ({ page }
     }
     const first = buttons.first();
     const second = buttons.nth(1);
-    await second.click({ position: { x: 1, y: 12 } });
+    expect(await second.evaluate((el) => getComputedStyle(el, '::before').width)).toBe('8px');
+    const edge = { position: { x: 1, y: 12 } };
+    if (info.project.name === 'chromium-mobile') await second.tap(edge);
+    else await second.click(edge);
     await expect(second).toHaveAttribute('aria-pressed', 'true');
     await first.click({ position: { x: 22, y: 12 } });
     await expect(first).toHaveAttribute('aria-pressed', 'true');
@@ -72,9 +75,8 @@ test('73号棟の年表と陳述書のPDFをキーボードで開いて戻れる
   if (info.project.name === 'chromium-mobile')
     await page.setViewportSize({ width: 320, height: 800 });
   await page.goto('/takahatadai73/');
-  await page.locator('details:has(a[data-pdf-viewer])').evaluateAll((items) => {
-    for (const item of items) item.setAttribute('open', '');
-  });
+  await page.locator('[data-tkhd73-toggle-timeline]').click();
+  await expect(page.locator('[data-tkhd73-timeline-detail]:not([open])')).toHaveCount(0);
   const links = page.locator('a[data-pdf-viewer]');
   expect(await links.count()).toBeGreaterThan(3);
   const small = await links.evaluateAll((items) =>
@@ -90,9 +92,9 @@ test('73号棟の年表と陳述書のPDFをキーボードで開いて戻れる
     await link.focus();
     await page.keyboard.press('Enter');
     const dialog = page.getByRole('dialog');
-    await expect(dialog).toHaveAccessibleName(
-      (await link.getAttribute('data-pdf-viewer-title')) + 'のPDF',
-    );
+    const title = await link.getAttribute('data-pdf-viewer-title');
+    if (!title) throw new Error('Missing PDF title');
+    await expect(dialog).toHaveAccessibleName(title + 'のPDF');
     await page.keyboard.press('Escape');
     await expect(dialog).toBeHidden();
     await expect(link).toBeFocused();

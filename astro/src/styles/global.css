@@ -64,7 +64,7 @@
   margin-top: 1em;
 }
 
-.gallery-indicator {
+button[data-bullet] {
   display: grid;
   place-items: center;
   width: 24px;
@@ -72,7 +72,7 @@
   flex: none;
 }
 
-.gallery-indicator::before {
+button[data-bullet]::before {
   content: '';
   width: 8px;
   height: 8px;
@@ -80,19 +80,19 @@
   background: var(--color-gray-100);
 }
 
-.gallery-indicator:is([aria-pressed='true'], [aria-current='true'])::before {
+button[data-bullet]:is([aria-pressed='true'], [aria-current='true'])::before {
   background: black;
   border-color: black;
 }
 
-.tkhd73-pdf {
+a[data-pdf-viewer] {
   min-width: 24px;
   min-height: 24px;
   scroll-margin-top: 9rem;
 }
 
-.gallery-indicator:focus-visible,
-.tkhd73-pdf:focus-visible {
+button[data-bullet]:focus-visible,
+a[data-pdf-viewer]:focus-visible {
   outline: var(--paf-focus-width) solid var(--paf-color-focus-ring);
   outline-offset: 1px;
 }
