@@ -1,0 +1,3649 @@
+{
+  "base": "7d556e270085be58c7b609402fe076678a47f7df",
+  "tested": "b87e326cf",
+  "run": "https://github.com/petite-adventure-films/official-site/actions/runs/49101790952",
+  "records": {
+    "PAF-REFLOW": [
+      {
+        "path": "/",
+        "mode": "spacing",
+        "project": "firefox-desktop",
+        "viewport": 1280,
+        "height": 1991,
+        "overflowing": [],
+        "scroll": 1280,
+        "clipped": []
+      },
+      {
+        "path": "/",
+        "mode": "text-size",
+        "project": "firefox-desktop",
+        "viewport": 1280,
+        "height": 3708,
+        "overflowing": [],
+        "scroll": 1280,
+        "clipped": []
+      },
+      {
+        "path": "/news/",
+        "mode": "spacing",
+        "project": "firefox-desktop",
+        "viewport": 1280,
+        "height": 11553,
+        "overflowing": [],
+        "scroll": 1280,
+        "clipped": []
+      },
+      {
+        "path": "/news/",
+        "mode": "text-size",
+        "project": "firefox-desktop",
+        "viewport": 1280,
+        "height": 22844,
+        "overflowing": [],
+        "scroll": 1280,
+        "clipped": []
+      },
+      {
+        "path": "/events/",
+        "mode": "spacing",
+        "project": "firefox-desktop",
+        "viewport": 1280,
+        "height": 1024,
+        "overflowing": [],
+        "scroll": 1280,
+        "clipped": []
+      },
+      {
+        "path": "/events/",
+        "mode": "text-size",
+        "project": "firefox-desktop",
+        "viewport": 1280,
+        "height": 1672,
+        "overflowing": [],
+        "scroll": 1280,
+        "clipped": []
+      },
+      {
+        "path": "/blog/",
+        "mode": "spacing",
+        "project": "firefox-desktop",
+        "viewport": 1280,
+        "height": 2422,
+        "overflowing": [],
+        "scroll": 1280,
+        "clipped": []
+      },
+      {
+        "path": "/blog/",
+        "mode": "text-size",
+        "project": "firefox-desktop",
+        "viewport": 1280,
+        "height": 4248,
+        "overflowing": [],
+        "scroll": 1280,
+        "clipped": []
+      },
+      {
+        "path": "/media/",
+        "mode": "spacing",
+        "project": "firefox-desktop",
+        "viewport": 1280,
+        "height": 3664,
+        "overflowing": [],
+        "scroll": 1280,
+        "clipped": []
+      },
+      {
+        "path": "/media/",
+        "mode": "text-size",
+        "project": "firefox-desktop",
+        "viewport": 1280,
+        "height": 6348,
+        "overflowing": [],
+        "scroll": 1280,
+        "clipped": []
+      },
+      {
+        "path": "/channel/",
+        "mode": "spacing",
+        "project": "firefox-desktop",
+        "viewport": 1280,
+        "height": 3272,
+        "overflowing": [],
+        "scroll": 1280,
+        "clipped": []
+      },
+      {
+        "path": "/channel/",
+        "mode": "text-size",
+        "project": "firefox-desktop",
+        "viewport": 1280,
+        "height": 5490,
+        "overflowing": [],
+        "scroll": 1280,
+        "clipped": []
+      },
+      {
+        "path": "/films/goodbye_ur/",
+        "mode": "spacing",
+        "project": "firefox-desktop",
+        "viewport": 1280,
+        "height": 5338,
+        "overflowing": [],
+        "scroll": 1280,
+        "clipped": []
+      },
+      {
+        "path": "/films/goodbye_ur/",
+        "mode": "text-size",
+        "project": "firefox-desktop",
+        "viewport": 1280,
+        "height": 10010,
+        "overflowing": [],
+        "scroll": 1280,
+        "clipped": []
+      },
+      {
+        "path": "/workshop/",
+        "mode": "spacing",
+        "project": "firefox-desktop",
+        "viewport": 1280,
+        "height": 3832,
+        "overflowing": [],
+        "scroll": 1280,
+        "clipped": []
+      },
+      {
+        "path": "/workshop/",
+        "mode": "text-size",
+        "project": "firefox-desktop",
+        "viewport": 1280,
+        "height": 7347,
+        "overflowing": [],
+        "scroll": 1280,
+        "clipped": []
+      },
+      {
+        "path": "/four-walling/",
+        "mode": "spacing",
+        "project": "firefox-desktop",
+        "viewport": 1280,
+        "height": 3062,
+        "overflowing": [],
+        "scroll": 1280,
+        "clipped": []
+      },
+      {
+        "path": "/four-walling/",
+        "mode": "text-size",
+        "project": "firefox-desktop",
+        "viewport": 1280,
+        "height": 5655,
+        "overflowing": [],
+        "scroll": 1280,
+        "clipped": []
+      },
+      {
+        "path": "/takahatadai73/",
+        "mode": "spacing",
+        "project": "firefox-desktop",
+        "viewport": 1280,
+        "height": 21586,
+        "overflowing": [],
+        "scroll": 1280,
+        "clipped": []
+      },
+      {
+        "path": "/takahatadai73/",
+        "mode": "text-size",
+        "project": "firefox-desktop",
+        "viewport": 1280,
+        "height": 40029,
+        "overflowing": [
+          {
+            "tag": "UL",
+            "class": "border-tkhd73-ur mt-4 flex flex-col gap-8 border-l p-4 sm:absolute sm:top-0 sm:-right-56 sm:mt-0 sm:h-full sm:w-56",
+            "text": "1955年日本住宅公団大都市圏の深刻な住宅不足解消のために設立1981年住宅・都市整備公団全国各地に団地建設ニュータウン"
+          },
+          {
+            "tag": "LI",
+            "class": "relative",
+            "text": "1955年日本住宅公団大都市圏の深刻な住宅不足解消のために設立"
+          },
+          {
+            "tag": "SPAN",
+            "class": "text-tkhd73-ur block font-bold",
+            "text": "1955年"
+          },
+          {
+            "tag": "P",
+            "class": "flex",
+            "text": "日本住宅公団"
+          },
+          {
+            "tag": "P",
+            "class": "mt-2",
+            "text": "大都市圏の深刻な住宅不足解消のために設立"
+          },
+          {
+            "tag": "LI",
+            "class": "relative",
+            "text": "1981年住宅・都市整備公団全国各地に団地建設ニュータウンの計画や建設都市再開発事業"
+          },
+          {
+            "tag": "SPAN",
+            "class": "text-tkhd73-ur block font-bold",
+            "text": "1981年"
+          },
+          {
+            "tag": "P",
+            "class": "flex",
+            "text": "住宅・都市整備公団"
+          },
+          {
+            "tag": "P",
+            "class": "mt-2",
+            "text": "全国各地に団地建設ニュータウンの計画や建設都市再開発事業"
+          },
+          {
+            "tag": "LI",
+            "class": "relative",
+            "text": "1991年都市基盤整備公団高幡台団地73号棟耐震改修を検討"
+          }
+        ],
+        "scroll": 1344,
+        "clipped": []
+      },
+      {
+        "path": "/pafshop/",
+        "mode": "spacing",
+        "project": "firefox-desktop",
+        "viewport": 1280,
+        "height": 5562,
+        "overflowing": [],
+        "scroll": 1280,
+        "clipped": []
+      },
+      {
+        "path": "/pafshop/",
+        "mode": "text-size",
+        "project": "firefox-desktop",
+        "viewport": 1280,
+        "height": 10766,
+        "overflowing": [],
+        "scroll": 1280,
+        "clipped": []
+      },
+      {
+        "path": "/pafshop/goodbye_ur/",
+        "mode": "spacing",
+        "project": "firefox-desktop",
+        "viewport": 1280,
+        "height": 2141,
+        "overflowing": [],
+        "scroll": 1280,
+        "clipped": []
+      },
+      {
+        "path": "/pafshop/goodbye_ur/",
+        "mode": "text-size",
+        "project": "firefox-desktop",
+        "viewport": 1280,
+        "height": 4013,
+        "overflowing": [],
+        "scroll": 1280,
+        "clipped": []
+      },
+      {
+        "path": "/pafshop/my_indian_diary/",
+        "mode": "spacing",
+        "project": "firefox-desktop",
+        "viewport": 1280,
+        "height": 2394,
+        "overflowing": [],
+        "scroll": 1280,
+        "clipped": []
+      },
+      {
+        "path": "/pafshop/my_indian_diary/",
+        "mode": "text-size",
+        "project": "firefox-desktop",
+        "viewport": 1280,
+        "height": 4399,
+        "overflowing": [],
+        "scroll": 1280,
+        "clipped": []
+      },
+      {
+        "path": "/pafshop/cart/",
+        "mode": "spacing",
+        "project": "firefox-desktop",
+        "viewport": 1280,
+        "height": 900,
+        "overflowing": [],
+        "scroll": 1280,
+        "clipped": []
+      },
+      {
+        "path": "/pafshop/cart/",
+        "mode": "text-size",
+        "project": "firefox-desktop",
+        "viewport": 1280,
+        "height": 1144,
+        "overflowing": [],
+        "scroll": 1280,
+        "clipped": []
+      },
+      {
+        "path": "/contact/",
+        "mode": "spacing",
+        "project": "firefox-desktop",
+        "viewport": 1280,
+        "height": 988,
+        "overflowing": [],
+        "scroll": 1280,
+        "clipped": []
+      },
+      {
+        "path": "/contact/",
+        "mode": "text-size",
+        "project": "firefox-desktop",
+        "viewport": 1280,
+        "height": 1816,
+        "overflowing": [],
+        "scroll": 1280,
+        "clipped": []
+      },
+      {
+        "path": "/",
+        "mode": "spacing",
+        "project": "firefox-mobile",
+        "viewport": 320,
+        "height": 2254,
+        "overflowing": [],
+        "scroll": 320,
+        "clipped": []
+      },
+      {
+        "path": "/",
+        "mode": "text-size",
+        "project": "firefox-mobile",
+        "viewport": 320,
+        "height": 4114,
+        "overflowing": [
+          {
+            "tag": "SECTION",
+            "class": "text-center",
+            "text": "背景動画を再生メインストリームのメディアでは取り上げられにくい課題を、マスメディアとはまったく異なる視点と手法で、大胆か"
+          },
+          {
+            "tag": "svg",
+            "class": {},
+            "text": ""
+          },
+          {
+            "tag": "DIV",
+            "class": "home-hero-mask relative mx-auto aspect-16/11 w-80 max-w-full overflow-hidden bg-black",
+            "text": ""
+          },
+          {
+            "tag": "BUTTON",
+            "class": "paf-outline-control mt-paf-8",
+            "text": "背景動画を再生"
+          },
+          {
+            "tag": "P",
+            "class": "mx-auto mt-4 max-w-80",
+            "text": "メインストリームのメディアでは取り上げられにくい課題を、マスメディアとはまったく異なる視点と手法で、大胆かつユニークに映"
+          },
+          {
+            "tag": "BUTTON",
+            "class": "link-text mx-auto mt-8 block text-xs",
+            "text": "オープニング映像の全編を見る（1:15）▶️"
+          },
+          {
+            "tag": "NAV",
+            "class": "mt-8 flex flex-wrap justify-center gap-2",
+            "text": "📢 上映会・イベント🎬 映画😀 監督プロフィール📺 チャンネル⭐ メディア紹介🍿 自主上映について📹 映像制"
+          },
+          {
+            "tag": "A",
+            "class": "inline-flex items-center gap-2 px-6 py-4 text-base font-medium border border-black text-white bg-blue-600 sm:hover:bg-gray-100 sm:hover:border-blue-600 sm:hover:text-blue-600",
+            "text": "📢 上映会・イベント"
+          },
+          {
+            "tag": "SPAN",
+            "class": "",
+            "text": "📢 上映会・イベント"
+          },
+          {
+            "tag": "A",
+            "class": "inline-flex items-center gap-2 px-6 py-4 text-base font-medium border border-black text-white bg-blue-600 sm:hover:bg-gray-100 sm:hover:border-blue-600 sm:hover:text-blue-600",
+            "text": "🎬 映画"
+          }
+        ],
+        "scroll": 640,
+        "clipped": []
+      },
+      {
+        "path": "/news/",
+        "mode": "spacing",
+        "project": "firefox-mobile",
+        "viewport": 320,
+        "height": 9800,
+        "overflowing": [],
+        "scroll": 320,
+        "clipped": []
+      },
+      {
+        "path": "/news/",
+        "mode": "text-size",
+        "project": "firefox-mobile",
+        "viewport": 320,
+        "height": 18702,
+        "overflowing": [
+          {
+            "tag": "HEADER",
+            "class": "",
+            "text": "{\"@context\":\"https://schema.org\",\"@type\":\"BreadcrumbList\",\"i"
+          },
+          {
+            "tag": "NAV",
+            "class": "mb-2",
+            "text": "HOME"
+          },
+          {
+            "tag": "UL",
+            "class": "flex flex-wrap gap-1 text-xs text-gray-500 [&_li]:flex [&_li]:items-center [&_li]:gap-1",
+            "text": "HOME"
+          },
+          {
+            "tag": "H2",
+            "class": "text-xl font-bold",
+            "text": "お知らせ"
+          },
+          {
+            "tag": "DIV",
+            "class": "mt-8",
+            "text": "{\"@context\":\"https://schema.org\",\"@graph\":[{\"@type\":\"NewsArt"
+          },
+          {
+            "tag": "UL",
+            "class": "[&>li:not(:first-child)]:mt-8",
+            "text": "2026年10月24日より全8回の映像ワークショップを開講します、受講者募集中！東京都立川市の「市民の学習・活動・交流セ"
+          },
+          {
+            "tag": "LI",
+            "class": "",
+            "text": "2026年10月24日より全8回の映像ワークショップを開講します、受講者募集中！東京都立川市の「市民の学習・活動・交流セ"
+          },
+          {
+            "tag": "ARTICLE",
+            "class": "",
+            "text": "2026年10月24日より全8回の映像ワークショップを開講します、受講者募集中！東京都立川市の「市民の学習・活動・交流セ"
+          },
+          {
+            "tag": "H3",
+            "class": "text-base font-bold",
+            "text": "2026年10月24日より全8回の映像ワークショップを開講します、受講者募集中！"
+          },
+          {
+            "tag": "DIV",
+            "class": "mt-2 link-text-children [&_iframe]:h-full [&_iframe]:w-full [&_img]:mt-2 [&_img]:border [&_img]:border-black [&_p:has(iframe)]:aspect-video",
+            "text": "東京都立川市の「市民の学習・活動・交流センターシビル」にて、2026年10月24日（土）より、隔週土曜日午後、全8回の映"
+          }
+        ],
+        "scroll": 640,
+        "clipped": []
+      },
+      {
+        "path": "/events/",
+        "mode": "spacing",
+        "project": "firefox-mobile",
+        "viewport": 320,
+        "height": 1340,
+        "overflowing": [],
+        "scroll": 320,
+        "clipped": []
+      },
+      {
+        "path": "/events/",
+        "mode": "text-size",
+        "project": "firefox-mobile",
+        "viewport": 320,
+        "height": 2068,
+        "overflowing": [
+          {
+            "tag": "HEADER",
+            "class": "",
+            "text": "{\"@context\":\"https://schema.org\",\"@type\":\"BreadcrumbList\",\"i"
+          },
+          {
+            "tag": "NAV",
+            "class": "mb-2",
+            "text": "HOME"
+          },
+          {
+            "tag": "UL",
+            "class": "flex flex-wrap gap-1 text-xs text-gray-500 [&_li]:flex [&_li]:items-center [&_li]:gap-1",
+            "text": "HOME"
+          },
+          {
+            "tag": "H2",
+            "class": "text-xl font-bold",
+            "text": "イベント・上映会"
+          },
+          {
+            "tag": "DIV",
+            "class": "mt-8",
+            "text": "最新202645610111220271ワークショップ#234【映像ワークショップ開講！】あなたもできる！～3分間映像講"
+          },
+          {
+            "tag": "DIV",
+            "class": "events-tabs",
+            "text": "最新202645610111220271ワークショップ#234【映像ワークショップ開講！】あなたもできる！～3分間映像講"
+          },
+          {
+            "tag": "DIV",
+            "class": "flex flex-wrap gap-2",
+            "text": "最新202645610111220271"
+          },
+          {
+            "tag": "DIV",
+            "class": "flex items-center gap-2",
+            "text": "2026456101112"
+          },
+          {
+            "tag": "BUTTON",
+            "class": "block border border-black px-2 py-1 sm:hover:bg-gray-100",
+            "text": "10"
+          },
+          {
+            "tag": "BUTTON",
+            "class": "block border border-black px-2 py-1 sm:hover:bg-gray-100",
+            "text": "11"
+          }
+        ],
+        "scroll": 640,
+        "clipped": []
+      },
+      {
+        "path": "/blog/",
+        "mode": "spacing",
+        "project": "firefox-mobile",
+        "viewport": 320,
+        "height": 2879,
+        "overflowing": [],
+        "scroll": 320,
+        "clipped": []
+      },
+      {
+        "path": "/blog/",
+        "mode": "text-size",
+        "project": "firefox-mobile",
+        "viewport": 320,
+        "height": 4984,
+        "overflowing": [
+          {
+            "tag": "HEADER",
+            "class": "",
+            "text": "{\"@context\":\"https://schema.org\",\"@type\":\"BreadcrumbList\",\"i"
+          },
+          {
+            "tag": "NAV",
+            "class": "mb-2",
+            "text": "HOME"
+          },
+          {
+            "tag": "UL",
+            "class": "flex flex-wrap gap-1 text-xs text-gray-500 [&_li]:flex [&_li]:items-center [&_li]:gap-1",
+            "text": "HOME"
+          },
+          {
+            "tag": "H2",
+            "class": "text-xl font-bold",
+            "text": "BLOG"
+          },
+          {
+            "tag": "DIV",
+            "class": "mt-8",
+            "text": "全記事⭐️ おすすめ記事"
+          },
+          {
+            "tag": "UL",
+            "class": "flex",
+            "text": "全記事⭐️ おすすめ記事"
+          },
+          {
+            "tag": "LI",
+            "class": "border-x border-t border-black",
+            "text": "⭐️ おすすめ記事"
+          },
+          {
+            "tag": "A",
+            "class": "block bg-gray-100 p-2 sm:hover:bg-white",
+            "text": "⭐️ おすすめ記事"
+          },
+          {
+            "tag": "DIV",
+            "class": "mt-8",
+            "text": "【お申し込み受付中！】2026年シビル市民講座「あなたもできる！ 3分間映像講座」#雑木林コラム2026/07/02ブラ"
+          },
+          {
+            "tag": "UL",
+            "class": "gap-paf-16 grid grid-cols-1",
+            "text": "【お申し込み受付中！】2026年シビル市民講座「あなたもできる！ 3分間映像講座」#雑木林コラム2026/07/02ブラ"
+          }
+        ],
+        "scroll": 640,
+        "clipped": []
+      },
+      {
+        "path": "/media/",
+        "mode": "spacing",
+        "project": "firefox-mobile",
+        "viewport": 320,
+        "height": 4808,
+        "overflowing": [],
+        "scroll": 320,
+        "clipped": []
+      },
+      {
+        "path": "/media/",
+        "mode": "text-size",
+        "project": "firefox-mobile",
+        "viewport": 320,
+        "height": 7892,
+        "overflowing": [
+          {
+            "tag": "HEADER",
+            "class": "",
+            "text": "{\"@context\":\"https://schema.org\",\"@type\":\"BreadcrumbList\",\"i"
+          },
+          {
+            "tag": "NAV",
+            "class": "mb-2",
+            "text": "HOME"
+          },
+          {
+            "tag": "UL",
+            "class": "flex flex-wrap gap-1 text-xs text-gray-500 [&_li]:flex [&_li]:items-center [&_li]:gap-1",
+            "text": "HOME"
+          },
+          {
+            "tag": "H2",
+            "class": "text-xl font-bold",
+            "text": "メディア紹介"
+          },
+          {
+            "tag": "DIV",
+            "class": "mt-8",
+            "text": "さようならUR日野・高幡台元住民「教訓引き継いで」 タワマンへの建て替え問題が出ている高島平で映画上映東京新聞（多摩武蔵"
+          },
+          {
+            "tag": "UL",
+            "class": "gap-paf-16 grid grid-cols-1",
+            "text": "さようならUR日野・高幡台元住民「教訓引き継いで」 タワマンへの建て替え問題が出ている高島平で映画上映東京新聞（多摩武蔵"
+          },
+          {
+            "tag": "LI",
+            "class": "",
+            "text": "さようならUR日野・高幡台元住民「教訓引き継いで」 タワマンへの建て替え問題が出ている高島平で映画上映東京新聞（多摩武蔵"
+          },
+          {
+            "tag": "A",
+            "class": "relative block border border-black sm:hover:bg-gray-100",
+            "text": "さようならUR日野・高幡台元住民「教訓引き継いで」 タワマンへの建て替え問題が出ている高島平で映画上映東京新聞（多摩武蔵"
+          },
+          {
+            "tag": "DIV",
+            "class": "p-4",
+            "text": "さようならUR日野・高幡台元住民「教訓引き継いで」 タワマンへの建て替え問題が出ている高島平で映画上映東京新聞（多摩武蔵"
+          },
+          {
+            "tag": "DIV",
+            "class": "mb-1 flex flex-wrap gap-2",
+            "text": "さようならUR"
+          }
+        ],
+        "scroll": 640,
+        "clipped": []
+      },
+      {
+        "path": "/channel/",
+        "mode": "spacing",
+        "project": "firefox-mobile",
+        "viewport": 320,
+        "height": 3999,
+        "overflowing": [],
+        "scroll": 320,
+        "clipped": []
+      },
+      {
+        "path": "/channel/",
+        "mode": "text-size",
+        "project": "firefox-mobile",
+        "viewport": 320,
+        "height": 6685,
+        "overflowing": [
+          {
+            "tag": "HEADER",
+            "class": "",
+            "text": "{\"@context\":\"https://schema.org\",\"@type\":\"BreadcrumbList\",\"i"
+          },
+          {
+            "tag": "NAV",
+            "class": "mb-2",
+            "text": "HOME"
+          },
+          {
+            "tag": "UL",
+            "class": "flex flex-wrap gap-1 text-xs text-gray-500 [&_li]:flex [&_li]:items-center [&_li]:gap-1",
+            "text": "HOME"
+          },
+          {
+            "tag": "H2",
+            "class": "text-xl font-bold",
+            "text": "チャンネル"
+          },
+          {
+            "tag": "DIV",
+            "class": "mt-8",
+            "text": "これまでにYouTubeで公開した映像の中から、厳選した動画をご紹介します。プチ・アドベンチャー・フィルムズのYouTu"
+          },
+          {
+            "tag": "P",
+            "class": "",
+            "text": "これまでにYouTubeで公開した映像の中から、厳選した動画をご紹介します。プチ・アドベンチャー・フィルムズのYouTu"
+          },
+          {
+            "tag": "BR",
+            "class": "",
+            "text": ""
+          },
+          {
+            "tag": "A",
+            "class": "link-text inline-flex items-center",
+            "text": "こちら"
+          },
+          {
+            "tag": "DIV",
+            "class": "mt-8",
+            "text": "治安維持法施行100年の節目に…　平山知子さん講演「私の父は治安維持法で弾圧された」日本202562:32令和の百姓一揆"
+          },
+          {
+            "tag": "UL",
+            "class": "gap-paf-16 grid grid-cols-1",
+            "text": "治安維持法施行100年の節目に…　平山知子さん講演「私の父は治安維持法で弾圧された」日本202562:32令和の百姓一揆"
+          }
+        ],
+        "scroll": 640,
+        "clipped": []
+      },
+      {
+        "path": "/films/goodbye_ur/",
+        "mode": "spacing",
+        "project": "firefox-mobile",
+        "viewport": 320,
+        "height": 5599,
+        "overflowing": [],
+        "scroll": 320,
+        "clipped": []
+      },
+      {
+        "path": "/films/goodbye_ur/",
+        "mode": "text-size",
+        "project": "firefox-mobile",
+        "viewport": 320,
+        "height": 10496,
+        "overflowing": [
+          {
+            "tag": "HEADER",
+            "class": "",
+            "text": "{\"@context\":\"https://schema.org\",\"@type\":\"BreadcrumbList\",\"i"
+          },
+          {
+            "tag": "NAV",
+            "class": "mb-2",
+            "text": "HOME映画"
+          },
+          {
+            "tag": "UL",
+            "class": "flex flex-wrap gap-1 text-xs text-gray-500 [&_li]:flex [&_li]:items-center [&_li]:gap-1",
+            "text": "HOME映画"
+          },
+          {
+            "tag": "H2",
+            "class": "text-xl font-bold",
+            "text": "さようならUR"
+          },
+          {
+            "tag": "DIV",
+            "class": "mt-8",
+            "text": "{\"@context\":\"https://schema.org\",\"@type\":\"Movie\",\"@id\":\"http"
+          },
+          {
+            "tag": "DIV",
+            "class": "mb-8",
+            "text": ""
+          },
+          {
+            "tag": "IMG",
+            "class": "w-full border border-black",
+            "text": ""
+          },
+          {
+            "tag": "P",
+            "class": "mb-2 text-xl text-purple-600",
+            "text": "山形国際ドキュメンタリー映画祭2011第1回スカパー！IDEHA賞受賞作品"
+          },
+          {
+            "tag": "P",
+            "class": "text-xl",
+            "text": "耐震問題で揺れるUR（旧住宅公団）の団地生活基盤の住居が足元から揺らぐ…"
+          },
+          {
+            "tag": "UL",
+            "class": "mt-2 flex flex-wrap gap-x-2 [&>li:not(:first-child)]:before:content-['/']",
+            "text": "ドキュメンタリー日本201173分"
+          }
+        ],
+        "scroll": 640,
+        "clipped": []
+      },
+      {
+        "path": "/workshop/",
+        "mode": "spacing",
+        "project": "firefox-mobile",
+        "viewport": 320,
+        "height": 4711,
+        "overflowing": [],
+        "scroll": 320,
+        "clipped": []
+      },
+      {
+        "path": "/workshop/",
+        "mode": "text-size",
+        "project": "firefox-mobile",
+        "viewport": 320,
+        "height": 8699,
+        "overflowing": [
+          {
+            "tag": "HEADER",
+            "class": "",
+            "text": "{\"@context\":\"https://schema.org\",\"@type\":\"BreadcrumbList\",\"i"
+          },
+          {
+            "tag": "NAV",
+            "class": "mb-2",
+            "text": "HOME"
+          },
+          {
+            "tag": "UL",
+            "class": "flex flex-wrap gap-1 text-xs text-gray-500 [&_li]:flex [&_li]:items-center [&_li]:gap-1",
+            "text": "HOME"
+          },
+          {
+            "tag": "H2",
+            "class": "text-xl font-bold",
+            "text": "映像制作を学びませんか？"
+          },
+          {
+            "tag": "DIV",
+            "class": "mt-8",
+            "text": "ビデオカメラが小型化し、値段も手ごろとなり、スマホでも簡単に動画が撮影できる時代になりました。それに伴い、「映像制作に興"
+          },
+          {
+            "tag": "P",
+            "class": "",
+            "text": "ビデオカメラが小型化し、値段も手ごろとなり、スマホでも簡単に動画が撮影できる時代になりました。それに伴い、「映像制作に興"
+          },
+          {
+            "tag": "P",
+            "class": "mt-2",
+            "text": "プチ・アドベンチャー・フィルムズでは、初心者～中級者を対象に、ニーズに合わせた映像ワークショップを承っております。ご興味"
+          },
+          {
+            "tag": "A",
+            "class": "link-text",
+            "text": "お問い合わせ"
+          },
+          {
+            "tag": "DIV",
+            "class": "gallery-widget mt-4",
+            "text": "←→"
+          },
+          {
+            "tag": "DIV",
+            "class": "relative border border-black",
+            "text": "←→"
+          }
+        ],
+        "scroll": 640,
+        "clipped": []
+      },
+      {
+        "path": "/four-walling/",
+        "mode": "spacing",
+        "project": "firefox-mobile",
+        "viewport": 320,
+        "height": 4904,
+        "overflowing": [],
+        "scroll": 320,
+        "clipped": []
+      },
+      {
+        "path": "/four-walling/",
+        "mode": "text-size",
+        "project": "firefox-mobile",
+        "viewport": 320,
+        "height": 9093,
+        "overflowing": [
+          {
+            "tag": "HEADER",
+            "class": "",
+            "text": "{\"@context\":\"https://schema.org\",\"@type\":\"BreadcrumbList\",\"i"
+          },
+          {
+            "tag": "NAV",
+            "class": "mb-2",
+            "text": "HOME"
+          },
+          {
+            "tag": "UL",
+            "class": "flex flex-wrap gap-1 text-xs text-gray-500 [&_li]:flex [&_li]:items-center [&_li]:gap-1",
+            "text": "HOME"
+          },
+          {
+            "tag": "H2",
+            "class": "text-xl font-bold",
+            "text": "自主上映について"
+          },
+          {
+            "tag": "DIV",
+            "class": "mt-8",
+            "text": "自主上映会サポーター募集！お住まいの地域、学校、グループで、映画を上映しませんか？←→document.querySel"
+          },
+          {
+            "tag": "P",
+            "class": "",
+            "text": "自主上映会サポーター募集！お住まいの地域、学校、グループで、映画を上映しませんか？"
+          },
+          {
+            "tag": "BR",
+            "class": "",
+            "text": ""
+          },
+          {
+            "tag": "DIV",
+            "class": "gallery-widget mt-4",
+            "text": "←→"
+          },
+          {
+            "tag": "DIV",
+            "class": "relative border border-black",
+            "text": "←→"
+          },
+          {
+            "tag": "DIV",
+            "class": "relative opacity-100 transition-opacity duration-300",
+            "text": ""
+          }
+        ],
+        "scroll": 640,
+        "clipped": []
+      },
+      {
+        "path": "/takahatadai73/",
+        "mode": "spacing",
+        "project": "firefox-mobile",
+        "viewport": 320,
+        "height": 25252,
+        "overflowing": [],
+        "scroll": 320,
+        "clipped": []
+      },
+      {
+        "path": "/takahatadai73/",
+        "mode": "text-size",
+        "project": "firefox-mobile",
+        "viewport": 320,
+        "height": 46511,
+        "overflowing": [
+          {
+            "tag": "DIV",
+            "class": "mt-8",
+            "text": "復刻版公開に寄せて映画『さようならUR』の主人公でもある、「高幡台団地73号棟に住み続けたい住民の会」。2013年に立ち"
+          },
+          {
+            "tag": "SECTION",
+            "class": "bg-white/25 p-8",
+            "text": "復刻版公開に寄せて映画『さようならUR』の主人公でもある、「高幡台団地73号棟に住み続けたい住民の会」。2013年に立ち"
+          },
+          {
+            "tag": "H2",
+            "class": "text-center text-base font-bold",
+            "text": "復刻版公開に寄せて"
+          },
+          {
+            "tag": "P",
+            "class": "pt-8",
+            "text": "映画『さようならUR』の主人公でもある、「高幡台団地73号棟に住み続けたい住民の会」。2013年に立ち退き裁判をたたかっ"
+          },
+          {
+            "tag": "BR",
+            "class": "",
+            "text": ""
+          },
+          {
+            "tag": "P",
+            "class": "pt-4 text-right text-xs",
+            "text": "2020年10月プチ・アドベンチャー・フィルムズ早川由美子"
+          },
+          {
+            "tag": "BR",
+            "class": "",
+            "text": ""
+          },
+          {
+            "tag": "BR",
+            "class": "",
+            "text": ""
+          },
+          {
+            "tag": "ARTICLE",
+            "class": "mt-96 mb-32",
+            "text": "きいろいはたにねがいをこめて高幡台団地73号棟に住み続けたい住民の会の記録URは言います人は、ふれあって育つ。UR賃貸住"
+          },
+          {
+            "tag": "HEADER",
+            "class": "",
+            "text": "きいろいはたにねがいをこめて高幡台団地73号棟に住み続けたい住民の会の記録"
+          }
+        ],
+        "scroll": 640,
+        "clipped": []
+      },
+      {
+        "path": "/pafshop/",
+        "mode": "spacing",
+        "project": "firefox-mobile",
+        "viewport": 320,
+        "height": 3889,
+        "overflowing": [],
+        "scroll": 320,
+        "clipped": []
+      },
+      {
+        "path": "/pafshop/",
+        "mode": "text-size",
+        "project": "firefox-mobile",
+        "viewport": 320,
+        "height": 7276,
+        "overflowing": [
+          {
+            "tag": "UL",
+            "class": "grid grid-cols-1 gap-8",
+            "text": "インド日記～ガジュマルの木の女たち～次回作のエンドクレジットにお名前掲載！新作応援DVD/ブルーレイ販売中！踊る善福寺 "
+          },
+          {
+            "tag": "LI",
+            "class": "",
+            "text": "インド日記～ガジュマルの木の女たち～次回作のエンドクレジットにお名前掲載！新作応援DVD/ブルーレイ販売中！"
+          },
+          {
+            "tag": "A",
+            "class": "relative block border border-black sm:hover:bg-gray-100",
+            "text": "インド日記～ガジュマルの木の女たち～次回作のエンドクレジットにお名前掲載！新作応援DVD/ブルーレイ販売中！"
+          },
+          {
+            "tag": "IMG",
+            "class": "w-full border-b border-black",
+            "text": ""
+          },
+          {
+            "tag": "DIV",
+            "class": "p-4",
+            "text": "インド日記～ガジュマルの木の女たち～次回作のエンドクレジットにお名前掲載！新作応援DVD/ブルーレイ販売中！"
+          },
+          {
+            "tag": "H3",
+            "class": "text-base font-bold",
+            "text": "インド日記～ガジュマルの木の女たち～"
+          },
+          {
+            "tag": "P",
+            "class": "mt-2 text-sm",
+            "text": "次回作のエンドクレジットにお名前掲載！新作応援DVD/ブルーレイ販売中！"
+          },
+          {
+            "tag": "LI",
+            "class": "",
+            "text": "踊る善福寺 / ホームレスごっこアートプロジェクト｢Dislocate｣参加２作品を収録！"
+          },
+          {
+            "tag": "A",
+            "class": "relative block border border-black sm:hover:bg-gray-100",
+            "text": "踊る善福寺 / ホームレスごっこアートプロジェクト｢Dislocate｣参加２作品を収録！"
+          },
+          {
+            "tag": "IMG",
+            "class": "w-full border-b border-black",
+            "text": ""
+          }
+        ],
+        "scroll": 640,
+        "clipped": []
+      },
+      {
+        "path": "/pafshop/goodbye_ur/",
+        "mode": "spacing",
+        "project": "firefox-mobile",
+        "viewport": 320,
+        "height": 2078,
+        "overflowing": [],
+        "scroll": 320,
+        "clipped": []
+      },
+      {
+        "path": "/pafshop/goodbye_ur/",
+        "mode": "text-size",
+        "project": "firefox-mobile",
+        "viewport": 320,
+        "height": 3679,
+        "overflowing": [
+          {
+            "tag": "HEADER",
+            "class": "",
+            "text": "{\"@context\":\"https://schema.org\",\"@type\":\"BreadcrumbList\",\"i"
+          },
+          {
+            "tag": "NAV",
+            "class": "mb-2",
+            "text": "HOMESHOP"
+          },
+          {
+            "tag": "UL",
+            "class": "flex flex-wrap gap-1 text-xs text-gray-500 [&_li]:flex [&_li]:items-center [&_li]:gap-1",
+            "text": "HOMESHOP"
+          },
+          {
+            "tag": "H2",
+            "class": "text-xl font-bold",
+            "text": "さようならUR"
+          },
+          {
+            "tag": "DIV",
+            "class": "mt-8",
+            "text": "{\"@context\":\"https://schema.org\",\"@type\":\"Product\",\"@id\":\"ht"
+          },
+          {
+            "tag": "DIV",
+            "class": "gallery-widget mt-8 md:mt-0",
+            "text": "←→"
+          },
+          {
+            "tag": "DIV",
+            "class": "relative border border-black",
+            "text": "←→"
+          },
+          {
+            "tag": "DIV",
+            "class": "relative opacity-100 transition-opacity duration-300",
+            "text": ""
+          },
+          {
+            "tag": "IMG",
+            "class": "w-full",
+            "text": ""
+          },
+          {
+            "tag": "DIV",
+            "class": "pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300",
+            "text": ""
+          }
+        ],
+        "scroll": 640,
+        "clipped": []
+      },
+      {
+        "path": "/pafshop/my_indian_diary/",
+        "mode": "spacing",
+        "project": "firefox-mobile",
+        "viewport": 320,
+        "height": 2471,
+        "overflowing": [],
+        "scroll": 320,
+        "clipped": []
+      },
+      {
+        "path": "/pafshop/my_indian_diary/",
+        "mode": "text-size",
+        "project": "firefox-mobile",
+        "viewport": 320,
+        "height": 4412,
+        "overflowing": [
+          {
+            "tag": "HEADER",
+            "class": "",
+            "text": "{\"@context\":\"https://schema.org\",\"@type\":\"BreadcrumbList\",\"i"
+          },
+          {
+            "tag": "NAV",
+            "class": "mb-2",
+            "text": "HOMESHOP"
+          },
+          {
+            "tag": "UL",
+            "class": "flex flex-wrap gap-1 text-xs text-gray-500 [&_li]:flex [&_li]:items-center [&_li]:gap-1",
+            "text": "HOMESHOP"
+          },
+          {
+            "tag": "H2",
+            "class": "text-xl font-bold",
+            "text": "インド日記～ガジュマルの木の女たち～"
+          },
+          {
+            "tag": "DIV",
+            "class": "mt-8",
+            "text": "{\"@context\":\"https://schema.org\",\"@type\":\"Product\",\"@id\":\"ht"
+          },
+          {
+            "tag": "DIV",
+            "class": "gallery-widget mt-8 md:mt-0",
+            "text": "←→"
+          },
+          {
+            "tag": "DIV",
+            "class": "relative border border-black",
+            "text": "←→"
+          },
+          {
+            "tag": "DIV",
+            "class": "relative opacity-100 transition-opacity duration-300",
+            "text": ""
+          },
+          {
+            "tag": "IMG",
+            "class": "w-full",
+            "text": ""
+          },
+          {
+            "tag": "DIV",
+            "class": "pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300",
+            "text": ""
+          }
+        ],
+        "scroll": 640,
+        "clipped": []
+      },
+      {
+        "path": "/pafshop/cart/",
+        "mode": "spacing",
+        "project": "firefox-mobile",
+        "viewport": 320,
+        "height": 800,
+        "overflowing": [],
+        "scroll": 320,
+        "clipped": []
+      },
+      {
+        "path": "/pafshop/cart/",
+        "mode": "text-size",
+        "project": "firefox-mobile",
+        "viewport": 320,
+        "height": 1304,
+        "overflowing": [
+          {
+            "tag": "HEADER",
+            "class": "",
+            "text": "{\"@context\":\"https://schema.org\",\"@type\":\"BreadcrumbList\",\"i"
+          },
+          {
+            "tag": "NAV",
+            "class": "mb-2",
+            "text": "HOMESHOP"
+          },
+          {
+            "tag": "UL",
+            "class": "flex flex-wrap gap-1 text-xs text-gray-500 [&_li]:flex [&_li]:items-center [&_li]:gap-1",
+            "text": "HOMESHOP"
+          },
+          {
+            "tag": "H2",
+            "class": "text-xl font-bold",
+            "text": "カート"
+          },
+          {
+            "tag": "DIV",
+            "class": "mt-8",
+            "text": "カートに商品がありません買い物を続ける"
+          },
+          {
+            "tag": "DIV",
+            "class": "flex h-32 items-center",
+            "text": "カートに商品がありません買い物を続ける"
+          },
+          {
+            "tag": "DIV",
+            "class": "",
+            "text": "カートに商品がありません買い物を続ける"
+          },
+          {
+            "tag": "P",
+            "class": "",
+            "text": "カートに商品がありません"
+          }
+        ],
+        "scroll": 640,
+        "clipped": []
+      },
+      {
+        "path": "/contact/",
+        "mode": "spacing",
+        "project": "firefox-mobile",
+        "viewport": 320,
+        "height": 1118,
+        "overflowing": [],
+        "scroll": 320,
+        "clipped": []
+      },
+      {
+        "path": "/contact/",
+        "mode": "text-size",
+        "project": "firefox-mobile",
+        "viewport": 320,
+        "height": 1912,
+        "overflowing": [
+          {
+            "tag": "HEADER",
+            "class": "",
+            "text": "{\"@context\":\"https://schema.org\",\"@type\":\"BreadcrumbList\",\"i"
+          },
+          {
+            "tag": "NAV",
+            "class": "mb-2",
+            "text": "HOME"
+          },
+          {
+            "tag": "UL",
+            "class": "flex flex-wrap gap-1 text-xs text-gray-500 [&_li]:flex [&_li]:items-center [&_li]:gap-1",
+            "text": "HOME"
+          },
+          {
+            "tag": "H2",
+            "class": "text-xl font-bold",
+            "text": "お問い合わせ"
+          },
+          {
+            "tag": "DIV",
+            "class": "mt-8",
+            "text": "astro-island,astro-slot,astro-static-slot{display:contents}("
+          },
+          {
+            "tag": "FORM",
+            "class": "",
+            "text": "名前メールアドレスお問い合わせ内容内容を確認する"
+          },
+          {
+            "tag": "LABEL",
+            "class": "flex gap-1 text-xs text-gray-900 before:text-red-600 before:content-['*']",
+            "text": "名前"
+          },
+          {
+            "tag": "INPUT",
+            "class": "mt-2 block h-10 w-4/5 border border-black p-2 disabled:border-gray-100 disabled:bg-gray-50 disabled:text-black disabled:opacity-100",
+            "text": ""
+          },
+          {
+            "tag": "DIV",
+            "class": "mt-4",
+            "text": "メールアドレス"
+          },
+          {
+            "tag": "LABEL",
+            "class": "flex gap-1 text-xs text-gray-900 before:text-red-600 before:content-['*']",
+            "text": "メールアドレス"
+          }
+        ],
+        "scroll": 640,
+        "clipped": []
+      },
+      {
+        "path": "/",
+        "mode": "spacing",
+        "project": "webkit-desktop",
+        "viewport": 1280,
+        "height": 1991,
+        "overflowing": [],
+        "scroll": 1280,
+        "clipped": []
+      },
+      {
+        "path": "/",
+        "mode": "text-size",
+        "project": "webkit-desktop",
+        "viewport": 1280,
+        "height": 3838,
+        "overflowing": [],
+        "scroll": 1280,
+        "clipped": []
+      },
+      {
+        "path": "/news/",
+        "mode": "spacing",
+        "project": "webkit-desktop",
+        "viewport": 1280,
+        "height": 11565,
+        "overflowing": [],
+        "scroll": 1280,
+        "clipped": []
+      },
+      {
+        "path": "/news/",
+        "mode": "text-size",
+        "project": "webkit-desktop",
+        "viewport": 1280,
+        "height": 22835,
+        "overflowing": [],
+        "scroll": 1280,
+        "clipped": []
+      },
+      {
+        "path": "/events/",
+        "mode": "spacing",
+        "project": "webkit-desktop",
+        "viewport": 1280,
+        "height": 1024,
+        "overflowing": [],
+        "scroll": 1280,
+        "clipped": []
+      },
+      {
+        "path": "/events/",
+        "mode": "text-size",
+        "project": "webkit-desktop",
+        "viewport": 1280,
+        "height": 1672,
+        "overflowing": [],
+        "scroll": 1280,
+        "clipped": []
+      },
+      {
+        "path": "/blog/",
+        "mode": "spacing",
+        "project": "webkit-desktop",
+        "viewport": 1280,
+        "height": 2422,
+        "overflowing": [],
+        "scroll": 1280,
+        "clipped": []
+      },
+      {
+        "path": "/blog/",
+        "mode": "text-size",
+        "project": "webkit-desktop",
+        "viewport": 1280,
+        "height": 4312,
+        "overflowing": [],
+        "scroll": 1280,
+        "clipped": []
+      },
+      {
+        "path": "/media/",
+        "mode": "spacing",
+        "project": "webkit-desktop",
+        "viewport": 1280,
+        "height": 3664,
+        "overflowing": [],
+        "scroll": 1280,
+        "clipped": []
+      },
+      {
+        "path": "/media/",
+        "mode": "text-size",
+        "project": "webkit-desktop",
+        "viewport": 1280,
+        "height": 6348,
+        "overflowing": [],
+        "scroll": 1280,
+        "clipped": []
+      },
+      {
+        "path": "/channel/",
+        "mode": "spacing",
+        "project": "webkit-desktop",
+        "viewport": 1280,
+        "height": 3272,
+        "overflowing": [],
+        "scroll": 1280,
+        "clipped": []
+      },
+      {
+        "path": "/channel/",
+        "mode": "text-size",
+        "project": "webkit-desktop",
+        "viewport": 1280,
+        "height": 5490,
+        "overflowing": [],
+        "scroll": 1280,
+        "clipped": []
+      },
+      {
+        "path": "/films/goodbye_ur/",
+        "mode": "spacing",
+        "project": "webkit-desktop",
+        "viewport": 1280,
+        "height": 5338,
+        "overflowing": [],
+        "scroll": 1280,
+        "clipped": []
+      },
+      {
+        "path": "/films/goodbye_ur/",
+        "mode": "text-size",
+        "project": "webkit-desktop",
+        "viewport": 1280,
+        "height": 10010,
+        "overflowing": [],
+        "scroll": 1280,
+        "clipped": []
+      },
+      {
+        "path": "/workshop/",
+        "mode": "spacing",
+        "project": "webkit-desktop",
+        "viewport": 1280,
+        "height": 3832,
+        "overflowing": [],
+        "scroll": 1280,
+        "clipped": []
+      },
+      {
+        "path": "/workshop/",
+        "mode": "text-size",
+        "project": "webkit-desktop",
+        "viewport": 1280,
+        "height": 7347,
+        "overflowing": [],
+        "scroll": 1280,
+        "clipped": []
+      },
+      {
+        "path": "/four-walling/",
+        "mode": "spacing",
+        "project": "webkit-desktop",
+        "viewport": 1280,
+        "height": 3061,
+        "overflowing": [],
+        "scroll": 1280,
+        "clipped": []
+      },
+      {
+        "path": "/four-walling/",
+        "mode": "text-size",
+        "project": "webkit-desktop",
+        "viewport": 1280,
+        "height": 5654,
+        "overflowing": [],
+        "scroll": 1280,
+        "clipped": []
+      },
+      {
+        "path": "/takahatadai73/",
+        "mode": "spacing",
+        "project": "webkit-desktop",
+        "viewport": 1280,
+        "height": 21620,
+        "overflowing": [],
+        "scroll": 1280,
+        "clipped": []
+      },
+      {
+        "path": "/takahatadai73/",
+        "mode": "text-size",
+        "project": "webkit-desktop",
+        "viewport": 1280,
+        "height": 40066,
+        "overflowing": [
+          {
+            "tag": "UL",
+            "class": "border-tkhd73-ur mt-4 flex flex-col gap-8 border-l p-4 sm:absolute sm:top-0 sm:-right-56 sm:mt-0 sm:h-full sm:w-56",
+            "text": "1955年日本住宅公団大都市圏の深刻な住宅不足解消のために設立1981年住宅・都市整備公団全国各地に団地建設ニュータウン"
+          },
+          {
+            "tag": "LI",
+            "class": "relative",
+            "text": "1955年日本住宅公団大都市圏の深刻な住宅不足解消のために設立"
+          },
+          {
+            "tag": "SPAN",
+            "class": "text-tkhd73-ur block font-bold",
+            "text": "1955年"
+          },
+          {
+            "tag": "P",
+            "class": "flex",
+            "text": "日本住宅公団"
+          },
+          {
+            "tag": "P",
+            "class": "mt-2",
+            "text": "大都市圏の深刻な住宅不足解消のために設立"
+          },
+          {
+            "tag": "LI",
+            "class": "relative",
+            "text": "1981年住宅・都市整備公団全国各地に団地建設ニュータウンの計画や建設都市再開発事業"
+          },
+          {
+            "tag": "SPAN",
+            "class": "text-tkhd73-ur block font-bold",
+            "text": "1981年"
+          },
+          {
+            "tag": "P",
+            "class": "flex",
+            "text": "住宅・都市整備公団"
+          },
+          {
+            "tag": "P",
+            "class": "mt-2",
+            "text": "全国各地に団地建設ニュータウンの計画や建設都市再開発事業"
+          },
+          {
+            "tag": "LI",
+            "class": "relative",
+            "text": "1991年都市基盤整備公団高幡台団地73号棟耐震改修を検討"
+          }
+        ],
+        "scroll": 1344,
+        "clipped": []
+      },
+      {
+        "path": "/pafshop/",
+        "mode": "spacing",
+        "project": "webkit-desktop",
+        "viewport": 1280,
+        "height": 5566,
+        "overflowing": [],
+        "scroll": 1280,
+        "clipped": []
+      },
+      {
+        "path": "/pafshop/",
+        "mode": "text-size",
+        "project": "webkit-desktop",
+        "viewport": 1280,
+        "height": 10770,
+        "overflowing": [],
+        "scroll": 1280,
+        "clipped": []
+      },
+      {
+        "path": "/pafshop/goodbye_ur/",
+        "mode": "spacing",
+        "project": "webkit-desktop",
+        "viewport": 1280,
+        "height": 2159,
+        "overflowing": [],
+        "scroll": 1280,
+        "clipped": []
+      },
+      {
+        "path": "/pafshop/goodbye_ur/",
+        "mode": "text-size",
+        "project": "webkit-desktop",
+        "viewport": 1280,
+        "height": 4037,
+        "overflowing": [],
+        "scroll": 1280,
+        "clipped": []
+      },
+      {
+        "path": "/pafshop/my_indian_diary/",
+        "mode": "spacing",
+        "project": "webkit-desktop",
+        "viewport": 1280,
+        "height": 2438,
+        "overflowing": [],
+        "scroll": 1280,
+        "clipped": []
+      },
+      {
+        "path": "/pafshop/my_indian_diary/",
+        "mode": "text-size",
+        "project": "webkit-desktop",
+        "viewport": 1280,
+        "height": 4459,
+        "overflowing": [],
+        "scroll": 1280,
+        "clipped": []
+      },
+      {
+        "path": "/pafshop/cart/",
+        "mode": "spacing",
+        "project": "webkit-desktop",
+        "viewport": 1280,
+        "height": 900,
+        "overflowing": [],
+        "scroll": 1280,
+        "clipped": []
+      },
+      {
+        "path": "/pafshop/cart/",
+        "mode": "text-size",
+        "project": "webkit-desktop",
+        "viewport": 1280,
+        "height": 1144,
+        "overflowing": [],
+        "scroll": 1280,
+        "clipped": []
+      },
+      {
+        "path": "/contact/",
+        "mode": "spacing",
+        "project": "webkit-desktop",
+        "viewport": 1280,
+        "height": 988,
+        "overflowing": [],
+        "scroll": 1280,
+        "clipped": []
+      },
+      {
+        "path": "/contact/",
+        "mode": "text-size",
+        "project": "webkit-desktop",
+        "viewport": 1280,
+        "height": 1816,
+        "overflowing": [],
+        "scroll": 1280,
+        "clipped": []
+      },
+      {
+        "path": "/",
+        "mode": "spacing",
+        "project": "webkit-mobile",
+        "viewport": 320,
+        "height": 2254,
+        "overflowing": [],
+        "scroll": 320,
+        "clipped": []
+      },
+      {
+        "path": "/",
+        "mode": "text-size",
+        "project": "webkit-mobile",
+        "viewport": 320,
+        "height": 4146,
+        "overflowing": [
+          {
+            "tag": "SECTION",
+            "class": "text-center",
+            "text": "背景動画を再生メインストリームのメディアでは取り上げられにくい課題を、マスメディアとはまったく異なる視点と手法で、大胆か"
+          },
+          {
+            "tag": "svg",
+            "class": {},
+            "text": ""
+          },
+          {
+            "tag": "DIV",
+            "class": "home-hero-mask relative mx-auto aspect-16/11 w-80 max-w-full overflow-hidden bg-black",
+            "text": ""
+          },
+          {
+            "tag": "BUTTON",
+            "class": "paf-outline-control mt-paf-8",
+            "text": "背景動画を再生"
+          },
+          {
+            "tag": "P",
+            "class": "mx-auto mt-4 max-w-80",
+            "text": "メインストリームのメディアでは取り上げられにくい課題を、マスメディアとはまったく異なる視点と手法で、大胆かつユニークに映"
+          },
+          {
+            "tag": "BUTTON",
+            "class": "link-text mx-auto mt-8 block text-xs",
+            "text": "オープニング映像の全編を見る（1:15）▶️"
+          },
+          {
+            "tag": "NAV",
+            "class": "mt-8 flex flex-wrap justify-center gap-2",
+            "text": "📢 上映会・イベント🎬 映画😀 監督プロフィール📺 チャンネル⭐ メディア紹介🍿 自主上映について📹 映像制"
+          },
+          {
+            "tag": "A",
+            "class": "inline-flex items-center gap-2 px-6 py-4 text-base font-medium border border-black text-white bg-blue-600 sm:hover:bg-gray-100 sm:hover:border-blue-600 sm:hover:text-blue-600",
+            "text": "📢 上映会・イベント"
+          },
+          {
+            "tag": "SPAN",
+            "class": "",
+            "text": "📢 上映会・イベント"
+          },
+          {
+            "tag": "A",
+            "class": "inline-flex items-center gap-2 px-6 py-4 text-base font-medium border border-black text-white bg-blue-600 sm:hover:bg-gray-100 sm:hover:border-blue-600 sm:hover:text-blue-600",
+            "text": "🎬 映画"
+          }
+        ],
+        "scroll": 640,
+        "clipped": []
+      },
+      {
+        "path": "/news/",
+        "mode": "spacing",
+        "project": "webkit-mobile",
+        "viewport": 320,
+        "height": 9812,
+        "overflowing": [],
+        "scroll": 320,
+        "clipped": []
+      },
+      {
+        "path": "/news/",
+        "mode": "text-size",
+        "project": "webkit-mobile",
+        "viewport": 320,
+        "height": 18773,
+        "overflowing": [
+          {
+            "tag": "HEADER",
+            "class": "",
+            "text": "{\"@context\":\"https://schema.org\",\"@type\":\"BreadcrumbList\",\"i"
+          },
+          {
+            "tag": "NAV",
+            "class": "mb-2",
+            "text": "HOME"
+          },
+          {
+            "tag": "UL",
+            "class": "flex flex-wrap gap-1 text-xs text-gray-500 [&_li]:flex [&_li]:items-center [&_li]:gap-1",
+            "text": "HOME"
+          },
+          {
+            "tag": "H2",
+            "class": "text-xl font-bold",
+            "text": "お知らせ"
+          },
+          {
+            "tag": "DIV",
+            "class": "mt-8",
+            "text": "{\"@context\":\"https://schema.org\",\"@graph\":[{\"@type\":\"NewsArt"
+          },
+          {
+            "tag": "UL",
+            "class": "[&>li:not(:first-child)]:mt-8",
+            "text": "2026年10月24日より全8回の映像ワークショップを開講します、受講者募集中！東京都立川市の「市民の学習・活動・交流セ"
+          },
+          {
+            "tag": "LI",
+            "class": "",
+            "text": "2026年10月24日より全8回の映像ワークショップを開講します、受講者募集中！東京都立川市の「市民の学習・活動・交流セ"
+          },
+          {
+            "tag": "ARTICLE",
+            "class": "",
+            "text": "2026年10月24日より全8回の映像ワークショップを開講します、受講者募集中！東京都立川市の「市民の学習・活動・交流セ"
+          },
+          {
+            "tag": "H3",
+            "class": "text-base font-bold",
+            "text": "2026年10月24日より全8回の映像ワークショップを開講します、受講者募集中！"
+          },
+          {
+            "tag": "DIV",
+            "class": "mt-2 link-text-children [&_iframe]:h-full [&_iframe]:w-full [&_img]:mt-2 [&_img]:border [&_img]:border-black [&_p:has(iframe)]:aspect-video",
+            "text": "東京都立川市の「市民の学習・活動・交流センターシビル」にて、2026年10月24日（土）より、隔週土曜日午後、全8回の映"
+          }
+        ],
+        "scroll": 640,
+        "clipped": []
+      },
+      {
+        "path": "/events/",
+        "mode": "spacing",
+        "project": "webkit-mobile",
+        "viewport": 320,
+        "height": 1340,
+        "overflowing": [],
+        "scroll": 320,
+        "clipped": []
+      },
+      {
+        "path": "/events/",
+        "mode": "text-size",
+        "project": "webkit-mobile",
+        "viewport": 320,
+        "height": 2054,
+        "overflowing": [
+          {
+            "tag": "HEADER",
+            "class": "",
+            "text": "{\"@context\":\"https://schema.org\",\"@type\":\"BreadcrumbList\",\"i"
+          },
+          {
+            "tag": "NAV",
+            "class": "mb-2",
+            "text": "HOME"
+          },
+          {
+            "tag": "UL",
+            "class": "flex flex-wrap gap-1 text-xs text-gray-500 [&_li]:flex [&_li]:items-center [&_li]:gap-1",
+            "text": "HOME"
+          },
+          {
+            "tag": "H2",
+            "class": "text-xl font-bold",
+            "text": "イベント・上映会"
+          },
+          {
+            "tag": "DIV",
+            "class": "mt-8",
+            "text": "最新202645610111220271ワークショップ#234【映像ワークショップ開講！】あなたもできる！～3分間映像講"
+          },
+          {
+            "tag": "DIV",
+            "class": "events-tabs",
+            "text": "最新202645610111220271ワークショップ#234【映像ワークショップ開講！】あなたもできる！～3分間映像講"
+          },
+          {
+            "tag": "DIV",
+            "class": "flex flex-wrap gap-2",
+            "text": "最新202645610111220271"
+          },
+          {
+            "tag": "DIV",
+            "class": "flex items-center gap-2",
+            "text": "2026456101112"
+          },
+          {
+            "tag": "BUTTON",
+            "class": "block border border-black px-2 py-1 sm:hover:bg-gray-100",
+            "text": "10"
+          },
+          {
+            "tag": "BUTTON",
+            "class": "block border border-black px-2 py-1 sm:hover:bg-gray-100",
+            "text": "11"
+          }
+        ],
+        "scroll": 640,
+        "clipped": []
+      },
+      {
+        "path": "/blog/",
+        "mode": "spacing",
+        "project": "webkit-mobile",
+        "viewport": 320,
+        "height": 2879,
+        "overflowing": [],
+        "scroll": 320,
+        "clipped": []
+      },
+      {
+        "path": "/blog/",
+        "mode": "text-size",
+        "project": "webkit-mobile",
+        "viewport": 320,
+        "height": 4968,
+        "overflowing": [
+          {
+            "tag": "HEADER",
+            "class": "",
+            "text": "{\"@context\":\"https://schema.org\",\"@type\":\"BreadcrumbList\",\"i"
+          },
+          {
+            "tag": "NAV",
+            "class": "mb-2",
+            "text": "HOME"
+          },
+          {
+            "tag": "UL",
+            "class": "flex flex-wrap gap-1 text-xs text-gray-500 [&_li]:flex [&_li]:items-center [&_li]:gap-1",
+            "text": "HOME"
+          },
+          {
+            "tag": "H2",
+            "class": "text-xl font-bold",
+            "text": "BLOG"
+          },
+          {
+            "tag": "DIV",
+            "class": "mt-8",
+            "text": "全記事⭐️ おすすめ記事"
+          },
+          {
+            "tag": "UL",
+            "class": "flex",
+            "text": "全記事⭐️ おすすめ記事"
+          },
+          {
+            "tag": "LI",
+            "class": "border-x border-t border-black",
+            "text": "⭐️ おすすめ記事"
+          },
+          {
+            "tag": "A",
+            "class": "block bg-gray-100 p-2 sm:hover:bg-white",
+            "text": "⭐️ おすすめ記事"
+          },
+          {
+            "tag": "DIV",
+            "class": "mt-8",
+            "text": "【お申し込み受付中！】2026年シビル市民講座「あなたもできる！ 3分間映像講座」#雑木林コラム2026/07/02ブラ"
+          },
+          {
+            "tag": "UL",
+            "class": "gap-paf-16 grid grid-cols-1",
+            "text": "【お申し込み受付中！】2026年シビル市民講座「あなたもできる！ 3分間映像講座」#雑木林コラム2026/07/02ブラ"
+          }
+        ],
+        "scroll": 640,
+        "clipped": []
+      },
+      {
+        "path": "/media/",
+        "mode": "spacing",
+        "project": "webkit-mobile",
+        "viewport": 320,
+        "height": 4868,
+        "overflowing": [],
+        "scroll": 320,
+        "clipped": []
+      },
+      {
+        "path": "/media/",
+        "mode": "text-size",
+        "project": "webkit-mobile",
+        "viewport": 320,
+        "height": 8004,
+        "overflowing": [
+          {
+            "tag": "HEADER",
+            "class": "",
+            "text": "{\"@context\":\"https://schema.org\",\"@type\":\"BreadcrumbList\",\"i"
+          },
+          {
+            "tag": "NAV",
+            "class": "mb-2",
+            "text": "HOME"
+          },
+          {
+            "tag": "UL",
+            "class": "flex flex-wrap gap-1 text-xs text-gray-500 [&_li]:flex [&_li]:items-center [&_li]:gap-1",
+            "text": "HOME"
+          },
+          {
+            "tag": "H2",
+            "class": "text-xl font-bold",
+            "text": "メディア紹介"
+          },
+          {
+            "tag": "DIV",
+            "class": "mt-8",
+            "text": "さようならUR日野・高幡台元住民「教訓引き継いで」 タワマンへの建て替え問題が出ている高島平で映画上映東京新聞（多摩武蔵"
+          },
+          {
+            "tag": "UL",
+            "class": "gap-paf-16 grid grid-cols-1",
+            "text": "さようならUR日野・高幡台元住民「教訓引き継いで」 タワマンへの建て替え問題が出ている高島平で映画上映東京新聞（多摩武蔵"
+          },
+          {
+            "tag": "LI",
+            "class": "",
+            "text": "さようならUR日野・高幡台元住民「教訓引き継いで」 タワマンへの建て替え問題が出ている高島平で映画上映東京新聞（多摩武蔵"
+          },
+          {
+            "tag": "A",
+            "class": "relative block border border-black sm:hover:bg-gray-100",
+            "text": "さようならUR日野・高幡台元住民「教訓引き継いで」 タワマンへの建て替え問題が出ている高島平で映画上映東京新聞（多摩武蔵"
+          },
+          {
+            "tag": "DIV",
+            "class": "p-4",
+            "text": "さようならUR日野・高幡台元住民「教訓引き継いで」 タワマンへの建て替え問題が出ている高島平で映画上映東京新聞（多摩武蔵"
+          },
+          {
+            "tag": "DIV",
+            "class": "mb-1 flex flex-wrap gap-2",
+            "text": "さようならUR"
+          }
+        ],
+        "scroll": 640,
+        "clipped": []
+      },
+      {
+        "path": "/channel/",
+        "mode": "spacing",
+        "project": "webkit-mobile",
+        "viewport": 320,
+        "height": 3951,
+        "overflowing": [],
+        "scroll": 320,
+        "clipped": []
+      },
+      {
+        "path": "/channel/",
+        "mode": "text-size",
+        "project": "webkit-mobile",
+        "viewport": 320,
+        "height": 6717,
+        "overflowing": [
+          {
+            "tag": "HEADER",
+            "class": "",
+            "text": "{\"@context\":\"https://schema.org\",\"@type\":\"BreadcrumbList\",\"i"
+          },
+          {
+            "tag": "NAV",
+            "class": "mb-2",
+            "text": "HOME"
+          },
+          {
+            "tag": "UL",
+            "class": "flex flex-wrap gap-1 text-xs text-gray-500 [&_li]:flex [&_li]:items-center [&_li]:gap-1",
+            "text": "HOME"
+          },
+          {
+            "tag": "H2",
+            "class": "text-xl font-bold",
+            "text": "チャンネル"
+          },
+          {
+            "tag": "DIV",
+            "class": "mt-8",
+            "text": "これまでにYouTubeで公開した映像の中から、厳選した動画をご紹介します。プチ・アドベンチャー・フィルムズのYouTu"
+          },
+          {
+            "tag": "P",
+            "class": "",
+            "text": "これまでにYouTubeで公開した映像の中から、厳選した動画をご紹介します。プチ・アドベンチャー・フィルムズのYouTu"
+          },
+          {
+            "tag": "BR",
+            "class": "",
+            "text": ""
+          },
+          {
+            "tag": "A",
+            "class": "link-text inline-flex items-center",
+            "text": "こちら"
+          },
+          {
+            "tag": "DIV",
+            "class": "mt-8",
+            "text": "治安維持法施行100年の節目に…　平山知子さん講演「私の父は治安維持法で弾圧された」日本202562:32令和の百姓一揆"
+          },
+          {
+            "tag": "UL",
+            "class": "gap-paf-16 grid grid-cols-1",
+            "text": "治安維持法施行100年の節目に…　平山知子さん講演「私の父は治安維持法で弾圧された」日本202562:32令和の百姓一揆"
+          }
+        ],
+        "scroll": 640,
+        "clipped": []
+      },
+      {
+        "path": "/films/goodbye_ur/",
+        "mode": "spacing",
+        "project": "webkit-mobile",
+        "viewport": 320,
+        "height": 5599,
+        "overflowing": [],
+        "scroll": 320,
+        "clipped": []
+      },
+      {
+        "path": "/films/goodbye_ur/",
+        "mode": "text-size",
+        "project": "webkit-mobile",
+        "viewport": 320,
+        "height": 10574,
+        "overflowing": [
+          {
+            "tag": "HEADER",
+            "class": "",
+            "text": "{\"@context\":\"https://schema.org\",\"@type\":\"BreadcrumbList\",\"i"
+          },
+          {
+            "tag": "NAV",
+            "class": "mb-2",
+            "text": "HOME映画"
+          },
+          {
+            "tag": "UL",
+            "class": "flex flex-wrap gap-1 text-xs text-gray-500 [&_li]:flex [&_li]:items-center [&_li]:gap-1",
+            "text": "HOME映画"
+          },
+          {
+            "tag": "H2",
+            "class": "text-xl font-bold",
+            "text": "さようならUR"
+          },
+          {
+            "tag": "DIV",
+            "class": "mt-8",
+            "text": "{\"@context\":\"https://schema.org\",\"@type\":\"Movie\",\"@id\":\"http"
+          },
+          {
+            "tag": "DIV",
+            "class": "mb-8",
+            "text": ""
+          },
+          {
+            "tag": "IMG",
+            "class": "w-full border border-black",
+            "text": ""
+          },
+          {
+            "tag": "P",
+            "class": "mb-2 text-xl text-purple-600",
+            "text": "山形国際ドキュメンタリー映画祭2011第1回スカパー！IDEHA賞受賞作品"
+          },
+          {
+            "tag": "P",
+            "class": "text-xl",
+            "text": "耐震問題で揺れるUR（旧住宅公団）の団地生活基盤の住居が足元から揺らぐ…"
+          },
+          {
+            "tag": "UL",
+            "class": "mt-2 flex flex-wrap gap-x-2 [&>li:not(:first-child)]:before:content-['/']",
+            "text": "ドキュメンタリー日本201173分"
+          }
+        ],
+        "scroll": 640,
+        "clipped": []
+      },
+      {
+        "path": "/workshop/",
+        "mode": "spacing",
+        "project": "webkit-mobile",
+        "viewport": 320,
+        "height": 4732,
+        "overflowing": [],
+        "scroll": 320,
+        "clipped": []
+      },
+      {
+        "path": "/workshop/",
+        "mode": "text-size",
+        "project": "webkit-mobile",
+        "viewport": 320,
+        "height": 8731,
+        "overflowing": [
+          {
+            "tag": "HEADER",
+            "class": "",
+            "text": "{\"@context\":\"https://schema.org\",\"@type\":\"BreadcrumbList\",\"i"
+          },
+          {
+            "tag": "NAV",
+            "class": "mb-2",
+            "text": "HOME"
+          },
+          {
+            "tag": "UL",
+            "class": "flex flex-wrap gap-1 text-xs text-gray-500 [&_li]:flex [&_li]:items-center [&_li]:gap-1",
+            "text": "HOME"
+          },
+          {
+            "tag": "H2",
+            "class": "text-xl font-bold",
+            "text": "映像制作を学びませんか？"
+          },
+          {
+            "tag": "DIV",
+            "class": "mt-8",
+            "text": "ビデオカメラが小型化し、値段も手ごろとなり、スマホでも簡単に動画が撮影できる時代になりました。それに伴い、「映像制作に興"
+          },
+          {
+            "tag": "P",
+            "class": "",
+            "text": "ビデオカメラが小型化し、値段も手ごろとなり、スマホでも簡単に動画が撮影できる時代になりました。それに伴い、「映像制作に興"
+          },
+          {
+            "tag": "P",
+            "class": "mt-2",
+            "text": "プチ・アドベンチャー・フィルムズでは、初心者～中級者を対象に、ニーズに合わせた映像ワークショップを承っております。ご興味"
+          },
+          {
+            "tag": "A",
+            "class": "link-text",
+            "text": "お問い合わせ"
+          },
+          {
+            "tag": "DIV",
+            "class": "gallery-widget mt-4",
+            "text": "←→"
+          },
+          {
+            "tag": "DIV",
+            "class": "relative border border-black",
+            "text": "←→"
+          }
+        ],
+        "scroll": 640,
+        "clipped": []
+      },
+      {
+        "path": "/four-walling/",
+        "mode": "spacing",
+        "project": "webkit-mobile",
+        "viewport": 320,
+        "height": 4897,
+        "overflowing": [],
+        "scroll": 320,
+        "clipped": []
+      },
+      {
+        "path": "/four-walling/",
+        "mode": "text-size",
+        "project": "webkit-mobile",
+        "viewport": 320,
+        "height": 9118,
+        "overflowing": [
+          {
+            "tag": "HEADER",
+            "class": "",
+            "text": "{\"@context\":\"https://schema.org\",\"@type\":\"BreadcrumbList\",\"i"
+          },
+          {
+            "tag": "NAV",
+            "class": "mb-2",
+            "text": "HOME"
+          },
+          {
+            "tag": "UL",
+            "class": "flex flex-wrap gap-1 text-xs text-gray-500 [&_li]:flex [&_li]:items-center [&_li]:gap-1",
+            "text": "HOME"
+          },
+          {
+            "tag": "H2",
+            "class": "text-xl font-bold",
+            "text": "自主上映について"
+          },
+          {
+            "tag": "DIV",
+            "class": "mt-8",
+            "text": "自主上映会サポーター募集！お住まいの地域、学校、グループで、映画を上映しませんか？←→document.querySel"
+          },
+          {
+            "tag": "P",
+            "class": "",
+            "text": "自主上映会サポーター募集！お住まいの地域、学校、グループで、映画を上映しませんか？"
+          },
+          {
+            "tag": "BR",
+            "class": "",
+            "text": ""
+          },
+          {
+            "tag": "DIV",
+            "class": "gallery-widget mt-4",
+            "text": "←→"
+          },
+          {
+            "tag": "DIV",
+            "class": "relative border border-black",
+            "text": "←→"
+          },
+          {
+            "tag": "DIV",
+            "class": "relative opacity-100 transition-opacity duration-300",
+            "text": ""
+          }
+        ],
+        "scroll": 640,
+        "clipped": []
+      },
+      {
+        "path": "/takahatadai73/",
+        "mode": "spacing",
+        "project": "webkit-mobile",
+        "viewport": 320,
+        "height": 25234,
+        "overflowing": [],
+        "scroll": 320,
+        "clipped": []
+      },
+      {
+        "path": "/takahatadai73/",
+        "mode": "text-size",
+        "project": "webkit-mobile",
+        "viewport": 320,
+        "height": 46534,
+        "overflowing": [
+          {
+            "tag": "DIV",
+            "class": "mt-8",
+            "text": "復刻版公開に寄せて映画『さようならUR』の主人公でもある、「高幡台団地73号棟に住み続けたい住民の会」。2013年に立ち"
+          },
+          {
+            "tag": "SECTION",
+            "class": "bg-white/25 p-8",
+            "text": "復刻版公開に寄せて映画『さようならUR』の主人公でもある、「高幡台団地73号棟に住み続けたい住民の会」。2013年に立ち"
+          },
+          {
+            "tag": "H2",
+            "class": "text-center text-base font-bold",
+            "text": "復刻版公開に寄せて"
+          },
+          {
+            "tag": "P",
+            "class": "pt-8",
+            "text": "映画『さようならUR』の主人公でもある、「高幡台団地73号棟に住み続けたい住民の会」。2013年に立ち退き裁判をたたかっ"
+          },
+          {
+            "tag": "BR",
+            "class": "",
+            "text": ""
+          },
+          {
+            "tag": "P",
+            "class": "pt-4 text-right text-xs",
+            "text": "2020年10月プチ・アドベンチャー・フィルムズ早川由美子"
+          },
+          {
+            "tag": "BR",
+            "class": "",
+            "text": ""
+          },
+          {
+            "tag": "BR",
+            "class": "",
+            "text": ""
+          },
+          {
+            "tag": "ARTICLE",
+            "class": "mt-96 mb-32",
+            "text": "きいろいはたにねがいをこめて高幡台団地73号棟に住み続けたい住民の会の記録URは言います人は、ふれあって育つ。UR賃貸住"
+          },
+          {
+            "tag": "HEADER",
+            "class": "",
+            "text": "きいろいはたにねがいをこめて高幡台団地73号棟に住み続けたい住民の会の記録"
+          }
+        ],
+        "scroll": 640,
+        "clipped": []
+      },
+      {
+        "path": "/pafshop/",
+        "mode": "spacing",
+        "project": "webkit-mobile",
+        "viewport": 320,
+        "height": 3892,
+        "overflowing": [],
+        "scroll": 320,
+        "clipped": []
+      },
+      {
+        "path": "/pafshop/",
+        "mode": "text-size",
+        "project": "webkit-mobile",
+        "viewport": 320,
+        "height": 7311,
+        "overflowing": [
+          {
+            "tag": "UL",
+            "class": "grid grid-cols-1 gap-8",
+            "text": "インド日記～ガジュマルの木の女たち～次回作のエンドクレジットにお名前掲載！新作応援DVD/ブルーレイ販売中！踊る善福寺 "
+          },
+          {
+            "tag": "LI",
+            "class": "",
+            "text": "インド日記～ガジュマルの木の女たち～次回作のエンドクレジットにお名前掲載！新作応援DVD/ブルーレイ販売中！"
+          },
+          {
+            "tag": "A",
+            "class": "relative block border border-black sm:hover:bg-gray-100",
+            "text": "インド日記～ガジュマルの木の女たち～次回作のエンドクレジットにお名前掲載！新作応援DVD/ブルーレイ販売中！"
+          },
+          {
+            "tag": "IMG",
+            "class": "w-full border-b border-black",
+            "text": ""
+          },
+          {
+            "tag": "DIV",
+            "class": "p-4",
+            "text": "インド日記～ガジュマルの木の女たち～次回作のエンドクレジットにお名前掲載！新作応援DVD/ブルーレイ販売中！"
+          },
+          {
+            "tag": "H3",
+            "class": "text-base font-bold",
+            "text": "インド日記～ガジュマルの木の女たち～"
+          },
+          {
+            "tag": "P",
+            "class": "mt-2 text-sm",
+            "text": "次回作のエンドクレジットにお名前掲載！新作応援DVD/ブルーレイ販売中！"
+          },
+          {
+            "tag": "LI",
+            "class": "",
+            "text": "踊る善福寺 / ホームレスごっこアートプロジェクト｢Dislocate｣参加２作品を収録！"
+          },
+          {
+            "tag": "A",
+            "class": "relative block border border-black sm:hover:bg-gray-100",
+            "text": "踊る善福寺 / ホームレスごっこアートプロジェクト｢Dislocate｣参加２作品を収録！"
+          },
+          {
+            "tag": "IMG",
+            "class": "w-full border-b border-black",
+            "text": ""
+          }
+        ],
+        "scroll": 640,
+        "clipped": []
+      },
+      {
+        "path": "/pafshop/goodbye_ur/",
+        "mode": "spacing",
+        "project": "webkit-mobile",
+        "viewport": 320,
+        "height": 2096,
+        "overflowing": [],
+        "scroll": 320,
+        "clipped": []
+      },
+      {
+        "path": "/pafshop/goodbye_ur/",
+        "mode": "text-size",
+        "project": "webkit-mobile",
+        "viewport": 320,
+        "height": 3780,
+        "overflowing": [
+          {
+            "tag": "HEADER",
+            "class": "",
+            "text": "{\"@context\":\"https://schema.org\",\"@type\":\"BreadcrumbList\",\"i"
+          },
+          {
+            "tag": "NAV",
+            "class": "mb-2",
+            "text": "HOMESHOP"
+          },
+          {
+            "tag": "UL",
+            "class": "flex flex-wrap gap-1 text-xs text-gray-500 [&_li]:flex [&_li]:items-center [&_li]:gap-1",
+            "text": "HOMESHOP"
+          },
+          {
+            "tag": "H2",
+            "class": "text-xl font-bold",
+            "text": "さようならUR"
+          },
+          {
+            "tag": "DIV",
+            "class": "mt-8",
+            "text": "{\"@context\":\"https://schema.org\",\"@type\":\"Product\",\"@id\":\"ht"
+          },
+          {
+            "tag": "DIV",
+            "class": "gallery-widget mt-8 md:mt-0",
+            "text": "←→"
+          },
+          {
+            "tag": "DIV",
+            "class": "relative border border-black",
+            "text": "←→"
+          },
+          {
+            "tag": "DIV",
+            "class": "relative opacity-100 transition-opacity duration-300",
+            "text": ""
+          },
+          {
+            "tag": "IMG",
+            "class": "w-full",
+            "text": ""
+          },
+          {
+            "tag": "DIV",
+            "class": "pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300",
+            "text": ""
+          }
+        ],
+        "scroll": 640,
+        "clipped": []
+      },
+      {
+        "path": "/pafshop/my_indian_diary/",
+        "mode": "spacing",
+        "project": "webkit-mobile",
+        "viewport": 320,
+        "height": 2477,
+        "overflowing": [],
+        "scroll": 320,
+        "clipped": []
+      },
+      {
+        "path": "/pafshop/my_indian_diary/",
+        "mode": "text-size",
+        "project": "webkit-mobile",
+        "viewport": 320,
+        "height": 4517,
+        "overflowing": [
+          {
+            "tag": "HEADER",
+            "class": "",
+            "text": "{\"@context\":\"https://schema.org\",\"@type\":\"BreadcrumbList\",\"i"
+          },
+          {
+            "tag": "NAV",
+            "class": "mb-2",
+            "text": "HOMESHOP"
+          },
+          {
+            "tag": "UL",
+            "class": "flex flex-wrap gap-1 text-xs text-gray-500 [&_li]:flex [&_li]:items-center [&_li]:gap-1",
+            "text": "HOMESHOP"
+          },
+          {
+            "tag": "H2",
+            "class": "text-xl font-bold",
+            "text": "インド日記～ガジュマルの木の女たち～"
+          },
+          {
+            "tag": "DIV",
+            "class": "mt-8",
+            "text": "{\"@context\":\"https://schema.org\",\"@type\":\"Product\",\"@id\":\"ht"
+          },
+          {
+            "tag": "DIV",
+            "class": "gallery-widget mt-8 md:mt-0",
+            "text": "←→"
+          },
+          {
+            "tag": "DIV",
+            "class": "relative border border-black",
+            "text": "←→"
+          },
+          {
+            "tag": "DIV",
+            "class": "relative opacity-100 transition-opacity duration-300",
+            "text": ""
+          },
+          {
+            "tag": "IMG",
+            "class": "w-full",
+            "text": ""
+          },
+          {
+            "tag": "DIV",
+            "class": "pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300",
+            "text": ""
+          }
+        ],
+        "scroll": 640,
+        "clipped": []
+      },
+      {
+        "path": "/pafshop/cart/",
+        "mode": "spacing",
+        "project": "webkit-mobile",
+        "viewport": 320,
+        "height": 800,
+        "overflowing": [],
+        "scroll": 320,
+        "clipped": []
+      },
+      {
+        "path": "/pafshop/cart/",
+        "mode": "text-size",
+        "project": "webkit-mobile",
+        "viewport": 320,
+        "height": 1336,
+        "overflowing": [
+          {
+            "tag": "HEADER",
+            "class": "",
+            "text": "{\"@context\":\"https://schema.org\",\"@type\":\"BreadcrumbList\",\"i"
+          },
+          {
+            "tag": "NAV",
+            "class": "mb-2",
+            "text": "HOMESHOP"
+          },
+          {
+            "tag": "UL",
+            "class": "flex flex-wrap gap-1 text-xs text-gray-500 [&_li]:flex [&_li]:items-center [&_li]:gap-1",
+            "text": "HOMESHOP"
+          },
+          {
+            "tag": "H2",
+            "class": "text-xl font-bold",
+            "text": "カート"
+          },
+          {
+            "tag": "DIV",
+            "class": "mt-8",
+            "text": "カートに商品がありません買い物を続ける"
+          },
+          {
+            "tag": "DIV",
+            "class": "flex h-32 items-center",
+            "text": "カートに商品がありません買い物を続ける"
+          },
+          {
+            "tag": "DIV",
+            "class": "",
+            "text": "カートに商品がありません買い物を続ける"
+          },
+          {
+            "tag": "P",
+            "class": "",
+            "text": "カートに商品がありません"
+          }
+        ],
+        "scroll": 640,
+        "clipped": []
+      },
+      {
+        "path": "/contact/",
+        "mode": "spacing",
+        "project": "webkit-mobile",
+        "viewport": 320,
+        "height": 1118,
+        "overflowing": [],
+        "scroll": 320,
+        "clipped": []
+      },
+      {
+        "path": "/contact/",
+        "mode": "text-size",
+        "project": "webkit-mobile",
+        "viewport": 320,
+        "height": 1944,
+        "overflowing": [
+          {
+            "tag": "HEADER",
+            "class": "",
+            "text": "{\"@context\":\"https://schema.org\",\"@type\":\"BreadcrumbList\",\"i"
+          },
+          {
+            "tag": "NAV",
+            "class": "mb-2",
+            "text": "HOME"
+          },
+          {
+            "tag": "UL",
+            "class": "flex flex-wrap gap-1 text-xs text-gray-500 [&_li]:flex [&_li]:items-center [&_li]:gap-1",
+            "text": "HOME"
+          },
+          {
+            "tag": "H2",
+            "class": "text-xl font-bold",
+            "text": "お問い合わせ"
+          },
+          {
+            "tag": "DIV",
+            "class": "mt-8",
+            "text": "astro-island,astro-slot,astro-static-slot{display:contents}("
+          },
+          {
+            "tag": "FORM",
+            "class": "",
+            "text": "名前メールアドレスお問い合わせ内容内容を確認する"
+          },
+          {
+            "tag": "LABEL",
+            "class": "flex gap-1 text-xs text-gray-900 before:text-red-600 before:content-['*']",
+            "text": "名前"
+          },
+          {
+            "tag": "INPUT",
+            "class": "mt-2 block h-10 w-4/5 border border-black p-2 disabled:border-gray-100 disabled:bg-gray-50 disabled:text-black disabled:opacity-100",
+            "text": ""
+          },
+          {
+            "tag": "DIV",
+            "class": "mt-4",
+            "text": "メールアドレス"
+          },
+          {
+            "tag": "LABEL",
+            "class": "flex gap-1 text-xs text-gray-900 before:text-red-600 before:content-['*']",
+            "text": "メールアドレス"
+          }
+        ],
+        "scroll": 640,
+        "clipped": []
+      }
+    ],
+    "PAF-CONTRAST": [
+      {
+        "text": "高幡台団地73号棟に住み続けたい住民の会の記録",
+        "color": [
+          0,
+          0,
+          0,
+          255
+        ],
+        "size": "24px",
+        "minimum": 14.011965657788195,
+        "project": "firefox-desktop"
+      },
+      {
+        "text": "※2013年当時の挨拶",
+        "color": [
+          0,
+          0,
+          0,
+          255
+        ],
+        "size": "12px",
+        "minimum": 14.069602199163267,
+        "project": "firefox-desktop"
+      },
+      {
+        "text": "私たちのホームページにおいでいただきありがとうございます。",
+        "color": [
+          0,
+          0,
+          0,
+          255
+        ],
+        "size": "14px",
+        "minimum": 14.011965657788195,
+        "project": "firefox-desktop"
+      },
+      {
+        "text": "2008年5月1日、読売新聞がスクープして社会問題となった、URの耐震不足住棟の取り壊し問題。この報道で名前が公表された団地は、関東地方では、私たち高幡台団地7",
+        "color": [
+          0,
+          0,
+          0,
+          255
+        ],
+        "size": "14px",
+        "minimum": 13.680218490018891,
+        "project": "firefox-desktop"
+      },
+      {
+        "text": "あれから4年半。私たちは悩み、苦しみ、そして多くの皆様の協力を得ながらいろいろなことを学び、行動してきました。早川由美子監督のドキュメンタリー映画「さようならU",
+        "color": [
+          0,
+          0,
+          0,
+          255
+        ],
+        "size": "14px",
+        "minimum": 13.432142525562549,
+        "project": "firefox-desktop"
+      },
+      {
+        "text": "「住み続けたい」と裁判をたたかっています！",
+        "color": [
+          0,
+          0,
+          0,
+          255
+        ],
+        "size": "14px",
+        "minimum": 13.798464850890367,
+        "project": "firefox-desktop"
+      },
+      {
+        "text": "UR都市機構は2011年1月、残っている7戸の住民に対し、住宅の明け渡しを求め裁判に訴えてきました。「73号棟は耐震強度が不足しており、多額の費用がかかる耐震補",
+        "color": [
+          0,
+          0,
+          0,
+          255
+        ],
+        "size": "14px",
+        "minimum": 12.353852227820953,
+        "project": "firefox-desktop"
+      },
+      {
+        "text": "URは、私たちに「丁寧な説明」をし、「真摯に対応」してきたといいます。しかし私たちは73号棟の耐震補強方法は、URが説明する方法しかないのか、疑問に感じました。",
+        "color": [
+          0,
+          0,
+          0,
+          255
+        ],
+        "size": "14px",
+        "minimum": 14.011965657788195,
+        "project": "firefox-desktop"
+      },
+      {
+        "text": "高幡台団地73号棟に住み続けたい住民の会の記録",
+        "color": [
+          0,
+          0,
+          0,
+          255
+        ],
+        "size": "24px",
+        "minimum": 14.631638071065254,
+        "project": "firefox-mobile"
+      },
+      {
+        "text": "※2013年当時の挨拶",
+        "color": [
+          0,
+          0,
+          0,
+          255
+        ],
+        "size": "12px",
+        "minimum": 14.699401163443708,
+        "project": "firefox-mobile"
+      },
+      {
+        "text": "私たちのホームページにおいでいただきありがとうございます。",
+        "color": [
+          0,
+          0,
+          0,
+          255
+        ],
+        "size": "14px",
+        "minimum": 14.631638071065254,
+        "project": "firefox-mobile"
+      },
+      {
+        "text": "2008年5月1日、読売新聞がスクープして社会問題となった、URの耐震不足住棟の取り壊し問題。この報道で名前が公表された団地は、関東地方では、私たち高幡台団地7",
+        "color": [
+          0,
+          0,
+          0,
+          255
+        ],
+        "size": "14px",
+        "minimum": 13.436125854900682,
+        "project": "firefox-mobile"
+      },
+      {
+        "text": "あれから4年半。私たちは悩み、苦しみ、そして多くの皆様の協力を得ながらいろいろなことを学び、行動してきました。早川由美子監督のドキュメンタリー映画「さようならU",
+        "color": [
+          0,
+          0,
+          0,
+          255
+        ],
+        "size": "14px",
+        "minimum": 13.066276976988267,
+        "project": "firefox-mobile"
+      },
+      {
+        "text": "「住み続けたい」と裁判をたたかっています！",
+        "color": [
+          0,
+          0,
+          0,
+          255
+        ],
+        "size": "14px",
+        "minimum": 14.674787666520329,
+        "project": "firefox-mobile"
+      },
+      {
+        "text": "UR都市機構は2011年1月、残っている7戸の住民に対し、住宅の明け渡しを求め裁判に訴えてきました。「73号棟は耐震強度が不足しており、多額の費用がかかる耐震補",
+        "color": [
+          0,
+          0,
+          0,
+          255
+        ],
+        "size": "14px",
+        "minimum": 13.436125854900682,
+        "project": "firefox-mobile"
+      },
+      {
+        "text": "URは、私たちに「丁寧な説明」をし、「真摯に対応」してきたといいます。しかし私たちは73号棟の耐震補強方法は、URが説明する方法しかないのか、疑問に感じました。",
+        "color": [
+          0,
+          0,
+          0,
+          255
+        ],
+        "size": "14px",
+        "minimum": 14.507192838952173,
+        "project": "firefox-mobile"
+      },
+      {
+        "text": "高幡台団地73号棟に住み続けたい住民の会の記録",
+        "color": [
+          0,
+          0,
+          0,
+          255
+        ],
+        "size": "24px",
+        "minimum": 14.036057389755655,
+        "project": "webkit-desktop"
+      },
+      {
+        "text": "※2013年当時の挨拶",
+        "color": [
+          0,
+          0,
+          0,
+          255
+        ],
+        "size": "12px",
+        "minimum": 14.069602199163267,
+        "project": "webkit-desktop"
+      },
+      {
+        "text": "私たちのホームページにおいでいただきありがとうございます。",
+        "color": [
+          0,
+          0,
+          0,
+          255
+        ],
+        "size": "14px",
+        "minimum": 14.036057389755655,
+        "project": "webkit-desktop"
+      },
+      {
+        "text": "2008年5月1日、読売新聞がスクープして社会問題となった、URの耐震不足住棟の取り壊し問題。この報道で名前が公表された団地は、関東地方では、私たち高幡台団地7",
+        "color": [
+          0,
+          0,
+          0,
+          255
+        ],
+        "size": "14px",
+        "minimum": 13.705356931464715,
+        "project": "webkit-desktop"
+      },
+      {
+        "text": "あれから4年半。私たちは悩み、苦しみ、そして多くの皆様の協力を得ながらいろいろなことを学び、行動してきました。早川由美子監督のドキュメンタリー映画「さようならU",
+        "color": [
+          0,
+          0,
+          0,
+          255
+        ],
+        "size": "14px",
+        "minimum": 13.50855833879697,
+        "project": "webkit-desktop"
+      },
+      {
+        "text": "「住み続けたい」と裁判をたたかっています！",
+        "color": [
+          0,
+          0,
+          0,
+          255
+        ],
+        "size": "14px",
+        "minimum": 13.85811269550529,
+        "project": "webkit-desktop"
+      },
+      {
+        "text": "UR都市機構は2011年1月、残っている7戸の住民に対し、住宅の明け渡しを求め裁判に訴えてきました。「73号棟は耐震強度が不足しており、多額の費用がかかる耐震補",
+        "color": [
+          0,
+          0,
+          0,
+          255
+        ],
+        "size": "14px",
+        "minimum": 12.328725564940374,
+        "project": "webkit-desktop"
+      },
+      {
+        "text": "URは、私たちに「丁寧な説明」をし、「真摯に対応」してきたといいます。しかし私たちは73号棟の耐震補強方法は、URが説明する方法しかないのか、疑問に感じました。",
+        "color": [
+          0,
+          0,
+          0,
+          255
+        ],
+        "size": "14px",
+        "minimum": 11.933087069859535,
+        "project": "webkit-desktop"
+      },
+      {
+        "text": "高幡台団地73号棟に住み続けたい住民の会の記録",
+        "color": [
+          0,
+          0,
+          0,
+          255
+        ],
+        "size": "24px",
+        "minimum": 14.65677651251108,
+        "project": "webkit-mobile"
+      },
+      {
+        "text": "※2013年当時の挨拶",
+        "color": [
+          0,
+          0,
+          0,
+          255
+        ],
+        "size": "12px",
+        "minimum": 14.70915369288854,
+        "project": "webkit-mobile"
+      },
+      {
+        "text": "私たちのホームページにおいでいただきありがとうございます。",
+        "color": [
+          0,
+          0,
+          0,
+          255
+        ],
+        "size": "14px",
+        "minimum": 14.631638071065254,
+        "project": "webkit-mobile"
+      },
+      {
+        "text": "2008年5月1日、読売新聞がスクープして社会問題となった、URの耐震不足住棟の取り壊し問題。この報道で名前が公表された団地は、関東地方では、私たち高幡台団地7",
+        "color": [
+          0,
+          0,
+          0,
+          255
+        ],
+        "size": "14px",
+        "minimum": 13.545175704447933,
+        "project": "webkit-mobile"
+      },
+      {
+        "text": "あれから4年半。私たちは悩み、苦しみ、そして多くの皆様の協力を得ながらいろいろなことを学び、行動してきました。早川由美子監督のドキュメンタリー映画「さようならU",
+        "color": [
+          0,
+          0,
+          0,
+          255
+        ],
+        "size": "14px",
+        "minimum": 13.101563045039272,
+        "project": "webkit-mobile"
+      },
+      {
+        "text": "「住み続けたい」と裁判をたたかっています！",
+        "color": [
+          0,
+          0,
+          0,
+          255
+        ],
+        "size": "14px",
+        "minimum": 12.787680093496547,
+        "project": "webkit-mobile"
+      },
+      {
+        "text": "UR都市機構は2011年1月、残っている7戸の住民に対し、住宅の明け渡しを求め裁判に訴えてきました。「73号棟は耐震強度が不足しており、多額の費用がかかる耐震補",
+        "color": [
+          0,
+          0,
+          0,
+          255
+        ],
+        "size": "14px",
+        "minimum": 14.436978056274873,
+        "project": "webkit-mobile"
+      },
+      {
+        "text": "URは、私たちに「丁寧な説明」をし、「真摯に対応」してきたといいます。しかし私たちは73号棟の耐震補強方法は、URが説明する方法しかないのか、疑問に感じました。",
+        "color": [
+          0,
+          0,
+          0,
+          255
+        ],
+        "size": "14px",
+        "minimum": 13.545175704447933,
+        "project": "webkit-mobile"
+      }
+    ],
+    "PAF-AUDIT": [
+      {
+        "path": "/",
+        "width": 1280,
+        "scroll": 1280,
+        "violations": [],
+        "pending": [
+          "video-caption"
+        ]
+      },
+      {
+        "path": "/news/",
+        "width": 1280,
+        "scroll": 1280,
+        "violations": [],
+        "pending": []
+      },
+      {
+        "path": "/events/",
+        "width": 1280,
+        "scroll": 1280,
+        "violations": [],
+        "pending": []
+      },
+      {
+        "path": "/blog/",
+        "width": 1280,
+        "scroll": 1280,
+        "violations": [],
+        "pending": []
+      },
+      {
+        "path": "/media/",
+        "width": 1280,
+        "scroll": 1280,
+        "violations": [],
+        "pending": []
+      },
+      {
+        "path": "/channel/",
+        "width": 1280,
+        "scroll": 1280,
+        "violations": [],
+        "pending": []
+      },
+      {
+        "path": "/films/goodbye_ur/",
+        "width": 1280,
+        "scroll": 1280,
+        "violations": [],
+        "pending": [
+          "color-contrast"
+        ]
+      },
+      {
+        "path": "/workshop/",
+        "width": 1280,
+        "scroll": 1280,
+        "violations": [],
+        "pending": [
+          "color-contrast"
+        ]
+      },
+      {
+        "path": "/four-walling/",
+        "width": 1280,
+        "scroll": 1280,
+        "violations": [],
+        "pending": [
+          "color-contrast"
+        ]
+      },
+      {
+        "path": "/takahatadai73/",
+        "width": 1280,
+        "scroll": 1280,
+        "violations": [],
+        "pending": [
+          "color-contrast"
+        ]
+      },
+      {
+        "path": "/pafshop/",
+        "width": 1280,
+        "scroll": 1280,
+        "violations": [],
+        "pending": []
+      },
+      {
+        "path": "/pafshop/goodbye_ur/",
+        "width": 1280,
+        "scroll": 1280,
+        "violations": [],
+        "pending": [
+          "color-contrast"
+        ]
+      },
+      {
+        "path": "/pafshop/cart/",
+        "width": 1280,
+        "scroll": 1280,
+        "violations": [],
+        "pending": []
+      },
+      {
+        "path": "/contact/",
+        "width": 1280,
+        "scroll": 1280,
+        "violations": [],
+        "pending": []
+      },
+      {
+        "path": "/",
+        "width": 320,
+        "scroll": 320,
+        "violations": [],
+        "pending": [
+          "video-caption"
+        ]
+      },
+      {
+        "path": "/news/",
+        "width": 320,
+        "scroll": 320,
+        "violations": [],
+        "pending": []
+      },
+      {
+        "path": "/events/",
+        "width": 320,
+        "scroll": 320,
+        "violations": [],
+        "pending": []
+      },
+      {
+        "path": "/blog/",
+        "width": 320,
+        "scroll": 320,
+        "violations": [],
+        "pending": []
+      },
+      {
+        "path": "/media/",
+        "width": 320,
+        "scroll": 320,
+        "violations": [],
+        "pending": []
+      },
+      {
+        "path": "/channel/",
+        "width": 320,
+        "scroll": 320,
+        "violations": [],
+        "pending": []
+      },
+      {
+        "path": "/films/goodbye_ur/",
+        "width": 320,
+        "scroll": 320,
+        "violations": [],
+        "pending": [
+          "color-contrast"
+        ]
+      },
+      {
+        "path": "/workshop/",
+        "width": 320,
+        "scroll": 320,
+        "violations": [],
+        "pending": [
+          "color-contrast"
+        ]
+      },
+      {
+        "path": "/four-walling/",
+        "width": 320,
+        "scroll": 320,
+        "violations": [],
+        "pending": [
+          "color-contrast"
+        ]
+      },
+      {
+        "path": "/takahatadai73/",
+        "width": 320,
+        "scroll": 320,
+        "violations": [],
+        "pending": [
+          "color-contrast"
+        ]
+      },
+      {
+        "path": "/pafshop/",
+        "width": 320,
+        "scroll": 320,
+        "violations": [],
+        "pending": []
+      },
+      {
+        "path": "/pafshop/goodbye_ur/",
+        "width": 320,
+        "scroll": 320,
+        "violations": [],
+        "pending": [
+          "color-contrast"
+        ]
+      },
+      {
+        "path": "/pafshop/cart/",
+        "width": 320,
+        "scroll": 320,
+        "violations": [],
+        "pending": []
+      },
+      {
+        "path": "/contact/",
+        "width": 320,
+        "scroll": 320,
+        "violations": [],
+        "pending": []
+      },
+      {
+        "path": "/",
+        "width": 1280,
+        "scroll": 1280,
+        "violations": [],
+        "pending": [
+          "video-caption"
+        ]
+      },
+      {
+        "path": "/news/",
+        "width": 1280,
+        "scroll": 1280,
+        "violations": [],
+        "pending": []
+      },
+      {
+        "path": "/events/",
+        "width": 1280,
+        "scroll": 1280,
+        "violations": [],
+        "pending": []
+      },
+      {
+        "path": "/blog/",
+        "width": 1280,
+        "scroll": 1280,
+        "violations": [],
+        "pending": []
+      },
+      {
+        "path": "/media/",
+        "width": 1280,
+        "scroll": 1280,
+        "violations": [],
+        "pending": []
+      },
+      {
+        "path": "/channel/",
+        "width": 1280,
+        "scroll": 1280,
+        "violations": [],
+        "pending": []
+      },
+      {
+        "path": "/films/goodbye_ur/",
+        "width": 1280,
+        "scroll": 1280,
+        "violations": [],
+        "pending": [
+          "color-contrast"
+        ]
+      },
+      {
+        "path": "/workshop/",
+        "width": 1280,
+        "scroll": 1280,
+        "violations": [],
+        "pending": [
+          "color-contrast"
+        ]
+      },
+      {
+        "path": "/four-walling/",
+        "width": 1280,
+        "scroll": 1280,
+        "violations": [],
+        "pending": [
+          "color-contrast"
+        ]
+      },
+      {
+        "path": "/takahatadai73/",
+        "width": 1280,
+        "scroll": 1280,
+        "violations": [],
+        "pending": [
+          "color-contrast"
+        ]
+      },
+      {
+        "path": "/pafshop/",
+        "width": 1280,
+        "scroll": 1280,
+        "violations": [],
+        "pending": []
+      },
+      {
+        "path": "/pafshop/goodbye_ur/",
+        "width": 1280,
+        "scroll": 1280,
+        "violations": [],
+        "pending": [
+          "color-contrast"
+        ]
+      },
+      {
+        "path": "/pafshop/cart/",
+        "width": 1280,
+        "scroll": 1280,
+        "violations": [],
+        "pending": []
+      },
+      {
+        "path": "/contact/",
+        "width": 1280,
+        "scroll": 1280,
+        "violations": [],
+        "pending": []
+      },
+      {
+        "path": "/",
+        "width": 320,
+        "scroll": 320,
+        "violations": [],
+        "pending": [
+          "video-caption"
+        ]
+      },
+      {
+        "path": "/news/",
+        "width": 320,
+        "scroll": 320,
+        "violations": [],
+        "pending": []
+      },
+      {
+        "path": "/events/",
+        "width": 320,
+        "scroll": 320,
+        "violations": [],
+        "pending": []
+      },
+      {
+        "path": "/blog/",
+        "width": 320,
+        "scroll": 320,
+        "violations": [],
+        "pending": []
+      },
+      {
+        "path": "/media/",
+        "width": 320,
+        "scroll": 320,
+        "violations": [],
+        "pending": []
+      },
+      {
+        "path": "/channel/",
+        "width": 320,
+        "scroll": 320,
+        "violations": [],
+        "pending": []
+      },
+      {
+        "path": "/films/goodbye_ur/",
+        "width": 320,
+        "scroll": 320,
+        "violations": [],
+        "pending": [
+          "color-contrast"
+        ]
+      },
+      {
+        "path": "/workshop/",
+        "width": 320,
+        "scroll": 320,
+        "violations": [],
+        "pending": [
+          "color-contrast"
+        ]
+      },
+      {
+        "path": "/four-walling/",
+        "width": 320,
+        "scroll": 320,
+        "violations": [],
+        "pending": [
+          "color-contrast"
+        ]
+      },
+      {
+        "path": "/takahatadai73/",
+        "width": 320,
+        "scroll": 320,
+        "violations": [],
+        "pending": [
+          "color-contrast"
+        ]
+      },
+      {
+        "path": "/pafshop/",
+        "width": 320,
+        "scroll": 320,
+        "violations": [],
+        "pending": []
+      },
+      {
+        "path": "/pafshop/goodbye_ur/",
+        "width": 320,
+        "scroll": 320,
+        "violations": [],
+        "pending": [
+          "color-contrast"
+        ]
+      },
+      {
+        "path": "/pafshop/cart/",
+        "width": 320,
+        "scroll": 320,
+        "violations": [],
+        "pending": []
+      },
+      {
+        "path": "/contact/",
+        "width": 320,
+        "scroll": 320,
+        "violations": [],
+        "pending": []
+      }
+    ]
+  }
+}
