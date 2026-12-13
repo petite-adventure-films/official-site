@@ -96,10 +96,12 @@ a[data-pdf-viewer] {
   scroll-margin-top: 9rem;
 }
 
+/* Native dialog focus restoration can omit :focus-visible in Firefox. Keep the
+   originating PDF link visible whenever it regains focus. */
 button[data-bullet]:focus-visible,
 .paf-outline-control:focus-visible,
 [data-tkhd73-timeline-detail] a:focus-visible,
-a[data-pdf-viewer]:focus-visible {
+a[data-pdf-viewer]:focus {
   outline: var(--paf-focus-width) solid var(--paf-color-focus-ring);
   outline-offset: 1px;
 }

@@ -119,3 +119,12 @@ jobs:
             astro/playwright-report/
             astro/test-results/
           retention-days: 14
+      - name: Upload focused regression screenshots
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: public-quality-regressions
+          path: |
+            astro/test-results/**/top-320.png
+            astro/test-results/**/pdf-return-*.png
+          retention-days: 14

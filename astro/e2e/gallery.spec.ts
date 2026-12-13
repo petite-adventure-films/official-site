@@ -88,7 +88,8 @@ test('73号棟の年表と陳述書のPDFをキーボードで開いて戻れる
       .map((item) => item.textContent),
   );
   expect(small).toEqual([]);
-  for (const link of [page.locator('details a[data-pdf-viewer]').first(), links.last()]) {
+  const pdfLinks = [page.locator('details a[data-pdf-viewer]').first(), links.last()];
+  for (const [index, link] of pdfLinks.entries()) {
     await link.focus();
     await page.keyboard.press('Enter');
     const dialog = page.getByRole('dialog');
@@ -99,6 +100,7 @@ test('73号棟の年表と陳述書のPDFをキーボードで開いて戻れる
     await expect(dialog).toBeHidden();
     await expect(link).toBeFocused();
     await expect(link).toHaveCSS('outline-style', 'solid');
+    await page.screenshot({ path: info.outputPath(`pdf-return-${String(index)}.png`) });
   }
 });
 
