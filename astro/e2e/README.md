@@ -10,7 +10,7 @@ pnpm run test:e2e
 pnpm run test:e2e:report
 ```
 
-初回セットアップ時に `lefthook install` でGitフックを登録する。開発中は `pnpm run test:e2e` で確認し、push対象にアプリ・データ・依存関係・テスト設定の変更が含まれる場合はpre-pushフックが同じテストを実行する。対象判定は `scripts/e2e-scope.mjs` をCIと共有し、文書のみなら省略する。失敗した場合はpushを停止する。判定のテストはリポジトリルートで `node --test scripts/e2e-scope.test.mjs` を実行する。
+PR・push時のE2E自動実行は `docs/development-rules.md` に従い休止中。必要なときにローカルまたは手動CIで実行する。変更範囲判定のスクリプトは維持しているが、自動実行の再開済みとは扱わない。
 
 通常の公開ページをビルドし、専用ポート4325でpreviewを起動する。既存サーバーは再利用しない。ビルド先は `.e2e-dist/` とし、通常の `dist/` と分ける。
 
@@ -18,4 +18,12 @@ pnpm run test:e2e:report
 
 ChromiumのPC・360px幅で月別タブ、キーボード操作、カードから詳細への遷移、年別一覧の折り返しを検証する。テストは見た目の完全一致やWCAG全項目の適合を保証しない。
 
-PRでは変更判定を行い、対象の変更がある場合だけ `Astro E2E / Playwright (Chromium)` のブラウザテストを実行する。文書のみでもチェックは成功で終了する。CIはPR全体、pre-pushはpush対象のファイルを判定する。手動のworkflow_dispatchでは常にE2Eを実行する。Actionsの `playwright-report` 成果物をダウンロードするとHTMLレポートと失敗時のスクリーンショット・トレースを確認できる（保存期間7日）。ローカルでは `playwright-report/` と `test-results/` に出力する。
+Actionsの `Application E2E` は手動実行。`suite=application` は従来の公開サイト・CMS検査、`suite=public-quality` は公開サイトだけをFirefoxとWebKitの専用ヘッドレスプロセスで検査する。
+
+```sh
+gh workflow run astro-e2e.yml --ref <検証ブランチ> -f suite=public-quality
+```
+
+公開品質用の設定は `playwright.quality.config.ts`。1280pxと320pxのviewportで検査し、実機のモバイル端末や読み上げ音声の検証とは区別する。axe-core 4.10.3をCIの一時ディレクトリへ導入し、代表14経路の違反と判定保留を集計する。集計テストは違反があっても失敗しないため、CIの成否だけで適合を判断しない。ルート文字サイズの200%検査はイベントカードが対象で、全ページのブラウザズーム評価ではない。
+
+`public-quality-firefox-webkit` 成果物にHTMLレポート、各経路のスクリーンショット・監査JSON、失敗時のトレースを14日間保存する。通常検査の `playwright-report` は7日間。ローカルでは `playwright-report/` と `test-results/` に出力する。

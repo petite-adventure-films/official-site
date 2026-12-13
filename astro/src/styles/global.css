@@ -26,6 +26,10 @@
 }
 
 @layer utilities {
+  /* Figma: https://www.figma.com/design/KOXqODf4v4aBYzNOyFipMO?node-id=139-74 */
+  .paf-outline-control {
+    @apply border-paf-border-default bg-paf-bg-page px-paf-8 py-paf-4 text-paf-text-primary hover:bg-paf-bg-subtle focus-visible:outline-paf-focus-ring border focus-visible:outline-2 focus-visible:outline-offset-2;
+  }
   .link-text:not([aria-disabled='true']) {
     @apply text-blue-600 underline sm:hover:text-blue-400 sm:hover:no-underline;
   }
@@ -92,9 +96,12 @@ a[data-pdf-viewer] {
   scroll-margin-top: 9rem;
 }
 
+/* Native dialog focus restoration can omit :focus-visible in Firefox. Keep the
+   originating PDF link visible whenever it regains focus. */
 button[data-bullet]:focus-visible,
+.paf-outline-control:focus-visible,
 [data-tkhd73-timeline-detail] a:focus-visible,
-a[data-pdf-viewer]:focus-visible {
+a[data-pdf-viewer]:focus {
   outline: var(--paf-focus-width) solid var(--paf-color-focus-ring);
   outline-offset: 1px;
 }
