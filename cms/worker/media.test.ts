@@ -88,3 +88,30 @@ test('registers the saved WebP under its own MIME, hash and storage key', async 
     storageKey: `originals/${body.sha256.slice(0,2)}/${body.sha256}.webp`,
   } });
 });
+
+test('completion rejects wrong actor, expired upload, wrong size, hash or format without committing', async () => {
+  const bucket = (await f.runtime.getR2Bucket('MEDIA')) as unknown as Required<
+    import('./routes/media').MediaBucket
+  >;
+  for (const reason of ['actor', 'expired', 'size', 'hash', 'format']) {
+    const bytes = reason === 'format' ? pdf : png;
+    const registration = await req('/api/media/uploads', 'POST', await input(bytes));
+    expect(registration.status).toBe(201);
+    const { id } = (await registration.json()) as { id: string };
+    const stored = reason === 'size' ? png.subarray(1) : reason === 'hash' ? Buffer.alloc(png.length) : bytes;
+    await bucket.put('uploads/' + id, Uint8Array.from(stored).buffer);
+    if (reason === 'actor')
+      await f.db.prepare("UPDATE media_uploads SET actor='other-editor' WHERE id=?").bind(id).run();
+    if (reason === 'expired')
+      await f.db.prepare('UPDATE media_uploads SET expires_at=0 WHERE id=?').bind(id).run();
+    const result = await req('/api/media/' + id + '/complete', 'POST', {});
+    expect(result.status, reason).toBe(reason === 'actor' ? 403 : reason === 'expired' ? 410 : 422);
+    if (reason === 'size' || reason === 'hash')
+      expect(await result.json()).toMatchObject({ error: 'file_' + reason + '_mismatch' });
+    expect(await f.db.prepare('SELECT asset_json FROM media_uploads WHERE id=?').bind(id).first()).toEqual({
+      asset_json: null,
+    });
+    expect((await req('/api/media/' + id + '/file')).status).toBe(404);
+  }
+  expect((await bucket.list({ prefix: 'originals/' })).objects).toHaveLength(0);
+});
