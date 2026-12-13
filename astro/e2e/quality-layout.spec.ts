@@ -20,6 +20,10 @@ test('320px top page fits the viewport', async ({ page }, info) => {
 
 test('73号棟の年と写真の選択・通知がキーボード操作に追従する', async ({ page }) => {
   await page.goto('/takahatadai73/');
+  // SSR markup is visible before the client:load event handlers are attached.
+  await expect(page.locator('astro-island[component-url*="GoodbyeGallery"]')).not.toHaveAttribute(
+    'ssr',
+  );
   const first = page.getByRole('tab', { name: '2013', exact: true });
   const last = page.getByRole('tab', { name: '2014', exact: true });
   await first.focus();
