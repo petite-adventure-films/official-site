@@ -25,14 +25,16 @@ test('73号棟の年と写真の選択・通知がキーボード操作に追従
     'ssr',
   );
   const first = page.getByRole('tab', { name: '2013', exact: true });
-  const last = page.getByRole('tab', { name: '2014', exact: true });
+  const middle = page.getByRole('tab', { name: '2014', exact: true });
+  const last = page.getByRole('tab', { name: '2015', exact: true });
   await first.focus();
   for (const [key, target] of [
-    ['ArrowRight', last],
+    ['ArrowRight', middle],
     ['ArrowLeft', first],
     ['End', last],
     ['Home', first],
     ['ArrowLeft', last],
+    ['ArrowLeft', middle],
   ] as const) {
     await page.keyboard.press(key);
     await expect(target).toBeFocused();
