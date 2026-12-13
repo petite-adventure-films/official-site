@@ -1,6 +1,6 @@
 # 公開品質の残件と検証 #583
 
-2026-12-13 JST、Codex。分岐元は `version-4` の `a31a5f092f9d1e46beec8865e42e6b88fe12eba1`。この文書と同じ変更でトップ動画とナビを修正した。開発側の部分確認であり、最終公開候補の指定、実機・支援技術による評価、サイト全体のAA適合は未確認。
+2026-12-13 JST、Codex。分岐元は `version-4` の `a31a5f092f9d1e46beec8865e42e6b88fe12eba1`。この文書と同じ変更でトップ動画・ナビ・320pxの横幅・PDF復帰時のフォーカス枠を修正した。開発側の部分確認であり、最終公開候補の指定、実機・支援技術による評価、サイト全体のAA適合は未確認。
 
 ## 今回の確認
 
@@ -24,7 +24,7 @@ node --import ./e2e/fixed-date.mjs ./node_modules/astro/bin/astro.mjs build --ou
 |73号棟・1.4.3 / 1.4.11|#601 で本文等の白背景を撤去し、年・月の背景は25%に戻った。#579 の70%白背景による最低コントラスト計算は現行版に適用できない。実際の背景写真、各幅と選択・フォーカス状態で再評価する。|
 |トップ動画・2.2.2|`HomeOpening.astro` が背景とヒーローの動画をスクリプトで再生し、両動画は loop、controlsなし。関連実装に停止操作がなく、`prefers-reduced-motion: reduce` でも `skipOpening()` が再生を呼ぶ。今回、両動画をまとめて停止・再生する操作を追加し、reduce時の自動再生を抑止。Safariで操作を確認した。動画内容の評価は残る。[基準解説](https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide.html)。|
 |共通ナビ・4.1.2|`AppNav.astro` のボタンは `aria-haspopup="true"` だが、対応先は menu ではなく nav。ARIAの true は menu を意味するため指定が不整合。今回この属性を除去し、aria-expanded / aria-controlsを維持。Safariのアクセシビリティツリーで展開・折りたたみ、Escapeでのフォーカス復帰を確認した。[ARIA定義](https://www.w3.org/TR/wai-aria-1.2/#aria-haspopup)。|
-|トップ320px・1.4.10|専用CIでFirefox・WebKitともにviewport 320pxに対してscrollWidth 336pxを検出。横幅超過は未解消。`HomeHero.astro` の固定幅と親の余白を含むレイアウトが修正対象。|
+|トップ320px・1.4.10|ヒーローを親幅以内に制限し、320:220の縦横比を維持。修正後の専用CIでFirefox・WebKitともにviewport / scrollWidthが320pxとなり、横超過を解消。|
 
 ## トップ動画・ナビの修正確認
 
@@ -39,12 +39,20 @@ node --import ./e2e/fixed-date.mjs ./node_modules/astro/bin/astro.mjs build --ou
 利用者の許可に基づき、GitHub ActionsのLinux環境でPlaywright専用Firefox／WebKitをヘッドレス実行。手動workflowの `suite=public-quality` だけを実行し、ChromiumとCMSのジョブはスキップした。実行方法は `astro/e2e/README.md` を参照。通常のPR・pushによるE2E自動実行は休止を維持する。
 
 - [初回検査](https://github.com/petite-adventure-films/official-site/actions/runs/49089863842)は `d3323a2c7`、104件中94件成功・10件失敗。追加した年タブテストがEndの移動先を2014年と誤認していたため、実データの2015年へ訂正。初期化完了待ちも追加。失敗4件をサイトの不具合とは扱わない。
-- [最終検査](https://github.com/petite-adventure-films/official-site/actions/runs/49092342668)は `10873399e`、104件中98件成功・6件失敗（2.6分）。年タブの左右矢印・Home・End・端での循環、写真切替後のフォーカスとstatus更新は4プロジェクトすべて成功。失敗は下記の横幅超過4件とFirefoxのPDFフォーカス枠2件。
+- [修正前検査](https://github.com/petite-adventure-films/official-site/actions/runs/49092342668)は `10873399e`、104件中98件成功・6件失敗（2.6分）。年タブの左右矢印・Home・End・端での循環、写真切替後のフォーカスとstatus更新は4プロジェクトすべて成功。失敗は下記の横幅超過4件とFirefoxのPDFフォーカス枠2件。
 - 代表14経路×2エンジン×1280px/320pxの56件をaxe-core 4.10.3で集計し、違反検出0件。トップのvideo-captionは4件、写真等のcolor-contrastは20件の判定保留。違反0件は横幅超過や読み上げの問題がないことを意味しない。
 - 動画の停止・再生、reduce時の自動再生抑止、ナビの開閉とEscape復帰、商品タブ、カート数量と送料、問い合わせの確認・再編集は両エンジン・両幅で成功。外部送信・決済は実行していない。
 - イベントカードはルート文字サイズ16px→32pxで文字・行高が拡大し、カード内に収まることを検査。全ページの200%ブラウザズーム、実機の回転、読み上げ音声の検証ではない。
-- トップは320pxで336pxに横超過（4プロジェクト）。FirefoxのPDF開閉では元リンクへのフォーカス復帰自体は成功したが、枠の `outline-style` が `none`（2プロジェクト）。いずれも未解消として残す。
+- トップは320pxで336pxに横超過（4プロジェクト）。FirefoxのPDF開閉では元リンクへのフォーカス復帰自体は成功したが、枠の `outline-style` が `none`（2プロジェクト）。この2件を修正し、下記で再検査した。
 - `public-quality-firefox-webkit` 成果物に経路別スクリーンショット、監査JSON、HTMLレポートと失敗時トレースを14日間保存。初回の237MBの成果物はローカル取得がタイムアウトしたため、今回の結果は取得した実行ログに基づく。スクリーンショットを目視評価済みとは扱わない。
+
+## 横幅・PDF復帰時の枠の修正確認
+
+- `HomeHero.astro` の固定高さを縦横比16:11へ変更し、`max-w-full` で親幅に収める。320px時の左右余白を保持する。
+- PDFリンクは `:focus-visible` だけでなく `:focus` で既存トークンの枠を表示する。Firefoxでネイティブdialogから復帰したリンクにfocus-visibleが付かない場合も、現在位置を示す。クリック時にも枠を表示する。
+- [修正後の専用CI](https://github.com/petite-adventure-films/official-site/actions/runs/49093766442)、`8699fa640`：104件すべて成功（4.5分）。Firefox／WebKitの両幅で、320pxの横超過なし、PDF2リンクの開閉・元リンクへの復帰・solidの枠を確認。既存の合格条件は維持した。
+- axeの56集計は違反0、字幕4・コントラスト20の判定保留。実機・読み上げ・映像内容・PDF内部の評価は代替しない。
+- 修正箇所の画像を小さい別成果物 `public-quality-regressions` として14日間保存する。
 
 ## 手動評価と外部連携の残り
 
