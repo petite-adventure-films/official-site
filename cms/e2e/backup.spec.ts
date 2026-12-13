@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
 
 test('バックアップ作成・再訪・失敗・再試行・取得・期限切れ', async ({ page }) => {
@@ -29,6 +30,7 @@ test('バックアップ作成・再訪・失敗・再試行・取得・期限�
   });
   await page.route('**/api/backups/example/download', (route) =>
     route.fulfill({
+      contentType: 'application/x-tar',
       headers: { 'Content-Disposition': 'attachment; filename="example.tar"' },
       body: 'fixture',
     }),
@@ -53,7 +55,9 @@ test('バックアップ作成・再訪・失敗・再試行・取得・期限�
   await page.screenshot({ path: 'test-results/backup-ready.png' });
   const download = page.waitForEvent('download');
   await page.getByRole('link', { name: /ダウンロード（2.17 GB）/ }).click();
-  expect((await download).suggestedFilename()).toBe('example.tar');
+  const file = await download;
+  expect(file.suggestedFilename()).toBe('example.tar');
+  expect(await readFile(await file.path(), 'utf8')).toBe('fixture');
   state = 'expired';
   await page.reload();
   await expect(page.getByRole('status')).toContainText('期限が切れました');
