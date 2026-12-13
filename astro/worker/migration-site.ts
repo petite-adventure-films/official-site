@@ -3,6 +3,7 @@ import {
   migrationMediaOrigin,
   type LegacyMediaEnvironment,
 } from '../../cms/worker/legacy-media-redirect';
+import { publicationCode, maxCodeBytes } from '../../packages/content-schema/publication-code';
 import { publicationMediaIndexPath } from '../../packages/content-schema/publication-media';
 import { sha256 } from '../../cms/worker/services/media-files';
 import { registeredMigrationMedia } from '../../cms/worker/registered-migration-media';
@@ -84,6 +85,18 @@ export default {
         return unavailable();
       }
     }
-    return env.ASSETS.fetch(request);
+    const code = publicationCode(path.slice(1));
+    if (!code || !['GET', 'HEAD'].includes(request.method)) return env.ASSETS.fetch(request);
+    const local = await env.ASSETS.fetch(request);
+    if (local.status !== 404) return local;
+    try {
+      const object = await env.MEDIA.get(code.key);
+      if (!object) return missing();
+      if (!object.size || object.size > maxCodeBytes) return unavailable();
+      return new Response(request.method === 'HEAD' ? null : await object.arrayBuffer(), { headers: {
+        'Content-Type': code.mime, 'Content-Length': String(object.size),
+        'Cache-Control': 'private, max-age=31536000, immutable', 'X-Content-Type-Options': 'nosniff',
+      } });
+    } catch { return unavailable(); }
   },
 };

@@ -8,7 +8,7 @@ import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { writeNumberedListRedirects } from '../../astro/scripts/write-numbered-list-redirects.mjs';
 import { checkBlogPaths, checkArticlePaths, writeBlogAssets, checkWithdrawnPaths } from './publication-runner.mjs';
-import { combinePublicationArtifacts, readPublicationBase, writePublicationState } from './publication-artifacts.mjs';
+import { combinePublicationArtifacts, readPublicationBase, verifyRebuiltAssets, writePublicationState } from './publication-artifacts.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const astro = join(root, 'astro');
@@ -18,14 +18,19 @@ const siteOrigin = target.siteOrigin;
 const manifestPath = process.argv[2];
 if (!manifestPath || process.argv.length !== 3) throw new Error('Usage: node cms/scripts/prepare-staging-release.mjs <manifest.json>');
 
-const manifest = JSON.parse(await readFile(manifestPath, 'utf8'));
-validateStagingManifest(manifest, process.env.PUBLICATION_TARGET);
+let manifest;
+try {
+  manifest = JSON.parse(await readFile(manifestPath, 'utf8'));
+  validateStagingManifest(manifest, process.env.PUBLICATION_TARGET);
+} catch (cause) {
+  throw Error('invalid_publication_input', { cause });
+}
 const { delivery, snapshot, blogs, articles = [], assets, reusedAssets = [], publicationMedia = [], redirects, withdrawn = [], taxonomy } = manifest;
 const publicationDate = manifest.buildDate ?? new Intl.DateTimeFormat('sv-SE', {
   timeZone: 'Asia/Tokyo', year: 'numeric', month: '2-digit', day: '2-digit',
 }).format();
 if (!/^\d{4}-\d{2}-\d{2}$/.test(publicationDate) || !Number.isFinite(Date.parse(publicationDate)))
-  throw Error('invalid_publication_date');
+  throw Error('invalid_publication_input');
 
 async function codeIdentity() {
   const paths = ['astro/worker', 'astro/src', 'astro/data', 'astro/public', 'astro/scripts', 'astro/astro.config.mjs',
@@ -50,7 +55,13 @@ await mkdir(lock);
 let scratch;
 try {
   const code = await codeIdentity();
-  const previous = base ? await readPublicationBase(base, expected, code) : null;
+  const baseline = base ? await readPublicationBase(base, expected, code, {
+    allowRebuild: process.env.PUBLICATION_TARGET === 'migration' &&
+      process.env.PAF_VERIFIED_DELTA === '1',
+  }) : null;
+  const rebuilt = baseline?.rebuild ?? false;
+  if (rebuilt) process.stderr.write('PAF_RENDER_FULL\n');
+  const previous = rebuilt ? null : baseline;
   scratch = await mkdtemp(join(output, '..', '.paf-stage-release-'));
   const eventFile = join(scratch, 'events.json');
   const blogFile = join(scratch, 'blogs.json');
@@ -60,13 +71,17 @@ try {
     assets: [...assets, ...reusedAssets, ...publicationMedia].map(({ id, extension }) => ({ id, extension, display: manifest.display?.[id] })) }), { mode: 0o600 });
   await writeFile(planFile, JSON.stringify({ previous: previous?.routes ?? null }), { mode: 0o600 });
   const buildOutput = join(scratch, 'rendered');
-  execFileSync(process.execPath, ['scripts/build-staging.mjs'], {
-    cwd: astro, stdio: ['ignore', 'ignore', 'inherit'],
-    env: { ...process.env, PAF_CMS_ONLY: taxonomy ? '1' : '', CMS_EVENT_SNAPSHOT: '', CMS_RELEASE_SNAPSHOT: eventFile,
-      CMS_BLOG_RELEASE_SNAPSHOT: blogFile, CMS_SITE_ORIGIN: siteOrigin, TZ: 'Asia/Tokyo',
-      PAF_PUBLICATION_PLAN: planFile, PAF_PUBLICATION_DATE: publicationDate, PAF_STAGING_OUTPUT: buildOutput,
-      PAF_INCREMENTAL_VIDEO: previous ? '1' : '' },
-  });
+  try {
+    execFileSync(process.execPath, ['scripts/build-staging.mjs'], {
+      cwd: astro, stdio: ['ignore', 'ignore', 'inherit'],
+      env: { ...process.env, PAF_CMS_ONLY: taxonomy ? '1' : '', CMS_EVENT_SNAPSHOT: '', CMS_RELEASE_SNAPSHOT: eventFile,
+        CMS_BLOG_RELEASE_SNAPSHOT: blogFile, CMS_SITE_ORIGIN: siteOrigin, TZ: 'Asia/Tokyo',
+        PAF_PUBLICATION_PLAN: planFile, PAF_PUBLICATION_DATE: publicationDate, PAF_STAGING_OUTPUT: buildOutput,
+        PAF_INCREMENTAL_VIDEO: previous ? '1' : '' },
+    });
+  } catch (cause) {
+    throw Error('publication_build_failed', { cause });
+  }
   const plan = JSON.parse(await readFile(planFile, 'utf8'));
   let assembled = buildOutput;
   if (previous) {
@@ -86,13 +101,22 @@ try {
     await mkdir(join(index, '..'), { recursive: true });
     await writeFile(index, JSON.stringify(mediaIndex(publicationMedia, manifest.display)));
   }
-  await writeNumberedListRedirects(assembled);
+  const codeAssets = rebuilt ? await verifyRebuiltAssets(baseline.files, assembled, base) : [];
+  try {
+    await writeNumberedListRedirects(assembled);
+  } catch (cause) {
+    throw Error('publication_output_invalid', { cause });
+  }
   if (redirects.length) {
     await writeFile(join(assembled, '_redirects'), redirects.map(({ from, to }) => `${from} ${to} 301\n`).join(''), { flag: 'a' });
   }
-  await checkWithdrawnPaths(assembled, withdrawn);
-  await checkBlogPaths(assembled, blogs, redirects);
-  await checkArticlePaths(assembled, articles);
+  try {
+    await checkWithdrawnPaths(assembled, withdrawn);
+    await checkBlogPaths(assembled, blogs, redirects);
+    await checkArticlePaths(assembled, articles);
+  } catch (cause) {
+    throw Error('publication_output_invalid', { cause });
+  }
   const releaseId = `${delivery.operationId}-${delivery.attempt}`;
   const releaseHash = manifestReleaseHash(manifest);
   const displayHash = manifest.display
@@ -104,7 +128,7 @@ try {
   await rm(output, { recursive: true, force: true });
   await rename(assembled, output);
   await rename(assembled + '.publication.json', output + '.publication.json');
-  console.log(JSON.stringify({ releaseId, releaseHash, artifactsHash, displayHash, output, rendered: plan.rendered, removed: plan.removed }));
+  console.log(JSON.stringify({ releaseId, releaseHash, artifactsHash, displayHash, output, rebuilt, codeAssets, rendered: plan.rendered, removed: plan.removed }));
 } finally {
   if (scratch) await rm(scratch, { recursive: true, force: true });
   await rm(lock, { recursive: true, force: true });
