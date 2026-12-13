@@ -1,0 +1,504 @@
+{
+  "base": "7d556e270085be58c7b609402fe076678a47f7df",
+  "date": "2026-12-13",
+  "tool": "Poppler pdfinfo / pdftotext -layout",
+  "records": [
+    {
+      "path": "https://www.petiteadventurefilms.com/wp/wp-content/uploads/2014/02/images.pdf",
+      "sha256": "b55c8696aa1245fd12e31e50332a93a6d48fc236b01e51ebb629e052cc4da2ad",
+      "pages": 1,
+      "tagged": "no",
+      "characters": 0,
+      "empty_text_pages": [
+        1
+      ]
+    },
+    {
+      "path": "https://www.petiteadventurefilms.com/wp/wp-content/uploads/2011/11/photo.pdf",
+      "sha256": "61a3802daa88d7cf3e04e461d4b0092f68efd7fea79f6c4ebd8e62ec751cad42",
+      "pages": 1,
+      "tagged": "no",
+      "characters": 0,
+      "empty_text_pages": [
+        1
+      ]
+    },
+    {
+      "path": "https://www.petiteadventurefilms.com/wp/wp-content/uploads/2011/11/re1.pdf",
+      "sha256": "f37d886ef39543dc18aa4d510bb2f2a4f260c813cfd2cb293602c920d0924233",
+      "pages": 1,
+      "tagged": "no",
+      "characters": 0,
+      "empty_text_pages": [
+        1
+      ]
+    },
+    {
+      "path": "astro/public/assets/documents/takahatadai73/20130328_UR判決.pdf",
+      "sha256": "5ac9ca3997c6f42c7298436e88374d8d26e062e0bdfe54beee664ed0865aa330",
+      "pages": 32,
+      "tagged": "no",
+      "characters": 0,
+      "empty_text_pages": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32
+      ]
+    },
+    {
+      "path": "astro/public/assets/documents/takahatadai73/73号棟署名簿UR向け.pdf",
+      "sha256": "89db93ea6e6e63f0dd2b1d76c3b3449e79d4c98d55164b1776cf36bb9609a142",
+      "pages": 1,
+      "tagged": "no",
+      "characters": 578,
+      "empty_text_pages": []
+    },
+    {
+      "path": "astro/public/assets/documents/takahatadai73/statement_1.pdf",
+      "sha256": "3cf03ef62155506a13595de42131904010388f70551aa78f09693c67995c055a",
+      "pages": 2,
+      "tagged": "no",
+      "characters": 1431,
+      "empty_text_pages": []
+    },
+    {
+      "path": "astro/public/assets/documents/takahatadai73/statement_3.pdf",
+      "sha256": "4a025e171d485c09c17a61bd3885c2f337155a46d29bc5dac30573f84729d801",
+      "pages": 1,
+      "tagged": "no",
+      "characters": 1086,
+      "empty_text_pages": []
+    },
+    {
+      "path": "astro/public/assets/documents/takahatadai73/statement_4.pdf",
+      "sha256": "d29315aea79d8594e7018380fb2361e75e59df4bcd07c0c37e0acb69c631e264",
+      "pages": 1,
+      "tagged": "no",
+      "characters": 822,
+      "empty_text_pages": []
+    },
+    {
+      "path": "astro/public/assets/documents/takahatadai73/statement_5.pdf",
+      "sha256": "5d8a2b001bb0451493283969aa9bb7a5fdaedc2a319db0ab51918431e6eb21f9",
+      "pages": 1,
+      "tagged": "no",
+      "characters": 1259,
+      "empty_text_pages": []
+    },
+    {
+      "path": "astro/public/assets/documents/takahatadai73/statement_6.pdf",
+      "sha256": "b4490368e71fa78a01e1a6d51a78c677e40c5f0bf51f53113549800d661b1def",
+      "pages": 1,
+      "tagged": "no",
+      "characters": 996,
+      "empty_text_pages": []
+    },
+    {
+      "path": "astro/public/assets/documents/takahatadai73/statement_8.pdf",
+      "sha256": "d0d261f0010b79302efc922f2ea7001a49646da9aac3a4443dc654f10e1d471f",
+      "pages": 1,
+      "tagged": "no",
+      "characters": 829,
+      "empty_text_pages": []
+    },
+    {
+      "path": "astro/public/assets/documents/takahatadai73/statement_9.pdf",
+      "sha256": "f4a737843b2952f8d74006ba5607ca452680d0a7c2d94c005473593cb2e0bde0",
+      "pages": 1,
+      "tagged": "no",
+      "characters": 939,
+      "empty_text_pages": []
+    },
+    {
+      "path": "astro/public/assets/documents/takahatadai73/town_planning.pdf",
+      "sha256": "0c3aaf79ba494d97f3236325b0967e529115fa06e66c99bb9e476a41a2ccd2fc",
+      "pages": 19,
+      "tagged": "yes",
+      "characters": 9218,
+      "empty_text_pages": [
+        2
+      ]
+    },
+    {
+      "path": "astro/public/assets/documents/takahatadai73/住民の会ニュース10.pdf",
+      "sha256": "2acfd957c050f28a963a08c94dff4be56d80fd83edb2086ede4e413013909c62",
+      "pages": 4,
+      "tagged": "no",
+      "characters": 3309,
+      "empty_text_pages": []
+    },
+    {
+      "path": "astro/public/assets/documents/takahatadai73/住民の会ニュース11.pdf",
+      "sha256": "51ec6deff479dec52c74cda83ce21fe7f4175195a5445658db91aa310aaaf6a2",
+      "pages": 4,
+      "tagged": "no",
+      "characters": 3305,
+      "empty_text_pages": []
+    },
+    {
+      "path": "astro/public/assets/documents/takahatadai73/住民の会ニュース12.pdf",
+      "sha256": "98b8c1d8a85884b1803343b105f94adde9f280a95c9185135fadb102ebb97935",
+      "pages": 4,
+      "tagged": "no",
+      "characters": 3254,
+      "empty_text_pages": []
+    },
+    {
+      "path": "astro/public/assets/documents/takahatadai73/住民の会ニュース13.pdf",
+      "sha256": "ef1f93d25b683b013a6acc66f4ff178695897dd10e11765cc9e1fc8fe4947dae",
+      "pages": 4,
+      "tagged": "no",
+      "characters": 3197,
+      "empty_text_pages": []
+    },
+    {
+      "path": "astro/public/assets/documents/takahatadai73/住民の会ニュース14.pdf",
+      "sha256": "c139b3bdca73d3af3314a72a023ae75552a7ae20bf42c6c4e84fb59826964aa6",
+      "pages": 4,
+      "tagged": "no",
+      "characters": 3102,
+      "empty_text_pages": []
+    },
+    {
+      "path": "astro/public/assets/documents/takahatadai73/住民の会ニュース15.pdf",
+      "sha256": "aac31ccbb91e2c092866aa0bd19f05bbae4172fe089a1737c60bb101511a06b7",
+      "pages": 2,
+      "tagged": "no",
+      "characters": 1480,
+      "empty_text_pages": []
+    },
+    {
+      "path": "astro/public/assets/documents/takahatadai73/住民の会ニュース16.pdf",
+      "sha256": "75132f34f52197a799d54a5990e153b0f193acf6100b4049721631a6ea36b438",
+      "pages": 2,
+      "tagged": "no",
+      "characters": 1555,
+      "empty_text_pages": []
+    },
+    {
+      "path": "astro/public/assets/documents/takahatadai73/住民の会ニュース17.pdf",
+      "sha256": "c6961b571e16996aa1ff5ea7f07efaacbf90e05c7cabb1b9c94af22b185c70fb",
+      "pages": 4,
+      "tagged": "no",
+      "characters": 3087,
+      "empty_text_pages": []
+    },
+    {
+      "path": "astro/public/assets/documents/takahatadai73/住民の会ニュース18.pdf",
+      "sha256": "f082ce2285f09a89e6cb4bb6ca228f1fe24a9b70d0910eeaea43b7121da3298e",
+      "pages": 2,
+      "tagged": "no",
+      "characters": 1814,
+      "empty_text_pages": []
+    },
+    {
+      "path": "astro/public/assets/documents/takahatadai73/住民の会ニュース19.pdf",
+      "sha256": "87e8ed60c3b8fdb40d50041fbf8999a2a189741612b169c7d7ab998575bc68c2",
+      "pages": 2,
+      "tagged": "no",
+      "characters": 2086,
+      "empty_text_pages": []
+    },
+    {
+      "path": "astro/public/assets/documents/takahatadai73/住民の会ニュース1_創刊号.pdf",
+      "sha256": "913af4daa1b7ec46a266cfab875a551505fb1d55e8ae8a935435c10dc741af63",
+      "pages": 4,
+      "tagged": "no",
+      "characters": 2622,
+      "empty_text_pages": []
+    },
+    {
+      "path": "astro/public/assets/documents/takahatadai73/住民の会ニュース2.pdf",
+      "sha256": "c0610ef43c42749d9eef27925d94d480bc8a7f336db31fcb3e1d5d3f2229fad1",
+      "pages": 4,
+      "tagged": "no",
+      "characters": 2687,
+      "empty_text_pages": []
+    },
+    {
+      "path": "astro/public/assets/documents/takahatadai73/住民の会ニュース20.pdf",
+      "sha256": "89bc79f1f13a0ec2c7fa54d74d2a6fba749a685f60ac79f7db49acc17f86be11",
+      "pages": 2,
+      "tagged": "no",
+      "characters": 1760,
+      "empty_text_pages": []
+    },
+    {
+      "path": "astro/public/assets/documents/takahatadai73/住民の会ニュース21.pdf",
+      "sha256": "57d02cb76460e8ce349fddaa62e71c358bfdfe5887b149e512a6ba37390456a3",
+      "pages": 2,
+      "tagged": "no",
+      "characters": 1728,
+      "empty_text_pages": []
+    },
+    {
+      "path": "astro/public/assets/documents/takahatadai73/住民の会ニュース22.pdf",
+      "sha256": "1ed53f5728fcbce9b5a15265834fddedabd19c718b356209164a52c5bd3bfff1",
+      "pages": 2,
+      "tagged": "no",
+      "characters": 2204,
+      "empty_text_pages": []
+    },
+    {
+      "path": "astro/public/assets/documents/takahatadai73/住民の会ニュース23.pdf",
+      "sha256": "d2ac1eaffa9d580e085aa47fbfa58b317cc688b5997e6da0a8f214f99bd7a298",
+      "pages": 2,
+      "tagged": "no",
+      "characters": 2131,
+      "empty_text_pages": []
+    },
+    {
+      "path": "astro/public/assets/documents/takahatadai73/住民の会ニュース24.pdf",
+      "sha256": "18ca57356345ba2c29f7ef14b8afa0535f9c5ba683eb324ff7e7f6bab88c5433",
+      "pages": 2,
+      "tagged": "no",
+      "characters": 1464,
+      "empty_text_pages": []
+    },
+    {
+      "path": "astro/public/assets/documents/takahatadai73/住民の会ニュース28_最終号.pdf",
+      "sha256": "2dce741b3fe1b1ea745a1c9b4c7dec5942b55b85aef21c3a5b6518ee83874058",
+      "pages": 2,
+      "tagged": "no",
+      "characters": 1876,
+      "empty_text_pages": []
+    },
+    {
+      "path": "astro/public/assets/documents/takahatadai73/住民の会ニュース3.pdf",
+      "sha256": "52f104f8530819e547971f1e8cb7c34f37a2ad9a6ffc526350f72c4abcf398d2",
+      "pages": 4,
+      "tagged": "no",
+      "characters": 3755,
+      "empty_text_pages": []
+    },
+    {
+      "path": "astro/public/assets/documents/takahatadai73/住民の会ニュース4.pdf",
+      "sha256": "4dbde8211ebcc1b144e12a6f00ed62f1fc900bb37aadec4150527bdbf661c60f",
+      "pages": 2,
+      "tagged": "no",
+      "characters": 1391,
+      "empty_text_pages": []
+    },
+    {
+      "path": "astro/public/assets/documents/takahatadai73/住民の会ニュース5.pdf",
+      "sha256": "a04feee5c6f0ff944980feec2d73e845b7e4cae4cd03c801621c4358fefe9b66",
+      "pages": 4,
+      "tagged": "no",
+      "characters": 2852,
+      "empty_text_pages": []
+    },
+    {
+      "path": "astro/public/assets/documents/takahatadai73/住民の会ニュース6.pdf",
+      "sha256": "e7d05d6c46f89ab1279dacb429fc487e64aa4eb465944bb23abac39f1bb95c6f",
+      "pages": 2,
+      "tagged": "no",
+      "characters": 1680,
+      "empty_text_pages": []
+    },
+    {
+      "path": "astro/public/assets/documents/takahatadai73/住民の会ニュース7.pdf",
+      "sha256": "6a8f7d638d59f358694c001613126c32d0af559d3cd9968a7236c1639b05c591",
+      "pages": 2,
+      "tagged": "no",
+      "characters": 1333,
+      "empty_text_pages": []
+    },
+    {
+      "path": "astro/public/assets/documents/takahatadai73/住民の会ニュース8.pdf",
+      "sha256": "ba101538e99e46ebac2bce11b77d9cedad3c6cdc69ae4ef19bc95deb5661c076",
+      "pages": 4,
+      "tagged": "no",
+      "characters": 2726,
+      "empty_text_pages": []
+    },
+    {
+      "path": "astro/public/assets/documents/takahatadai73/住民の会ニュース9.pdf",
+      "sha256": "6e5703c8418e089100d0da13bb2185206602b1c4a34cd340dffbb5065b2a4088",
+      "pages": 4,
+      "tagged": "no",
+      "characters": 2848,
+      "empty_text_pages": []
+    },
+    {
+      "path": "astro/public/assets/documents/takahatadai73/住民の会ニュース_夏祭り臨時号.pdf",
+      "sha256": "8de7850d4c9cf81b5fc6d801dcdba721e7501f4d4cae69390a1beb7f22ff760c",
+      "pages": 2,
+      "tagged": "no",
+      "characters": 1306,
+      "empty_text_pages": []
+    },
+    {
+      "path": "astro/public/assets/documents/takahatadai73/住民の会ニュース_特別号.pdf",
+      "sha256": "7d79e2abb4f751edb906392ac25583c9baafc116ae5e03a06f1d2fc93cc1fc3d",
+      "pages": 2,
+      "tagged": "no",
+      "characters": 1592,
+      "empty_text_pages": []
+    },
+    {
+      "path": "astro/public/assets/documents/takahatadai73/取扱いについて.pdf",
+      "sha256": "46282f855514cc2271c6f41050848827327989d0d8c78a5ce872696e1d77dd07",
+      "pages": 22,
+      "tagged": "no",
+      "characters": 24,
+      "empty_text_pages": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22
+      ]
+    },
+    {
+      "path": "astro/public/assets/documents/takahatadai73/日野市議会請願書名.pdf",
+      "sha256": "cc7c835216d2a068f19919483378e380e9c7985980b8ddf0fa260462cda45f86",
+      "pages": 1,
+      "tagged": "no",
+      "characters": 758,
+      "empty_text_pages": []
+    },
+    {
+      "path": "astro/public/assets/documents/takahatadai73/更新拒絶事前連絡.pdf",
+      "sha256": "3cd044f969a759d144c0d42a9fbd293712fc5ea40f78412cd845456a497bf3e3",
+      "pages": 3,
+      "tagged": "no",
+      "characters": 0,
+      "empty_text_pages": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "path": "astro/public/assets/documents/takahatadai73/更新拒絶通知.pdf",
+      "sha256": "131810fc36e6774ed86568e652930ef8fa3adf3e448e09939e1668e255a7ee3b",
+      "pages": 3,
+      "tagged": "no",
+      "characters": 0,
+      "empty_text_pages": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "path": "astro/public/assets/documents/takahatadai73/積極活用案120218.pdf",
+      "sha256": "80f31f064b47e25346e58f34ce8bb7fd8cf87df6f898fcd953c656d790c2b813",
+      "pages": 16,
+      "tagged": "no",
+      "characters": 10677,
+      "empty_text_pages": []
+    },
+    {
+      "path": "astro/public/assets/documents/takahatadai73/耐震改修の断念について.pdf",
+      "sha256": "6dcc143f81f5933b5dbb4b9970f9969240c2e86385d5b431236581d5e3954438",
+      "pages": 7,
+      "tagged": "no",
+      "characters": 24,
+      "empty_text_pages": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "path": "astro/public/assets/documents/takahatadai73/訴状全文.pdf",
+      "sha256": "94981fcec38fcc41c22975540af1811fdbe8738ab44d6fd2633557b5c52ca78b",
+      "pages": 26,
+      "tagged": "no",
+      "characters": 0,
+      "empty_text_pages": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26
+      ]
+    },
+    {
+      "path": "astro/public/assets/documents/takahatadai73/高幡台団地住民の手記.pdf",
+      "sha256": "220ead8124b411aedf6b717f2e1e43ba6cbfee3ef874d77c7c5fa267e35a517f",
+      "pages": 13,
+      "tagged": "no",
+      "characters": 10195,
+      "empty_text_pages": []
+    },
+    {
+      "path": "astro/public/assets/documents/takahatadai73/Ｈ18年お知らせ.pdf",
+      "sha256": "f5afd4c9f8fe95497c9f59380796bc5a10a802ee1e5ccea173450d809d93932a",
+      "pages": 4,
+      "tagged": "no",
+      "characters": 2809,
+      "empty_text_pages": []
+    }
+  ]
+}
