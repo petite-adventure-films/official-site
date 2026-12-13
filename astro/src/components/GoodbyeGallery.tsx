@@ -92,7 +92,7 @@ export default function GoodbyeGallery({ entries }: GoodbyeGalleryProps) {
               className={[
                 'w-1/3 border-white py-2 text-sm sm:hover:text-black',
                 year !== years[0] ? 'border-l' : '',
-                selected ? 'bg-white' : 'bg-tkhd73-green-shadow text-gray-700',
+                selected ? 'bg-white/25' : 'bg-tkhd73-green-shadow text-gray-700',
               ].join(' ')}
               onClick={() => {
                 selectFirstEntry(year);
@@ -128,8 +128,8 @@ export default function GoodbyeGallery({ entries }: GoodbyeGalleryProps) {
                   aria-pressed={hasMonth ? selected : undefined}
                   className={[
                     'flex h-full w-full flex-col items-center justify-center text-sm leading-none',
-                    selected ? 'bg-white' : '',
-                    hasMonth ? 'sm:hover:bg-white' : 'bg-gray-100 text-gray-600',
+                    selected ? 'bg-white/25' : '',
+                    hasMonth ? 'sm:hover:bg-white/25' : 'bg-gray-100 text-gray-600',
                   ].join(' ')}
                   onClick={() => {
                     if (selectedYear) {
