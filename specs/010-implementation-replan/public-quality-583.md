@@ -1,12 +1,12 @@
 # 公開品質の残件と検証 #583
 
-2026-12-13 JST、Codex。対象は `version-4` の `a31a5f092f9d1e46beec8865e42e6b88fe12eba1`。開発側の部分確認であり、最終公開候補の指定、実機・支援技術による評価、サイト全体のAA適合は未確認。
+2026-12-13 JST、Codex。分岐元は `version-4` の `a31a5f092f9d1e46beec8865e42e6b88fe12eba1`。この文書と同じ変更でトップ動画とナビを修正した。開発側の部分確認であり、最終公開候補の指定、実機・支援技術による評価、サイト全体のAA適合は未確認。
 
 ## 今回の確認
 
 - PR #600 の年タブと写真切替、PR #601 の白背景撤去が同じ統合版にある。`GoodbyeGallery.test.tsx` と `ImageCarousel.test.tsx` の18件が成功（Vitest 4.1.12）。左右矢印・Home・Endでの年の選択とフォーカス、Tab順、現在の写真だけを支援技術向けに公開する状態、写真切替後のフォーカス保持と枚数の status 更新を確認。DOMのテストであり実際の読み上げ音声の確認ではない。
 - 固定日付のローカルデータでAstro 720ページを生成。静的監査は画像6,287件、JSON-LD 2,056件、本文との名前比較602件。以前の移行候補724ページとは別の母集団で、現在の配備内容を検証したものではない。
-- Chromeは使用していない。WebKitは未導入で、追加インストールの許可が得られなかったため実ブラウザ検証を実施していない。以前のChromium結果を今回の検証結果として扱わない。
+- Chromeは使用していない。Playwright用WebKitの追加インストールは行わず、インストール済みのSafariを使って下記の修正を確認した。以前のChromium結果を今回の検証結果として扱わない。
 
 再現コマンド（`astro/` 内）:
 
@@ -17,14 +17,22 @@ node --import ./e2e/fixed-date.mjs ./node_modules/astro/bin/astro.mjs build --ou
 
 生成先を引数に、リポジトリ直下の `python3 astro/scripts/audit-public-html.py <生成先>` で静的監査する。今回のローカル成果物は `.local/issue-583-verification/` に保存（Git管理外）。
 
-## 追加で確認した残件
+## 修正と残件
 
 |対象・基準|確認した事実と次の確認|
 |---|---|
 |73号棟・1.4.3 / 1.4.11|#601 で本文等の白背景を撤去し、年・月の背景は25%に戻った。#579 の70%白背景による最低コントラスト計算は現行版に適用できない。実際の背景写真、各幅と選択・フォーカス状態で再評価する。|
-|トップ動画・2.2.2|`HomeOpening.astro` が背景とヒーローの動画をスクリプトで再生し、両動画は loop、controlsなし。関連実装に停止操作がなく、`prefers-reduced-motion: reduce` でも `skipOpening()` が再生を呼ぶ。停止手段の整備が必要。実再生・表示時間・動きの内容はブラウザで再確認する。[基準解説](https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide.html)。|
-|共通ナビ・4.1.2|`AppNav.astro` のボタンは `aria-haspopup="true"` だが、対応先は menu ではなく nav。ARIAの true は menu を意味するため指定が不整合。展開・折りたたみナビとして属性を整え、実際の通知とEscape復帰を再確認する。[ARIA定義](https://www.w3.org/TR/wai-aria-1.2/#aria-haspopup)。|
+|トップ動画・2.2.2|`HomeOpening.astro` が背景とヒーローの動画をスクリプトで再生し、両動画は loop、controlsなし。関連実装に停止操作がなく、`prefers-reduced-motion: reduce` でも `skipOpening()` が再生を呼ぶ。今回、両動画をまとめて停止・再生する操作を追加し、reduce時の自動再生を抑止。Safariで操作を確認した。動画内容の評価は残る。[基準解説](https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide.html)。|
+|共通ナビ・4.1.2|`AppNav.astro` のボタンは `aria-haspopup="true"` だが、対応先は menu ではなく nav。ARIAの true は menu を意味するため指定が不整合。今回この属性を除去し、aria-expanded / aria-controlsを維持。Safariのアクセシビリティツリーで展開・折りたたみ、Escapeでのフォーカス復帰を確認した。[ARIA定義](https://www.w3.org/TR/wai-aria-1.2/#aria-haspopup)。|
 |トップ320px・1.4.10|`HomeHero.astro` の幅320px固定が残る。親の余白を含む実表示幅・横スクロールを再確認する。コードだけで不適合とは確定しない。|
+
+## トップ動画・ナビの修正確認
+
+- 中央映像の下に「背景動画を停止／背景動画を再生」を追加。停止中は勝手に再開しない。初回・再訪とも reduced motion では自動再生せず、明示操作による再生は可能。設定が途中でreduceに変わった場合も停止し、設定を戻すだけでは再開しない。自動再生拒否時は再試行可能とし、再生開始待ち中の停止も扱う。
+- 既存の[枠付き操作の定義](https://www.figma.com/design/KOXqODf4v4aBYzNOyFipMO?node-id=139-74)と[共通トークン](https://www.figma.com/design/KOXqODf4v4aBYzNOyFipMO?node-id=14-51)をMCPで確認し、共通スタイル `paf-outline-control` に適用。既存のフォーカス抑制ルールに打ち消されない位置にフォーカス枠を定義した。
+- `npm run dev -- --host 127.0.0.1 --port 4327` のトップとイベント一覧をMacのSafariで確認。動画停止・再生のボタン名変化、Option+Tabによる移動、Spaceでの操作、停止後のフォーカス保持と青い枠を確認。両ページでMENUの展開・折りたたみ状態とリンクへの移動、Escape後のMENUへのフォーカス復帰を確認。音声の読み上げ、モバイル、320px、拡大、色の数値評価はこの確認に含まない。
+- `home-opening.test.ts` の6件（初回・再訪のreduce、停止・再開、設定変更、再生拒否、開始待ち中の停止）と既存ギャラリー18件、合計24件成功。ESLintエラー0、変更前からのクラス指定に警告4件。修正後の固定日付ビルド720ページ成功。
+- 再発防止の `e2e/home-motion.spec.ts` を追加。Playwright用のChrome/Chromiumは使わず、WebKitも未導入のため、このE2Eは未実行。Safariでの上記操作確認と単体テストを代替の証拠とし、E2E成功とは記録しない。
 
 ## 手動評価と外部連携の残り
 
