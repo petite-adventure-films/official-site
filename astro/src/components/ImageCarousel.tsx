@@ -88,6 +88,7 @@ export default function ImageCarousel({
         {boundedImages.map((image, index) => (
           <div
             key={`${image.src}-${String(index)}`}
+            aria-hidden={index !== currentIndex}
             data-carousel-item
             data-active={index === currentIndex ? 'true' : 'false'}
             className={[
@@ -136,6 +137,11 @@ export default function ImageCarousel({
         )}
       </div>
 
+      {canNavigate && !autoplay && (
+        <span className="sr-only" role="status" aria-atomic="true">
+          {boundedImages.length}枚中{currentIndex + 1}枚目、{boundedImages[currentIndex]?.alt}
+        </span>
+      )}
       {canNavigate && showBullets && (
         <div className="mt-2 flex flex-wrap justify-center gap-1">
           {boundedImages.map((image, index) => (
