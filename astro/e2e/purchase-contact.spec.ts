@@ -1,6 +1,14 @@
 import { expect, test } from '@playwright/test';
 
 test('contact failure keeps values and allows an edited retry', async ({ page }, info) => {
+  // The static CI preview has no hosted BotID challenge endpoint. Stub only
+  // its client challenge; contact responses below remain controlled by the test.
+  await page.route('**/149e9513-01fa-4fb0-aad4-566afd725d1b/**/c.js*', (route) =>
+    route.fulfill({
+      contentType: 'application/javascript',
+      body: 'window.V_C.push({b: 1, d: 0});',
+    }),
+  );
   const requests: unknown[] = [];
   await page.route('**/api/contact', async (route) => {
     requests.push(route.request().postDataJSON());
