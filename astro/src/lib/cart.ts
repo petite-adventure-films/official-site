@@ -1,3 +1,5 @@
+import { PRODUCTS_DVD } from '../constants/products_dvd.js';
+
 export type BasketItem = {
   name: string;
   title: string;
@@ -58,4 +60,18 @@ export function basketTotals(items: BasketItem[]) {
 
 export function notifyBasketChanged() {
   window.dispatchEvent(new Event(BASKET_CHANGED_EVENT));
+}
+
+// Stored baskets may outlive a price or product variant. Require a fresh selection.
+export function isCurrentBasketItem(item: BasketItem): boolean {
+  return PRODUCTS_DVD.some(
+    (product) =>
+      product.name === item.name &&
+      product.prices.some(
+        (price) =>
+          price.type === item.type &&
+          price.disc.includes(item.disc) &&
+          price.amount === item.amount,
+      ),
+  );
 }

@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { basketTotals, mergeBasket, parseBasket, type BasketItem } from './cart';
+import {
+  basketTotals,
+  isCurrentBasketItem,
+  mergeBasket,
+  parseBasket,
+  type BasketItem,
+} from './cart';
 
 const item = (overrides: Partial<BasketItem> = {}): BasketItem => ({
   name: 'film',
@@ -31,4 +37,15 @@ describe('cart domain logic', () => {
       item(),
     ]);
   });
+});
+
+it('rejects retired or stale stored prices without converting the order', () => {
+  expect(
+    isCurrentBasketItem(item({ name: 'my_indian_diary', type: '新作応援', amount: 5000 })),
+  ).toBe(false);
+  expect(isCurrentBasketItem(item({ name: 'my_indian_diary', amount: 5000 }))).toBe(false);
+  expect(isCurrentBasketItem(item({ name: 'my_indian_diary', amount: 3000 }))).toBe(true);
+  expect(
+    isCurrentBasketItem(item({ name: 'my_indian_diary', disc: 'ブルーレイ', amount: 5000 })),
+  ).toBe(true);
 });

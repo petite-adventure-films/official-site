@@ -62,7 +62,6 @@ export const FILMS: Film[] = [
     country: 'インド・日本',
     created_at: '2016',
     running_time: '206分(上映版100分)',
-    catch: '次回作のエンドクレジットにお名前掲載！<br>新作応援価格DVD/ブルーレイ、販売中！',
     details: [
       {
         index: '監督･撮影･編集･ナレーション･日本語字幕',

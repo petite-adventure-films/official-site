@@ -9,8 +9,8 @@ export const PRODUCTS_DVD: DVD[] = [
     article_component: 'MyIndiaDiary',
     title: 'インド日記～ガジュマルの木の女たち～',
     prices: [
-      { type: '新作応援', disc: ['DVD', 'ブルーレイ'], amount: 5000 },
       { type: '一般', disc: ['DVD'], amount: 3000 },
+      { type: '一般', disc: ['ブルーレイ'], amount: 5000 },
       { type: '団体･ライブラリー', disc: ['DVD', 'ブルーレイ'], amount: 10000 },
     ],
     disc: [
@@ -18,7 +18,6 @@ export const PRODUCTS_DVD: DVD[] = [
       { index: 'ブルーレイ', number: 1, type: 'NTSC/BD-R', content: '映画本編206分(全6部構成)' },
     ],
     image_num: 2,
-    catch: '次回作のエンドクレジットにお名前掲載！<br />新作応援DVD/ブルーレイ販売中！',
     intro:
       '<p class="font-bold">まるでガジュマルの木のように…<br />無数の根を生やし、つながる女性たち。<br />しなやかな底力が、社会を変える！</p><p class="mt-2">インドで出会った女性たちを記録した、映像旅日記。社会の最底辺で働く女性たちの団体・SEWAを取材し、彼女たちがビデオカメラを武器に、生活を向上させていく様子を紹介する。デリーのアジア女性映画祭では、イラン、インドの女性映画監督たちの素顔にも迫る。インドで出会った、パワフルすぎる女性たちに圧倒されよ！</p><p class="mt-2 caption1">※オリジナルは206分ですが、上映用の100分バージョンもあります。</p>',
     article_type: 'main',

@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react';
+// Error feedback: https://www.figma.com/design/KOXqODf4v4aBYzNOyFipMO?node-id=14-51
+import { useEffect, useMemo, useRef, useState } from 'react';
 
 type FormValues = {
   name: string;
@@ -34,6 +35,12 @@ export default function ContactForm() {
   const [touched, setTouched] = useState<TouchedFields>({});
   const [confirming, setConfirming] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [submitFailed, setSubmitFailed] = useState(false);
+  const requestPending = useRef(false);
+  const failureRef = useRef<HTMLParagraphElement>(null);
+  useEffect(() => {
+    if (submitFailed) failureRef.current?.focus();
+  }, [submitFailed]);
   const errors = useMemo(() => validateContactForm(values), [values]);
   const valid = Object.keys(errors).length === 0;
 
@@ -45,12 +52,14 @@ export default function ContactForm() {
   };
 
   const submit = async () => {
-    if (!valid) return;
+    if (!valid || requestPending.current) return;
     if (!confirming) {
       setConfirming(true);
       return;
     }
 
+    requestPending.current = true;
+    setSubmitFailed(false);
     setSubmitting(true);
     try {
       const response = await fetch('/api/contact', {
@@ -62,9 +71,12 @@ export default function ContactForm() {
           message: values.message,
         }),
       });
-      window.location.href = response.ok ? '/contact/thanks/' : '/contact/error/';
+      if (!response.ok) throw new Error('Contact submission failed');
+      window.location.href = '/contact/thanks/';
     } catch {
-      window.location.href = '/contact/error/';
+      setSubmitFailed(true);
+      requestPending.current = false;
+      setSubmitting(false);
     }
   };
 
@@ -161,13 +173,24 @@ export default function ContactForm() {
       />
       {errorMessage('message')}
 
+      {submitFailed && (
+        <p ref={failureRef} role="alert" tabIndex={-1} className="mt-paf-16 text-paf-status-error">
+          送信を完了できませんでした。入力内容は保持されています。内容を編集するか、もう一度送信してください。
+        </p>
+      )}
       <div className="mt-8">
         <button
           type="submit"
           disabled={!valid || submitting}
           className={`inline-flex min-w-48 items-center gap-2 px-6 py-4 text-base font-medium ${submitButtonStateClass}`}
         >
-          {submitting ? '送信中…' : confirming ? '送信する' : '内容を確認する'}
+          {submitting
+            ? '送信中…'
+            : confirming
+              ? submitFailed
+                ? 'もう一度送信する'
+                : '送信する'
+              : '内容を確認する'}
         </button>
         {confirming && !submitting && (
           <button
@@ -175,6 +198,7 @@ export default function ContactForm() {
             className="link-text mt-2 block"
             onClick={() => {
               setConfirming(false);
+              setSubmitFailed(false);
             }}
           >
             内容を編集する

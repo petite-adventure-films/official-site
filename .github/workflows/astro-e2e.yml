@@ -127,6 +127,7 @@ jobs:
           path: |
             astro/test-results/**/top-320.png
             astro/test-results/**/pdf-return-*.png
+            astro/test-results/**/purchase-contact-*.png
           retention-days: 14
       - name: Upload remaining audit screenshots
         if: ${{ !cancelled() }}

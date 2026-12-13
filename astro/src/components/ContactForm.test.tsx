@@ -1,11 +1,12 @@
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import ContactForm, { validateContactForm } from './ContactForm';
 
 afterEach(() => {
   cleanup();
+  vi.unstubAllGlobals();
 });
 
 describe('validateContactForm', () => {
@@ -54,5 +55,79 @@ describe('ContactForm', () => {
     await user.tab();
 
     expect(screen.getByRole('alert').textContent).toBe('メールアドレスの形式が正しくありません');
+  });
+});
+
+describe('contact failure recovery', () => {
+  it.each(['http', 'network'])(
+    'retains fields after %s failure and retries edited values',
+    async (failure) => {
+      const fetchMock = vi.fn();
+      if (failure === 'http') fetchMock.mockResolvedValueOnce({ ok: false });
+      else fetchMock.mockRejectedValueOnce(new Error('network'));
+      fetchMock.mockResolvedValue({ ok: false });
+      vi.stubGlobal('fetch', fetchMock);
+      const user = userEvent.setup();
+      render(<ContactForm />);
+      await user.type(screen.getByLabelText('名前'), '確認');
+      await user.type(screen.getByLabelText('メールアドレス'), 'before@example.com');
+      await user.type(screen.getByLabelText('お問い合わせ内容'), '保持する本文');
+      await user.click(screen.getByRole('button', { name: '内容を確認する' }));
+      await user.click(screen.getByRole('button', { name: '送信する', exact: true }));
+      await waitFor(() => {
+        expect(screen.getByRole('alert')).toBe(document.activeElement);
+      });
+      expect(screen.getByLabelText<HTMLInputElement>('名前').value).toBe('確認');
+      expect(screen.getByLabelText<HTMLTextAreaElement>('お問い合わせ内容').value).toBe(
+        '保持する本文',
+      );
+      expect(
+        screen.getByRole('button', { name: 'もう一度送信する' }).hasAttribute('disabled'),
+      ).toBe(false);
+      await user.click(screen.getByRole('button', { name: '内容を編集する' }));
+      await user.clear(screen.getByLabelText('メールアドレス'));
+      await user.type(screen.getByLabelText('メールアドレス'), 'after@example.com');
+      await user.click(screen.getByRole('button', { name: '内容を確認する' }));
+      await user.click(screen.getByRole('button', { name: '送信する', exact: true }));
+      await waitFor(() => {
+        expect(fetchMock).toHaveBeenCalledTimes(2);
+      });
+      expect(fetchMock).toHaveBeenLastCalledWith(
+        '/api/contact',
+        expect.objectContaining({
+          body: JSON.stringify({
+            name: '確認',
+            email: 'after@example.com',
+            message: '保持する本文',
+          }),
+        }),
+      );
+    },
+  );
+});
+
+it('does not start another request while a submission is pending', async () => {
+  let finish: (value: { ok: boolean }) => void = () => {};
+  const fetchMock = vi.fn(
+    () =>
+      new Promise<{ ok: boolean }>((resolve) => {
+        finish = resolve;
+      }),
+  );
+  vi.stubGlobal('fetch', fetchMock);
+  const user = userEvent.setup();
+  render(<ContactForm />);
+  await user.type(screen.getByLabelText('名前'), '確認');
+  await user.type(screen.getByLabelText('メールアドレス'), 'review@example.com');
+  await user.type(screen.getByLabelText('お問い合わせ内容'), '本文');
+  await user.click(screen.getByRole('button', { name: '内容を確認する' }));
+  await user.dblClick(screen.getByRole('button', { name: '送信する', exact: true }));
+  expect(fetchMock).toHaveBeenCalledTimes(1);
+  expect(screen.getByRole('button', { name: '送信中…' }).hasAttribute('disabled')).toBe(true);
+  finish({ ok: false });
+  await waitFor(() => {
+    expect(screen.getByRole('button', { name: 'もう一度送信する' }).hasAttribute('disabled')).toBe(
+      false,
+    );
   });
 });
