@@ -48,8 +48,8 @@ test('バックアップ作成・再訪・失敗・再試行・取得・期限�
   await expect(page.getByRole('status')).toContainText('作成しています');
   state = 'ready';
   await expect(page.getByRole('status')).toContainText('ダウンロードできます', { timeout: 10000 });
-  await expect(page.getByText(/09:00/)).toBeVisible();
-  await expect(page.getByText(/10:15/)).toBeVisible();
+  await expect(page.getByText('2026/12/13 09:00（日本時間）')).toBeVisible();
+  await expect(page.getByText('2026/12/13 10:15（日本時間）')).toBeVisible();
   await page.screenshot({ path: 'test-results/backup-ready.png' });
   const download = page.waitForEvent('download');
   await page.getByRole('link', { name: /ダウンロード（2.17 GB）/ }).click();

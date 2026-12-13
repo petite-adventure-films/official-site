@@ -15,8 +15,12 @@ const titles = {
 const date = (value: string) =>
   new Date(value).toLocaleString('ja-JP', {
     timeZone: 'Asia/Tokyo',
-    dateStyle: 'medium',
-    timeStyle: 'short',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
   }) + '（日本時間）';
 const size = (n: number) =>
   n >= 1e9
