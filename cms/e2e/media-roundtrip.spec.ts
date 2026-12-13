@@ -55,7 +55,8 @@ test('representative media survive browser registration, retry, reload and isola
       );
       await button('登録').click();
       await expect(page.getByRole('alert')).toContainText('登録できません');
-      await expect(body).toContainText('再試行後も残る本文');
+      // The modal hides the editor from the accessibility tree until it closes.
+      await expect(page.locator('.cms-body-editor')).toContainText('再試行後も残る本文');
     }
     const done = page.waitForResponse((r) => r.url().endsWith('/complete'));
     await button('登録').click();
