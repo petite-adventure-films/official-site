@@ -46,6 +46,15 @@ test('inventory text spacing and doubled root text size', async ({ page }, info)
       });
       const result = await page.evaluate(() => ({
         viewport: innerWidth,
+        height: document.documentElement.scrollHeight,
+        overflowing: Array.from(document.querySelectorAll('main *'))
+          .filter((el) => el.getBoundingClientRect().right > innerWidth + 1)
+          .slice(0, 10)
+          .map((el) => ({
+            tag: el.tagName,
+            class: el.className,
+            text: el.textContent.trim().slice(0, 60),
+          })),
         scroll: document.documentElement.scrollWidth,
         clipped: Array.from(document.querySelectorAll('main *'))
           .filter((el) => {
@@ -62,7 +71,9 @@ test('inventory text spacing and doubled root text size', async ({ page }, info)
           .slice(0, 20)
           .map((el) => ({ tag: el.tagName, text: el.textContent.trim().slice(0, 80) })),
       }));
-      console.log('PAF-REFLOW ' + JSON.stringify({ path, mode, ...result }));
+      console.log(
+        'PAF-REFLOW ' + JSON.stringify({ path, mode, project: info.project.name, ...result }),
+      );
       await info.attach(`${path} ${mode}`, {
         body: JSON.stringify(result),
         contentType: 'application/json',
@@ -70,7 +81,8 @@ test('inventory text spacing and doubled root text size', async ({ page }, info)
       if (result.scroll > result.viewport || result.clipped.length) {
         await page.screenshot({
           path: info.outputPath(`remaining-${mode}-${path.replaceAll('/', '-')}.png`),
-          fullPage: true,
+          // Very long pages exceed the browser screenshot dimension limit.
+          fullPage: result.height < 16000,
         });
       }
       await style.evaluate((el: HTMLStyleElement) => {
@@ -93,6 +105,24 @@ test('sample photographic backgrounds behind 73 text', async ({ page }, info) =>
   for (const el of await candidates.all()) {
     if (sampled >= 8) break;
     if (!(await el.isVisible())) continue;
+    // Exclude borders and mixed child text colors from this single-color sample.
+    if (
+      !(await el.evaluate((node) => {
+        const css = getComputedStyle(node);
+        return (
+          ['borderTopWidth', 'borderRightWidth', 'borderBottomWidth', 'borderLeftWidth'].every(
+            (key) =>
+              parseFloat(
+                css.getPropertyValue(key.replace(/[A-Z]/g, (letter) => '-' + letter.toLowerCase())),
+              ) === 0,
+          ) &&
+          Array.from(node.querySelectorAll('*')).every(
+            (child) => getComputedStyle(child).color === css.color,
+          )
+        );
+      }))
+    )
+      continue;
     await el.scrollIntoViewIfNeeded();
     const data = await el.evaluate((node) => {
       const style = getComputedStyle(node);
