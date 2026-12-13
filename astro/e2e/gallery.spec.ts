@@ -32,7 +32,7 @@ for (const path of ['/four-walling/', '/workshop/', '/films/goodbye_ur/', '/pafs
 }
 
 test('gallery targets select the intended slide at their edges', async ({ page }, info) => {
-  if (info.project.name === 'chromium-mobile')
+  if (info.project.name.endsWith('-mobile'))
     await page.setViewportSize({ width: 320, height: 800 });
   for (const path of [
     '/four-walling/',
@@ -51,7 +51,7 @@ test('gallery targets select the intended slide at their edges', async ({ page }
     const second = buttons.nth(1);
     expect(await second.evaluate((el) => getComputedStyle(el, '::before').width)).toBe('8px');
     const edge = { position: { x: 1, y: 12 } };
-    if (info.project.name === 'chromium-mobile') await second.tap(edge);
+    if (info.project.name.endsWith('-mobile')) await second.tap(edge);
     else await second.click(edge);
     await expect(second).toHaveAttribute('aria-pressed', 'true');
     await first.click({ position: { x: 22, y: 12 } });
@@ -72,7 +72,7 @@ test('gallery targets select the intended slide at their edges', async ({ page }
 });
 
 test('73号棟の年表と陳述書のPDFをキーボードで開いて戻れる', async ({ page }, info) => {
-  if (info.project.name === 'chromium-mobile')
+  if (info.project.name.endsWith('-mobile'))
     await page.setViewportSize({ width: 320, height: 800 });
   await page.goto('/takahatadai73/');
   await page.locator('[data-tkhd73-toggle-timeline]').click();
@@ -103,7 +103,7 @@ test('73号棟の年表と陳述書のPDFをキーボードで開いて戻れる
 });
 
 test('73号棟の解体写真は選択した画像で停止し、キーボードで移動できる', async ({ page }, info) => {
-  if (info.project.name === 'chromium-mobile')
+  if (info.project.name.endsWith('-mobile'))
     await page.setViewportSize({ width: 320, height: 800 });
   await page.goto('/takahatadai73/');
   await page.clock.install();

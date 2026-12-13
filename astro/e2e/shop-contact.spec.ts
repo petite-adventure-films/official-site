@@ -77,7 +77,7 @@ test('contact errors are associated with fields and confirmation remains editabl
 });
 
 test('商品情報の選択色とフォーカスはキーボード操作に追従する', async ({ page }, info) => {
-  if (info.project.name === 'chromium-mobile')
+  if (info.project.name.endsWith('-mobile'))
     await page.setViewportSize({ width: 320, height: 800 });
   await page.goto('/pafshop/goodbye_ur/');
   const list = page.getByRole('tablist', { name: '商品情報' });
@@ -114,7 +114,7 @@ test('商品情報の選択色とフォーカスはキーボード操作に追�
 });
 
 test('DVDとブルーレイの構成を同じ用語の説明として順番に伝える', async ({ page }, info) => {
-  if (info.project.name === 'chromium-mobile')
+  if (info.project.name.endsWith('-mobile'))
     await page.setViewportSize({ width: 320, height: 800 });
   await page.goto('/pafshop/my_indian_diary/');
   const specs = page.locator('main dl').first();
