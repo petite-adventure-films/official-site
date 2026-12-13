@@ -133,7 +133,6 @@ export function BackupPage() {
                     disabled={busy}
                     variant="contained"
                     href={`/api/backups/${encodeURIComponent(status.id)}/download`}
-                    download
                   >
                     ダウンロード（{size(status.bytes)}）
                   </Button>
