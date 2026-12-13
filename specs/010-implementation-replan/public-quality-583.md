@@ -6,7 +6,7 @@
 
 - PR #600 の年タブと写真切替、PR #601 の白背景撤去が同じ統合版にある。`GoodbyeGallery.test.tsx` と `ImageCarousel.test.tsx` の18件が成功（Vitest 4.1.12）。左右矢印・Home・Endでの年の選択とフォーカス、Tab順、現在の写真だけを支援技術向けに公開する状態、写真切替後のフォーカス保持と枚数の status 更新を確認。DOMのテストであり実際の読み上げ音声の確認ではない。
 - 固定日付のローカルデータでAstro 720ページを生成。静的監査は画像6,287件、JSON-LD 2,056件、本文との名前比較602件。以前の移行候補724ページとは別の母集団で、現在の配備内容を検証したものではない。
-- Chromeは使用していない。Playwright用WebKitの追加インストールは行わず、インストール済みのSafariを使って下記の修正を確認した。以前のChromium結果を今回の検証結果として扱わない。
+- Chromeは使用していない。当初はインストール済みのSafariで下記の修正を確認した。その後は利用者の指示に従い普段使いのブラウザ操作を停止し、明示的な許可を受けてGitHub Actions内の専用Firefox／WebKitで検査した。ローカルのブラウザは起動していない。以前のChromium結果を今回の検証結果として扱わない。
 
 再現コマンド（`astro/` 内）:
 
@@ -24,7 +24,7 @@ node --import ./e2e/fixed-date.mjs ./node_modules/astro/bin/astro.mjs build --ou
 |73号棟・1.4.3 / 1.4.11|#601 で本文等の白背景を撤去し、年・月の背景は25%に戻った。#579 の70%白背景による最低コントラスト計算は現行版に適用できない。実際の背景写真、各幅と選択・フォーカス状態で再評価する。|
 |トップ動画・2.2.2|`HomeOpening.astro` が背景とヒーローの動画をスクリプトで再生し、両動画は loop、controlsなし。関連実装に停止操作がなく、`prefers-reduced-motion: reduce` でも `skipOpening()` が再生を呼ぶ。今回、両動画をまとめて停止・再生する操作を追加し、reduce時の自動再生を抑止。Safariで操作を確認した。動画内容の評価は残る。[基準解説](https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide.html)。|
 |共通ナビ・4.1.2|`AppNav.astro` のボタンは `aria-haspopup="true"` だが、対応先は menu ではなく nav。ARIAの true は menu を意味するため指定が不整合。今回この属性を除去し、aria-expanded / aria-controlsを維持。Safariのアクセシビリティツリーで展開・折りたたみ、Escapeでのフォーカス復帰を確認した。[ARIA定義](https://www.w3.org/TR/wai-aria-1.2/#aria-haspopup)。|
-|トップ320px・1.4.10|`HomeHero.astro` の幅320px固定が残る。親の余白を含む実表示幅・横スクロールを再確認する。コードだけで不適合とは確定しない。|
+|トップ320px・1.4.10|専用CIでFirefox・WebKitともにviewport 320pxに対してscrollWidth 336pxを検出。横幅超過は未解消。`HomeHero.astro` の固定幅と親の余白を含むレイアウトが修正対象。|
 
 ## トップ動画・ナビの修正確認
 
@@ -32,7 +32,19 @@ node --import ./e2e/fixed-date.mjs ./node_modules/astro/bin/astro.mjs build --ou
 - 既存の[枠付き操作の定義](https://www.figma.com/design/KOXqODf4v4aBYzNOyFipMO?node-id=139-74)と[共通トークン](https://www.figma.com/design/KOXqODf4v4aBYzNOyFipMO?node-id=14-51)をMCPで確認し、共通スタイル `paf-outline-control` に適用。既存のフォーカス抑制ルールに打ち消されない位置にフォーカス枠を定義した。
 - `npm run dev -- --host 127.0.0.1 --port 4327` のトップとイベント一覧をMacのSafariで確認。動画停止・再生のボタン名変化、Option+Tabによる移動、Spaceでの操作、停止後のフォーカス保持と青い枠を確認。両ページでMENUの展開・折りたたみ状態とリンクへの移動、Escape後のMENUへのフォーカス復帰を確認。音声の読み上げ、モバイル、320px、拡大、色の数値評価はこの確認に含まない。
 - `home-opening.test.ts` の6件（初回・再訪のreduce、停止・再開、設定変更、再生拒否、開始待ち中の停止）と既存ギャラリー18件、合計24件成功。ESLintエラー0、変更前からのクラス指定に警告4件。修正後の固定日付ビルド720ページ成功。
-- 再発防止の `e2e/home-motion.spec.ts` を追加。Playwright用のChrome/Chromiumは使わず、WebKitも未導入のため、このE2Eは未実行。Safariでの上記操作確認と単体テストを代替の証拠とし、E2E成功とは記録しない。
+- 再発防止の `e2e/home-motion.spec.ts` を追加し、下記の専用CIでFirefox／WebKitの両幅で成功。Chrome/Chromiumは使っていない。
+
+## 専用Firefox／WebKitでの検査
+
+利用者の許可に基づき、GitHub ActionsのLinux環境でPlaywright専用Firefox／WebKitをヘッドレス実行。手動workflowの `suite=public-quality` だけを実行し、ChromiumとCMSのジョブはスキップした。実行方法は `astro/e2e/README.md` を参照。通常のPR・pushによるE2E自動実行は休止を維持する。
+
+- [初回検査](https://github.com/petite-adventure-films/official-site/actions/runs/49089863842)は `d3323a2c7`、104件中94件成功・10件失敗。追加した年タブテストがEndの移動先を2014年と誤認していたため、実データの2015年へ訂正。初期化完了待ちも追加。失敗4件をサイトの不具合とは扱わない。
+- [最終検査](https://github.com/petite-adventure-films/official-site/actions/runs/49092342668)は `10873399e`、104件中98件成功・6件失敗（2.6分）。年タブの左右矢印・Home・End・端での循環、写真切替後のフォーカスとstatus更新は4プロジェクトすべて成功。失敗は下記の横幅超過4件とFirefoxのPDFフォーカス枠2件。
+- 代表14経路×2エンジン×1280px/320pxの56件をaxe-core 4.10.3で集計し、違反検出0件。トップのvideo-captionは4件、写真等のcolor-contrastは20件の判定保留。違反0件は横幅超過や読み上げの問題がないことを意味しない。
+- 動画の停止・再生、reduce時の自動再生抑止、ナビの開閉とEscape復帰、商品タブ、カート数量と送料、問い合わせの確認・再編集は両エンジン・両幅で成功。外部送信・決済は実行していない。
+- イベントカードはルート文字サイズ16px→32pxで文字・行高が拡大し、カード内に収まることを検査。全ページの200%ブラウザズーム、実機の回転、読み上げ音声の検証ではない。
+- トップは320pxで336pxに横超過（4プロジェクト）。FirefoxのPDF開閉では元リンクへのフォーカス復帰自体は成功したが、枠の `outline-style` が `none`（2プロジェクト）。いずれも未解消として残す。
+- `public-quality-firefox-webkit` 成果物に経路別スクリーンショット、監査JSON、HTMLレポートと失敗時トレースを14日間保存。初回の237MBの成果物はローカル取得がタイムアウトしたため、今回の結果は取得した実行ログに基づく。スクリーンショットを目視評価済みとは扱わない。
 
 ## 手動評価と外部連携の残り
 
