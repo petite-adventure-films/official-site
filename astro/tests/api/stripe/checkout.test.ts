@@ -127,6 +127,37 @@ describe('Stripe checkout function', () => {
     );
   });
 
+  it.each(['DVD', 'ブルーレイ'])('廃止した新作応援 %s をStripeへ送らない', async (disc) => {
+    const response = await checkoutHandler.fetch(
+      checkoutRequest({
+        requestId,
+        items: [{ name: 'my_indian_diary', type: '新作応援', disc, quantity: 1 }],
+      }),
+    );
+    expect(response.status).toBe(400);
+    expect(mocks.customersCreate).not.toHaveBeenCalled();
+    expect(mocks.sessionsCreate).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['一般', 'DVD', 3000],
+    ['一般', 'ブルーレイ', 5000],
+    ['団体･ライブラリー', 'DVD', 10000],
+    ['団体･ライブラリー', 'ブルーレイ', 10000],
+  ])('インド日記 %s %s の現行価格を採用する', async (type, disc, amount) => {
+    const response = await checkoutHandler.fetch(
+      checkoutRequest({
+        requestId,
+        items: [{ name: 'my_indian_diary', type, disc, quantity: 1, amount: 1 }],
+      }),
+    );
+    expect(response.status).toBe(200);
+    expect(mocks.sessionsCreate.mock.calls[0]?.[0]).toMatchObject({
+      line_items: [{ price_data: { unit_amount: amount } }],
+      shipping_options: [{ shipping_rate_data: { fixed_amount: { amount: 0, currency: 'jpy' } } }],
+    });
+  });
+
   it('秘密鍵がない場合はStripeへ接続しない', async () => {
     delete process.env.STRIPE_SECRET_KEY;
     const response = await checkoutHandler.fetch(checkoutRequest());
