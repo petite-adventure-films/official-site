@@ -55,7 +55,12 @@
   "packageManager": "bun@1.4.4",
   "overrides": {
     "readdir-glob": {
-      "minimatch": "^11.0.1"
-    }
+      "minimatch": "^11.0.10"
+    },
+    "minimatch@>=11.0.6 <11.0.10": "11.0.10",
+    "tar": "7.5.24",
+    "cross-spawn": "7.1.1",
+    "node-forge": "1.4.4",
+    "terser": "5.51.3"
   }
 }
