@@ -1,0 +1,32 @@
+name: Astro dependency checks
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'astro/package.json'
+      - 'astro/pnpm-lock.yaml'
+      - 'astro/tests/dependency-overrides.test.mjs'
+      - '.github/workflows/astro-dependency-check.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: astro
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.28.2
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm audit
+      - run: pnpm run test:dependency-overrides
+      - run: pnpm run build

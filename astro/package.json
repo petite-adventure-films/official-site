@@ -8,6 +8,7 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
+    "test:dependency-overrides": "node --test tests/dependency-overrides.test.mjs",
     "preview": "astro preview",
     "astro": "astro",
     "generate-types": "wrangler types"
@@ -47,7 +48,11 @@
   },
   "pnpm": {
     "overrides": {
-      "vite": "^8.3.8"
+      "vite": "^8.3.8",
+      "css-what": "8.1.0",
+      "cross-spawn": "7.1.1",
+      "ws": "8.23.0",
+      "minimatch@11": "11.0.10"
     }
   }
 }
