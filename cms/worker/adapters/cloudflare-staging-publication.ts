@@ -8,7 +8,7 @@ export const stagingCmsOrigin = 'https://paf-cms-staging.petiteadventurefilms2.w
 const stagingSiteOrigin = 'https://paf-site-staging.petiteadventurefilms2.workers.dev';
 type Fetcher = {
   fetch(request: Request): Promise<Response>;
-  enqueue?(delivery: Delivery, serialized: string): Promise<Response>;
+  enqueue?(manifest: Awaited<ReturnType<typeof buildPublicationManifest>>): Promise<Response>;
 };
 export function stagingRunner(url: string, secret: string): Fetcher | null {
   let endpoint: URL;
@@ -48,20 +48,19 @@ export class CloudflareStagingPublication implements PublicationDelivery {
     private access: { id: string; secret: string },
     private fetchSite: typeof fetch = (...args) => fetch(...args),
     private target?: string,
+    private incremental = false,
   ) { this.localSiteOrigin = publicationTarget(target).siteOrigin; }
 
   async deploy(delivery: Delivery): Promise<DeliveryResult> {
-    let serialized;
+    let manifest;
     try {
-      serialized = JSON.stringify(await buildPublicationManifest(this.db, this.media, delivery, this.target));
+      manifest = await buildPublicationManifest(this.db, this.media, delivery, this.target, this.incremental);
     } catch {
       return { ...this.identity(delivery), status: 'failed', receipt: 'snapshot-validation-failed' };
     }
-    const response = this.runner.enqueue
-      ? await this.runner.enqueue(delivery, serialized)
-      : await this.runner.fetch(new Request('https://publication-runner/deploy', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: serialized,
-      }));
+    const response = this.runner.enqueue ? await this.runner.enqueue(manifest) : await this.runner.fetch(new Request('https://publication-runner/deploy', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(manifest),
+    }));
     if (!response.ok) return unknown;
     return this.inspect(delivery);
   }

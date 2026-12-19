@@ -41,7 +41,8 @@ function fixture() {
       },
     },
     ASSETS: {
-      async fetch() {
+      async fetch(request: Request) {
+        if (new URL(request.url).pathname === '/__cms-media/publication.json') return new Response(null, { status: 404 });
         return new Response('existing page');
       },
     },

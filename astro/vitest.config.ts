@@ -9,7 +9,12 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     globals: false,
-    include: ['src/**/*.test.ts', 'src/**/*.test.tsx', 'api/**/*.test.ts'],
+    include: [
+      'src/**/*.test.ts',
+      'src/**/*.test.tsx',
+      'api/**/*.test.ts',
+      'tests/api/**/*.test.ts',
+    ],
   },
   resolve: {
     alias: {

@@ -1,3 +1,5 @@
+import { readLimited, sha256 } from './media-files';
+import { publicationMediaVersion } from '../../../packages/content-schema/publication-media';
 import { publicationTrigger } from './publication-trigger';
 import { publicationTarget } from './publication-target';
 import type { Database } from '../repositories/content-drafts';
@@ -7,8 +9,9 @@ import { PublicationService } from './publication';
 import { CloudflareStagingPublication } from '../adapters/cloudflare-staging-publication';
 
 type Job = { operation_id: string; attempt: number; content_hash: string; manifest_key: string;
-  state: string; claim_token: string | null; version_id: string | null; release_hash: string | null; deployment_id: string | null };
-export type HostedEnvironment = { PUBLICATION_TARGET?: string; DB: Database; MEDIA: MediaBucket; STAGING_BUILD_SECRET?: string;
+  state: string; claim_token: string | null; version_id: string | null; release_hash: string | null; deployment_id: string | null;
+  publication_media_json?: string | null };
+export type HostedEnvironment = { PUBLICATION_TARGET?: string; MIGRATION_ARTIFACT_MODE?: string; DB: Database; MEDIA: MediaBucket; STAGING_BUILD_SECRET?: string;
   STAGING_DEPLOY_HOOK?: string; MIGRATION_ACTIONS_TOKEN?: string; STAGING_SITE_ACCESS_ID?: string; STAGING_SITE_ACCESS_SECRET?: string };
 const uuid = (v: unknown): v is string => typeof v === 'string' && /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(v);
 const hash = (v: unknown): v is string => typeof v === 'string' && /^[a-f0-9]{64}$/.test(v);
@@ -18,7 +21,9 @@ export class HostedStaging {
     return this.env.DB.prepare('SELECT * FROM hosted_staging_jobs WHERE operation_id = ? AND attempt = ?')
       .bind(operationId, attempt).first<Job>();
   }
-  async enqueue(d: Delivery, serialized: string): Promise<Response> {
+  async enqueue(value: { delivery: Delivery; publicationMedia?: readonly unknown[] }): Promise<Response> {
+    const d = value.delivery;
+    // Only the internal CMS adapter invokes this method; there is no public deploy route.
     const op = await this.env.DB.prepare("SELECT id FROM publication_operations WHERE id = ? AND attempt = ? AND content_hash = ? AND state IN ('delivering','unknown')")
       .bind(d.operationId, d.attempt, d.hash).first();
     if (!op || !['event', 'blog', 'news', 'pressCoverage', 'video'].includes(d.payload.type)) return new Response(null, { status: 409 });
@@ -28,18 +33,25 @@ export class HostedStaging {
         (operation_id, attempt, content_hash, manifest_key, state, created_at) VALUES (?, ?, ?, ?, 'preparing', ?) RETURNING *`)
         .bind(d.operationId, d.attempt, d.hash, key, new Date().toISOString()).first<Job>();
       if (inserted) {
-        await this.env.MEDIA.put(key, new TextEncoder().encode(serialized).buffer);
-        await this.env.DB.prepare("UPDATE hosted_staging_jobs SET state = 'queued' WHERE operation_id = ? AND attempt = ? AND state = 'preparing'")
-          .bind(d.operationId, d.attempt).run();
+        await this.env.MEDIA.put(key, new TextEncoder().encode(JSON.stringify(value)).buffer);
+        const media = this.env.PUBLICATION_TARGET === 'migration' && value.publicationMedia?.length
+          ? JSON.stringify(value.publicationMedia) : null;
+        if (media) {
+          await this.env.DB.prepare("UPDATE hosted_staging_jobs SET state = 'queued', publication_media_json = ? WHERE operation_id = ? AND attempt = ? AND state = 'preparing'")
+            .bind(media, d.operationId, d.attempt).run();
+        } else {
+          await this.env.DB.prepare("UPDATE hosted_staging_jobs SET state = 'queued' WHERE operation_id = ? AND attempt = ? AND state = 'preparing'")
+            .bind(d.operationId, d.attempt).run();
+        }
       }
     }
     await this.trigger();
     return Response.json({ status: 'unknown' });
   }
   async fetch(request: Request): Promise<Response> {
-    const value = await request.json() as Record<string, any>;
     if (new URL(request.url).pathname === '/deploy')
-      return this.enqueue(value.delivery as Delivery, JSON.stringify(value));
+      return this.enqueue(await request.json() as Parameters<HostedStaging['enqueue']>[0]);
+    const value = await request.json() as Record<string, any>;
     const row = await this.job(value.operationId, value.attempt);
     if (!row || row.content_hash !== value.hash) return Response.json({ status: 'unknown' });
     return Response.json({ operationId: row.operation_id, attempt: row.attempt, hash: row.content_hash,
@@ -58,6 +70,9 @@ export class HostedStaging {
     }
   }
   async claim() {
+    const mode = this.env.PUBLICATION_TARGET === 'migration' ? this.env.MIGRATION_ARTIFACT_MODE : undefined;
+    if (mode !== undefined && mode !== 'legacy' && mode !== 'seed' && mode !== 'incremental')
+      throw Error('invalid_publication_artifact_mode');
     const row = await this.env.DB.prepare(`UPDATE hosted_staging_jobs SET state = 'building', claim_token = ?
       WHERE state = 'queued' AND EXISTS (SELECT 1 FROM publication_operations p WHERE p.id = hosted_staging_jobs.operation_id
         AND p.attempt = hosted_staging_jobs.attempt AND p.state IN ('delivering','unknown')) RETURNING *`)
@@ -66,7 +81,7 @@ export class HostedStaging {
     const object = await this.env.MEDIA.get(row.manifest_key);
     if (!object) throw new Error('missing_manifest');
     return { operationId: row.operation_id, attempt: row.attempt, hash: row.content_hash, token: row.claim_token,
-      manifest: await new Response(object.body).json() };
+      manifest: await new Response(object.body).json(), ...(mode ? { artifactMode: mode } : {}) };
   }
   async report(action: string, input: Record<string, any>) {
     if (!uuid(input.operationId) || !uuid(input.token) || !Number.isSafeInteger(input.attempt) || !hash(input.hash)) return false;
@@ -74,6 +89,22 @@ export class HostedStaging {
     if (!row || row.claim_token !== input.token || row.content_hash !== input.hash) return false;
     if (action === 'activate') {
       if (!uuid(input.versionId) || !hash(input.releaseHash)) return false;
+      if (input.baseMarker !== undefined) {
+        const base = input.baseMarker;
+        if (!base || typeof base.releaseId !== 'string' || !hash(base.hash) || !hash(base.artifactsHash)) return false;
+        const url = new URL('/__release.json', publicationTarget(this.env.PUBLICATION_TARGET).siteOrigin);
+        url.searchParams.set('base', input.token);
+        const current = await this.fetcher(url, {
+          redirect: 'manual', cache: 'no-store',
+          headers: { 'CF-Access-Client-Id': this.env.STAGING_SITE_ACCESS_ID!, 'CF-Access-Client-Secret': this.env.STAGING_SITE_ACCESS_SECRET! },
+        });
+        if (!current.ok || !current.headers.get('Content-Type')?.includes('application/json')) return false;
+        const marker = await current.json() as {
+          releaseId: string; hash: string; artifactsHash?: string; publicationMediaVersion?: number;
+        };
+        if (marker.releaseId !== base.releaseId || marker.hash !== base.hash ||
+            marker.artifactsHash !== base.artifactsHash || marker.publicationMediaVersion !== base.publicationMediaVersion) return false;
+      }
       // Exactly one permit. A repeated request cannot activate an old build again.
       return Boolean(await this.env.DB.prepare(`UPDATE hosted_staging_jobs SET state = 'activating', version_id = ?, release_hash = ?
         WHERE operation_id = ? AND attempt = ? AND claim_token = ? AND state = 'building' RETURNING operation_id`)
@@ -92,8 +123,41 @@ export class HostedStaging {
       redirect: 'manual', cache: 'no-store', headers: { 'CF-Access-Client-Id': this.env.STAGING_SITE_ACCESS_ID!, 'CF-Access-Client-Secret': this.env.STAGING_SITE_ACCESS_SECRET! },
     });
     if (!live.ok || !live.headers.get('Content-Type')?.includes('application/json')) return false;
-    const marker = await live.json() as { releaseId: string; hash: string };
+    const marker = await live.json() as { releaseId: string; hash: string; publicationMediaVersion?: number; displayHash?: string };
     if (marker.releaseId !== `${row.operation_id}-${row.attempt}` || marker.hash !== row.release_hash) return false;
+    if (row.publication_media_json) {
+      if (this.env.PUBLICATION_TARGET !== 'migration' || marker.publicationMediaVersion !== publicationMediaVersion) return false;
+      let display: Record<string, string> = {};
+      if (marker.displayHash !== undefined) {
+        if (!hash(marker.displayHash)) return false;
+        const object = await this.env.MEDIA.get('publication-artifacts/v1/blobs/' + marker.displayHash);
+        if (!object || object.size > 2 * 1024 * 1024) return false;
+        const bytes = await readLimited(object.body, object.size);
+        if (await sha256(bytes) !== marker.displayHash) return false;
+        display = JSON.parse(new TextDecoder().decode(bytes));
+        if (!display || typeof display !== 'object' || Array.isArray(display) ||
+            Object.entries(display).some(([id, digest]) => !/^asset_[a-f0-9]{32}$/.test(id) || !hash(digest))) return false;
+      }
+      const refs = JSON.parse(row.publication_media_json) as { id: string; sha256: string }[];
+      const grants = refs.map(({ id, sha256 }) => ({ id, sha256, display: display[id] }));
+      const encodedGrants = JSON.stringify(grants);
+      if (grants.some(grant => grant.display)) {
+        const mismatch = await this.env.DB.prepare(`SELECT 1 FROM json_each(?) AS refs
+          LEFT JOIN media_uploads u ON u.id = refs.value ->> '$.id'
+          WHERE refs.value ->> '$.display' IS NOT NULL AND
+            (json_extract(u.asset_json, '$.original.sha256') IS NOT (refs.value ->> '$.sha256')
+             OR json_extract(u.asset_json, '$.renditions[0].sha256') IS NOT (refs.value ->> '$.display'))
+          LIMIT 1`).bind(encodedGrants).first();
+        if (mismatch) return false;
+      }
+      // A verified deployment can only grant the identities from its frozen candidate.
+      await this.env.DB.prepare(`INSERT INTO publication_media (asset_id, sha256, display_sha256, operation_id, attempt)
+        SELECT refs.value ->> '$.id', refs.value ->> '$.sha256', refs.value ->> '$.display', j.operation_id, j.attempt
+        FROM json_each(?) AS refs CROSS JOIN hosted_staging_jobs j
+        WHERE j.operation_id = ? AND j.attempt = ? AND j.state = 'activating'
+        ON CONFLICT(asset_id) DO NOTHING`)
+        .bind(encodedGrants, row.operation_id, row.attempt).run();
+    }
     await this.env.DB.prepare(`UPDATE hosted_staging_jobs SET state = 'succeeded', deployment_id = ?
       WHERE operation_id = ? AND attempt = ? AND state = 'activating'`).bind(input.deploymentId, row.operation_id, row.attempt).run();
     return true;

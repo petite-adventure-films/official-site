@@ -26,7 +26,6 @@ test('calendar selection, multiline access and online notes survive saving', asy
   await expect(access).toHaveValue('駅から徒歩5分\n北口からお越しください');
   await expect(notes).toHaveValue('オンライン参加はこちら\nhttps://example.com/stream');
   await page.getByRole('button', { name: 'オンライン', exact: true }).click();
-  await page.getByRole('button', { name: 'オフライン', exact: true }).click();
   await expect(notes).toBeVisible();
   await expect(access).toHaveCount(0);
   await expect(notes).toHaveValue('オンライン参加はこちら\nhttps://example.com/stream');
@@ -42,11 +41,11 @@ test('left navigation remains fixed while the editor and right sidebar scroll', 
   await page.evaluate(() => scrollTo(0, 600));
   await expect.poll(async () => (await nav.boundingBox())?.y).toBe(0);
   expect((await aside.boundingBox())!.y).toBeLessThan(before!.y);
-  await expect(nav.getByText('👤 開発用ユーザー')).toBeInViewport();
+  await expect(nav.getByText('editor@localhost', { exact: true })).toBeInViewport();
   await page.screenshot({ path: 'test-results/editor-fixed-nav.png' });
   await page.setViewportSize({ width: 1000, height: 600 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-  await expect(nav.getByText('👤 開発用ユーザー')).toBeInViewport();
+  await expect(nav.getByText('editor@localhost', { exact: true })).toBeInViewport();
   await page.evaluate(() => scrollTo(0, 0));
   await page.screenshot({ path: 'test-results/editor-usability-1000.png' });
 });

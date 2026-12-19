@@ -1,3 +1,5 @@
+import { publicationKey } from './publication-key';
+import { archiveYears } from './year-archives';
 import { releasedCmsBlogs } from './released-cms-blogs';
 import { BLOG_PER_PAGE } from '@/constants/blog';
 import { wpGetDetail, wpGetList } from '@/lib/wp-api';
@@ -80,4 +82,12 @@ export function getAllBlogDetails(): Promise<Blog[]> {
     return details.filter((detail): detail is Blog => detail !== null);
   })();
   return detailsPromise;
+}
+
+export function blogListPublicationKey(all: Blog[], shown: Blog[]) {
+  return publicationKey({
+    years: archiveYears(all),
+    cards: shown.map(({ name, categories, title, thumbnail, published, film_tags, isRecommended }) =>
+      ({ name, categories, title, thumbnail, published, film_tags, isRecommended })),
+  });
 }

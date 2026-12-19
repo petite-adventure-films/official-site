@@ -1,4 +1,6 @@
 ---
+import { legacyArticleMarkup } from '@/lib/legacy-article-markup';
+import { publicationKey } from '@/lib/publication-key';
 import ArticleContents from '@components/ArticleContents.astro';
 import ArticleHeaderTags from '@components/ArticleHeaderTags.astro';
 import AttachedInfo from '@components/AttachedInfo.astro';
@@ -48,12 +50,14 @@ export async function getStaticPaths() {
     .filter((detail) => !reservedRootRoutes.has(decodeWordPressSlug(detail.name)))
     .map((detail) => ({
       params: { pageName: decodeWordPressSlug(detail.name) },
+      cacheKey: publicationKey(detail),
       props: { detail, cmsSlug: undefined },
     }));
   return [
     ...legacy,
     ...released.map((blog) => ({
       params: { pageName: blog.slug },
+      cacheKey: publicationKey(blog),
       props: {
         cmsSlug: blog.slug,
         detail: { ...blog } satisfies Blog,
@@ -108,6 +112,6 @@ const articleData = {
     <ArticleHeaderTags filmTags={detail.film_tags} />
   </div>
   <AttachedInfo info={detail.categories.map((category) => category.name)} />
-  <ArticleContents contents={detail.content} />
+  <ArticleContents contents={legacyArticleMarkup(detail.content ?? '')} />
   <PublishedDate date={detail.published} class="mt-8" />
 </PostLayout>

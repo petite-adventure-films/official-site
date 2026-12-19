@@ -1,4 +1,5 @@
 ---
+import { publicationKey } from '@/lib/publication-key';
 import PostLayout from '@layouts/PostLayout.astro';
 import NewsList from '@components/NewsList.astro';
 import YearArchiveLinks from '@components/YearArchiveLinks.astro';
@@ -7,10 +8,10 @@ import { archiveYears, publicationYear } from '@/lib/year-archives';
 export async function getStaticPaths() {
   const all = await getAllNews();
   const years = archiveYears(all);
-  return years.map((year) => ({
-    params: { year: String(year) },
-    props: { year, years, posts: all.filter((post) => publicationYear(post.published) === year) },
-  }));
+  return years.map((year) => {
+    const props = { year, years, posts: all.filter((post) => publicationYear(post.published) === year) };
+    return { params: { year: String(year) }, props, cacheKey: publicationKey(props) };
+  });
 }
 const { year, years, posts } = Astro.props;
 ---

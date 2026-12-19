@@ -1,4 +1,6 @@
 ---
+import { publicationDate } from '@/lib/publication-date';
+import { publicationKey } from '@/lib/publication-key';
 import PostLayout from '@layouts/PostLayout.astro';
 import ArchiveList from '@components/ArchiveList.astro';
 import EventCard from '@components/EventCard.astro';
@@ -6,15 +8,17 @@ import EventArchiveLinks from '@components/EventArchiveLinks.astro';
 import { wpGetList } from '@/lib/wp-api';
 import type { EventSummary } from '@/types/event';
 
-export function getStaticPaths() {
-  const currentYear = new Date().getFullYear();
-  return Array.from({ length: currentYear - 2011 }, (_, index) => 2011 + index).map((year) => ({
-    params: { year: String(year) },
+export async function getStaticPaths() {
+  const currentYear = publicationDate().getFullYear();
+  const years = Array.from({ length: currentYear - 2011 }, (_, index) => String(2011 + index));
+  return Promise.all(years.map(async (year) => {
+    const { data: events } = await wpGetList<EventSummary>('events_archive', { year });
+    return { params: { year }, props: { events }, cacheKey: publicationKey({ currentYear, events }) };
   }));
 }
 
 const year = Astro.params.year!;
-const { data: events } = await wpGetList<EventSummary>('events_archive', { year });
+const { events } = Astro.props;
 ---
 
 <PostLayout

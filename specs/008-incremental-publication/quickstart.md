@@ -31,3 +31,20 @@ node specs/008-incremental-publication/verification/check-selected-render.mjs
 9. 新資産を含むケースは、画像・PDFなら#395/#339、CSS・JavaScript等なら#336/#390の互換性ゲートを満たしてから実施。旧HTML/新資産・新HTML/旧配備版の組合せと停止/戻し後の参照を確認する。
 
 各工程のデータ読み取り量・render件数・時間・再利用量・転送量を分けて記録する。転送量だけ減った結果を部分生成の合格にしない。未検証が残れば該当する実装Issueを開いたままにする。
+
+## 専用移行環境の配備確認
+
+- 初回は移行環境のCoordinatorを更新し、Coordinatorの `MIGRATION_ARTIFACT_MODE=seed` を設定する。完全な固定候補をキューに入れて Migration publication を実行する。公開入力、全ファイル、配備マーカーを移行用R2へ保存し、有効になった版の `artifactsHash` と照合する。既存の稼働版に台帳がなければ、この初回生成を先に行う。
+- 初回版の照合後に、移行CMSの `MIGRATION_INCREMENTAL_PUBLICATION=true` とCoordinatorの `MIGRATION_ARTIFACT_MODE=incremental` を揃える。片方だけの有効化では候補が失敗する。通常公開では差分候補の基準版を配信中のマーカーと照合し、R2から復元した入力と成果物を引き継ぐ。
+- 専用移行環境で設定を揃えた後、公開操作で5種類の反映、公開停止と再公開、URLや年の変更を確認する。新規資産を参照する候補は互換性確認ができるまで拒否する。成果物の保管期限と不要になったリリースの扱いは、専用環境で取得・保存量を測って決める。
+
+## 公開失敗の調査（#596）
+
+GitHub Actions の Migration publication で対象の実行を開き、最終エラーの run、mode、stage、attempt、reason を確認する。通知には GitHub Actions の失敗通知を使う。担当者の通知設定と実際の受信は移行環境で確認する。unknown は配備状態を照合するまで再実行しない。
+生成子プロセスの理由は固定の終了コードで渡す。入力・標準出力・標準エラーや署名付きURLを通知に転記しない。移行環境での受信確認は未実施。
+
+## コード変更後の確認（#597）
+
+2026-12-13 にローカルで合成ブログ候補を使い、c7f85bb から e7cc721 への切替で incompatible_publication_base を再現。修正版は722ページを全件生成した。旧版ファイルと新版の読取処理を組み合わせ、メモリ上のR2代替で新規JS 2件・CSS 1件を確認。新版から旧版のJS・CSS 19件もバイト一致した。実際の失敗時の入力・Cloudflare配備・通知受信は未検証。
+
+初回配備時は [設計](plan.md) の互換条件を確認する。publication_code_store_failed は受付の配備・対象ジョブ・保全台帳を、publication_code_probe_failed は旧版側の読取経路とMIME・バイト一致を調べる。照合を省略して再実行しない。

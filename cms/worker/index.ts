@@ -8,6 +8,7 @@ export default {
   async fetch(request: Request, env: Partial<AuthConfig> & AppEnvironment & {
     PUBLICATION_TARGET?: string;
     STAGING_HOSTED_PUBLICATION?: string;
+    MIGRATION_INCREMENTAL_PUBLICATION?: string;
     STAGING_DEPLOY_HOOK?: string;
     MIGRATION_ACTIONS_TOKEN?: string;
     STAGING_RUNNER_URL?: string;
@@ -29,7 +30,8 @@ export default {
       const runner = env.CMS_ORIGIN === target.cmsOrigin && env.STAGING_HOSTED_PUBLICATION === 'true' && env.DB && env.MEDIA && access && publicationTrigger(env)
         ? new HostedStaging({ ...env, DB: env.DB, MEDIA: env.MEDIA }) : temporaryRunner;
       const publication = runner && access && env.DB && env.MEDIA ?
-        new CloudflareStagingPublication(env.DB, env.MEDIA, runner, access, undefined, env.PUBLICATION_TARGET) : undefined;
+        new CloudflareStagingPublication(env.DB, env.MEDIA, runner, access, undefined, env.PUBLICATION_TARGET,
+          env.PUBLICATION_TARGET === 'migration' && env.MIGRATION_INCREMENTAL_PUBLICATION === 'true') : undefined;
       return secureResponse(await handleAuthenticated(request, { ...env, PUBLICATION: publication, LOCAL_MEDIA: false, MEDIA_SIGNING: signing }, actor, env.CMS_ORIGIN!));
     } catch (error) { return secureResponse(errorResponse(error)); }
   },

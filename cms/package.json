@@ -7,12 +7,14 @@
   },
   "packageManager": "pnpm@10.28.2",
   "scripts": {
+    "test:backup": "node --test scripts/backup/generations.test.mjs",
+    "test:portable": "node --test scripts/backup/portable.test.mjs",
     "dev": "node scripts/dev.mjs",
     "dev:ui": "vite --host 127.0.0.1",
     "dev:api": "wrangler dev --config wrangler.local.jsonc --local --ip 127.0.0.1 --port 8787",
     "build": "tsc --noEmit && vite build",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run && node --test scripts/apply-wordpress-delta.test.mjs scripts/publication-target.test.mjs scripts/publication-runner.test.mjs scripts/hosted-staging-job.test.mjs scripts/staging-manifest.test.mjs scripts/register-wordpress-media.test.mjs scripts/register-wordpress-media-routes.test.mjs scripts/import-wordpress-articles.test.mjs scripts/audit-wordpress-articles.test.mjs scripts/retrying-route-reads.test.mjs",
+    "test": "vitest run && node --test --test-concurrency=1 scripts/staging-diagnostics.test.mjs scripts/publication-rebuild.test.mjs scripts/apply-wordpress-delta.test.mjs scripts/publication-target.test.mjs scripts/publication-runner.test.mjs scripts/hosted-staging-job.test.mjs scripts/hosted-release-artifacts.test.mjs scripts/apply-publication-delta.test.mjs scripts/staging-manifest.test.mjs scripts/register-wordpress-media.test.mjs scripts/register-wordpress-media-routes.test.mjs scripts/import-wordpress-articles.test.mjs scripts/audit-wordpress-articles.test.mjs scripts/audit-restored-media.test.mjs scripts/retrying-route-reads.test.mjs",
     "test:e2e": "playwright test",
     "db:migrate:local": "wrangler d1 migrations apply DB --local --config wrangler.local.jsonc"
   },
@@ -20,6 +22,7 @@
     "@emotion/react": "^11.14.0",
     "@emotion/styled": "^11.14.1",
     "@fontsource/roboto": "^5.3.0",
+    "@jsquash/webp": "1.5.0",
     "@mui/icons-material": "9.5.0",
     "@mui/material": "9.5.0",
     "@tiptap/pm": "3.34.0",

@@ -7,7 +7,7 @@ test('flushes current input, duplicates into a new draft and edits only the copy
   const sourceId = page.url().split('/').at(-2)!;
   await page.getByRole('textbox', { name: '開催日', exact: true }).fill('2026/1');
   await page.getByRole('textbox', { name: '会場名', exact: true }).fill('保持する会場');
-  await page.getByRole('button', { name: 'オフライン', exact: true }).click();
+  await page.getByRole('button', { name: 'オンライン', exact: true }).click();
   await page.getByRole('textbox', { name: 'タイトル', exact: true }).fill('未保存分も複製');
   await page.getByRole('button', { name: '複製', exact: true }).click();
   await expect(page).not.toHaveURL(new RegExp(sourceId));

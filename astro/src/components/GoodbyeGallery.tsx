@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useId, useMemo, useState } from 'react';
 
 import ImageCarousel, { type ImageCarouselImage } from './ImageCarousel';
 
@@ -20,6 +20,7 @@ const entryKey = (entry: Pick<GoodbyeGalleryEntry, 'year' | 'month' | 'day'>) =>
   `${String(entry.year)}-${String(entry.month)}-${String(entry.day)}`;
 
 export default function GoodbyeGallery({ entries }: GoodbyeGalleryProps) {
+  const id = useId();
   const sortedEntries = useMemo(
     () => [...entries].sort((a, b) => a.year - b.year || a.month - b.month || a.day - b.day),
     [entries],
@@ -63,18 +64,35 @@ export default function GoodbyeGallery({ entries }: GoodbyeGalleryProps) {
   return (
     <div className="mt-4">
       <div role="tablist" aria-label="解体写真の年" className="flex border-x border-t border-white">
-        {years.map((year) => {
+        {years.map((year, index) => {
           const selected = year === selectedYear;
           return (
             <button
               key={year}
               type="button"
               role="tab"
+              id={id + '-year-' + String(year)}
+              aria-controls={id + '-panel'}
+              tabIndex={selected ? 0 : -1}
               aria-selected={selected}
+              onKeyDown={(event) => {
+                if (event.altKey || event.ctrlKey || event.metaKey) return;
+                const targets: Record<string, number> = {
+                  ArrowLeft: (index + years.length - 1) % years.length,
+                  ArrowRight: (index + 1) % years.length,
+                  Home: 0,
+                  End: years.length - 1,
+                };
+                if (!Object.hasOwn(targets, event.key)) return;
+                const target = years[targets[event.key]];
+                event.preventDefault();
+                if (target !== year) selectFirstEntry(target);
+                document.getElementById(id + '-year-' + String(target))?.focus();
+              }}
               className={[
-                'w-1/3 border-white py-2 text-sm focus:outline-none sm:hover:text-black',
+                'w-1/3 border-white py-2 text-sm sm:hover:text-black',
                 year !== years[0] ? 'border-l' : '',
-                selected ? 'bg-white/25' : 'bg-tkhd73-green-shadow/25 text-gray-500',
+                selected ? 'bg-white/25' : 'bg-tkhd73-green-shadow text-gray-700',
               ].join(' ')}
               onClick={() => {
                 selectFirstEntry(year);
@@ -86,78 +104,83 @@ export default function GoodbyeGallery({ entries }: GoodbyeGalleryProps) {
         })}
       </div>
 
-      <ul className="flex flex-wrap border border-white">
-        {months.map((month) => {
-          const hasMonth = selectedYearEntries.some((entry) => entry.month === month);
-          const selected = month === selectedMonth;
-          return (
-            <li
-              key={month}
-              className={[
-                'h-12 w-1/6 border-white',
-                month > 6 ? 'border-t' : '',
-                month % 6 !== 1 ? 'border-l' : '',
-              ].join(' ')}
-            >
-              <button
-                type="button"
-                disabled={!hasMonth}
-                aria-pressed={hasMonth ? selected : undefined}
+      <div
+        role="tabpanel"
+        id={id + '-panel'}
+        aria-labelledby={id + '-year-' + String(selectedEntry.year)}
+      >
+        <ul className="flex flex-wrap border border-white">
+          {months.map((month) => {
+            const hasMonth = selectedYearEntries.some((entry) => entry.month === month);
+            const selected = month === selectedMonth;
+            return (
+              <li
+                key={month}
                 className={[
-                  'flex h-full w-full flex-col items-center justify-center text-sm leading-none',
-                  selected ? 'bg-white/25' : '',
-                  hasMonth ? 'sm:hover:bg-white/25' : 'bg-tkhd73-green-shadow/25 text-gray-500',
+                  'h-12 w-1/6 border-white',
+                  month > 6 ? 'border-t' : '',
+                  month % 6 !== 1 ? 'border-l' : '',
                 ].join(' ')}
-                onClick={() => {
-                  if (selectedYear) {
-                    selectFirstEntry(selectedYear, month);
-                  }
-                }}
               >
-                {month}
-                <span className="block h-4">{hasMonth ? '📷' : ''}</span>
-              </button>
-            </li>
-          );
-        })}
-      </ul>
-
-      <div className="relative mt-4 grid grid-cols-[repeat(31,1fr)]">
-        <div className="absolute top-1/2 h-px w-full -translate-y-1/2 bg-white" />
-        {days.map((day) => {
-          const dayEntry = selectedMonthEntries.find((entry) => entry.day === day);
-          const selected = day === selectedDay;
-          return (
-            <div key={day} className="relative">
-              {dayEntry && (
                 <button
                   type="button"
-                  aria-pressed={selected}
+                  disabled={!hasMonth}
+                  aria-pressed={hasMonth ? selected : undefined}
                   className={[
-                    'block h-8 w-8 rounded-full border-2 border-white text-xs sm:hover:bg-white',
-                    selected ? 'bg-white' : 'bg-tkhd73-green-shadow',
+                    'flex h-full w-full flex-col items-center justify-center text-sm leading-none',
+                    selected ? 'bg-white/25' : '',
+                    hasMonth ? 'sm:hover:bg-white/25' : 'bg-gray-100 text-gray-600',
                   ].join(' ')}
                   onClick={() => {
-                    setSelectedKey(entryKey(dayEntry));
+                    if (selectedYear) {
+                      selectFirstEntry(selectedYear, month);
+                    }
                   }}
                 >
-                  {day}
+                  {month}
+                  <span className="block h-4">{hasMonth ? '📷' : ''}</span>
                 </button>
-              )}
-            </div>
-          );
-        })}
-      </div>
+              </li>
+            );
+          })}
+        </ul>
 
-      <ImageCarousel
-        key={selectedKey}
-        images={selectedEntry.images}
-        ariaLabel={`${String(selectedEntry.year)}年${String(selectedEntry.month)}月${String(selectedEntry.day)}日の73号棟解体写真`}
-        autoplay
-        showBullets
-        loop
-        className="mt-4 [&_.relative.border]:border-white"
-      />
+        <div className="relative mt-4 grid grid-cols-[repeat(31,1fr)]">
+          <div className="absolute top-1/2 h-px w-full -translate-y-1/2 bg-white" />
+          {days.map((day) => {
+            const dayEntry = selectedMonthEntries.find((entry) => entry.day === day);
+            const selected = day === selectedDay;
+            return (
+              <div key={day} className="relative">
+                {dayEntry && (
+                  <button
+                    type="button"
+                    aria-pressed={selected}
+                    className={[
+                      'block h-8 w-8 rounded-full border-2 border-white text-xs sm:hover:bg-white',
+                      selected ? 'bg-white' : 'bg-tkhd73-green-shadow',
+                    ].join(' ')}
+                    onClick={() => {
+                      setSelectedKey(entryKey(dayEntry));
+                    }}
+                  >
+                    {day}
+                  </button>
+                )}
+              </div>
+            );
+          })}
+        </div>
+
+        <ImageCarousel
+          key={selectedKey}
+          images={selectedEntry.images}
+          ariaLabel={`${String(selectedEntry.year)}年${String(selectedEntry.month)}月${String(selectedEntry.day)}日の73号棟解体写真`}
+          showBullets
+          loop
+          className="mt-4 [&_.relative.border]:border-white [&_button>span]:bg-black/75"
+        />
+      </div>
     </div>
   );
 }

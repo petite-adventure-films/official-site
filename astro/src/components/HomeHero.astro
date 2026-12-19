@@ -1,12 +1,13 @@
 ---
 import HomeOpeningMask from './HomeOpeningMask.astro';
+// Common outlined control style: https://www.figma.com/design/KOXqODf4v4aBYzNOyFipMO?node-id=139-74
 ---
 
 <section class="text-center">
   <HomeOpeningMask />
   <div
     data-home-hero
-    class="home-hero-mask relative mx-auto h-[220px] w-[320px] overflow-hidden bg-black"
+    class="home-hero-mask relative mx-auto aspect-16/11 w-80 max-w-full overflow-hidden bg-black"
   >
     <img src="/assets/images/op.png" alt="" class="fixed inset-0 size-full object-cover" />
     <video
@@ -23,6 +24,9 @@ import HomeOpeningMask from './HomeOpeningMask.astro';
     </video>
     <div class="fixed inset-0 bg-black/20"></div>
   </div>
+  <button type="button" data-home-motion-toggle hidden class="paf-outline-control mt-paf-8">
+    背景動画を再生
+  </button>
   <p class="mx-auto mt-4 max-w-80">
     メインストリームのメディアでは取り上げられにくい課題を、マスメディアとはまったく異なる視点と手法で、大胆かつユニークに映像制作を行うプロダクションです。
   </p>

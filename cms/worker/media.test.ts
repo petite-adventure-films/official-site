@@ -35,6 +35,10 @@ test('upload confirms one immutable asset, authenticates downloads and preserves
   expect((await (await req('/api/media?kind=image&q=' + encodeURIComponent('画像'))).json() as any).count).toBe(1);
   expect((await (await req('/api/media?kind=document')).json() as any).count).toBe(0);
   const saved = await (await save()).json() as any;expect(saved.payload).toEqual(payload);
+  for (const path of [`/api/media/${asset.id}/file`, `/api/media/${asset.id}/complete`, `/api/local/media/${asset.id}`, `/api/media/${asset.id}`]) {
+    expect([404, 405], path).toContain((await req(path, 'DELETE')).status);
+  }
+  expect(Buffer.from(await (await req(`/api/media/${asset.id}/file`)).arrayBuffer())).toEqual(png);
   const copy = await (await req(`/api/contents/${saved.id}/duplicate`, 'POST', { operationId: crypto.randomUUID(), expectedVersion: saved.version })).json() as any;expect(copy.payload.body).toEqual(payload.body);
 });
 test('PDF is a downloadable document and image references cannot use it', async () => {
@@ -69,4 +73,45 @@ test('presigned production upload binds PUT, content type, expiry and a staging 
   const result = await response.json() as any;const url = new URL(result.uploadUrl);
   expect(url.pathname).toBe('/test-media/uploads/' + result.id);expect(url.searchParams.get('X-Amz-SignedHeaders')).toContain('content-type');expect(Number(url.searchParams.get('X-Amz-Expires'))).toBeLessThanOrEqual(900);expect(url.searchParams.get('X-Amz-Signature')).toMatch(/^[a-f0-9]{64}$/);
   expect(inspectMedia(png.buffer.slice(png.byteOffset, png.byteOffset + png.length), 'image/png')).toEqual({ width: 1, height: 1 });
+});
+
+test('registers the saved WebP under its own MIME, hash and storage key', async () => {
+  const bytes = Buffer.from('UklGRjAAAABXRUJQVlA4TCQAAAAvv8NPAAfQ/wLXvf8BAUnS//9hRP8z/vOf//znP//5z3/+fwA=', 'base64');
+  const body = { ...await input(bytes, 'image/webp'), filename: 'flyer.webp', displayVersion: 1 };
+  const start = await req('/api/media/uploads', 'POST', body);
+  expect(start.status).toBe(201);
+  const { id } = await start.json() as { id: string };
+  await send(id, bytes, body.mimeType);
+  const result = await req('/api/media/' + id + '/complete', 'POST', {});
+  expect(await result.json()).toMatchObject({ id, originalFilename: 'flyer.webp', original: {
+    width: 960, height: 320, sha256: body.sha256, mimeType: 'image/webp',
+    storageKey: `originals/${body.sha256.slice(0,2)}/${body.sha256}.webp`,
+  } });
+});
+
+test('completion rejects wrong actor, expired upload, wrong size, hash or format without committing', async () => {
+  const bucket = (await f.runtime.getR2Bucket('MEDIA')) as unknown as Required<
+    import('./routes/media').MediaBucket
+  >;
+  for (const reason of ['actor', 'expired', 'size', 'hash', 'format']) {
+    const bytes = reason === 'format' ? pdf : png;
+    const registration = await req('/api/media/uploads', 'POST', await input(bytes));
+    expect(registration.status).toBe(201);
+    const { id } = (await registration.json()) as { id: string };
+    const stored = reason === 'size' ? png.subarray(1) : reason === 'hash' ? Buffer.alloc(png.length) : bytes;
+    await bucket.put('uploads/' + id, Uint8Array.from(stored).buffer);
+    if (reason === 'actor')
+      await f.db.prepare("UPDATE media_uploads SET actor='other-editor' WHERE id=?").bind(id).run();
+    if (reason === 'expired')
+      await f.db.prepare('UPDATE media_uploads SET expires_at=0 WHERE id=?').bind(id).run();
+    const result = await req('/api/media/' + id + '/complete', 'POST', {});
+    expect(result.status, reason).toBe(reason === 'actor' ? 403 : reason === 'expired' ? 410 : 422);
+    if (reason === 'size' || reason === 'hash')
+      expect(await result.json()).toMatchObject({ error: 'file_' + reason + '_mismatch' });
+    expect(await f.db.prepare('SELECT asset_json FROM media_uploads WHERE id=?').bind(id).first()).toEqual({
+      asset_json: null,
+    });
+    expect((await req('/api/media/' + id + '/file')).status).toBe(404);
+  }
+  expect((await bucket.list({ prefix: 'originals/' })).objects).toHaveLength(0);
 });

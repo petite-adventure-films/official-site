@@ -1,4 +1,5 @@
 ---
+import { blogListPublicationKey } from '@/lib/blog-data';
 import BlogArchivePage from '@components/blog/BlogArchivePage.astro';
 import { blogArchiveGroups } from '@/lib/blog-archives';
 import { archiveYears, publicationYear } from '@/lib/year-archives';
@@ -9,6 +10,10 @@ export async function getStaticPaths() {
         archive: `${group.base.slice(5)}${group.base === 'blog' ? '' : '/'}archive/${year}`,
       },
       props: { group, year },
+      cacheKey: blogListPublicationKey(
+        group.posts,
+        group.posts.filter((post) => publicationYear(post.published) === year),
+      ),
     })),
   );
 }

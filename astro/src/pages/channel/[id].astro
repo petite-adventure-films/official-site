@@ -1,4 +1,5 @@
 ---
+import { publicationKey } from '@/lib/publication-key';
 import PostLayout from '@layouts/PostLayout.astro';
 import ArticleHeaderTags from '@components/ArticleHeaderTags.astro';
 import ArticleContents from '@components/ArticleContents.astro';
@@ -6,20 +7,22 @@ import AttachedInfo from '@components/AttachedInfo.astro';
 import PublishedDate from '@components/PublishedDate.astro';
 import Video from '@components/Video.astro';
 import JsonLd from '@components/JsonLd.astro';
-import { wpGetDetail, wpGetList } from '@/lib/wp-api';
+import { wpGetList } from '@/lib/wp-api';
 import { getYouTubeId } from '@/lib/youtube';
 import { createMetaDescription } from '@/lib/seo';
 import { minutesToIsoDuration, toIsoDate } from '@/lib/structured-data';
-import type { ChannelDetail, ChannelSummary } from '@/types/channel';
+import type { ChannelDetail } from '@/types/channel';
 
 export async function getStaticPaths() {
-  const { data } = await wpGetList<ChannelSummary>('channel', { per_page: -1 });
-  return data.map((channel) => ({ params: { id: String(channel.id) } }));
+  const { data } = await wpGetList<ChannelDetail>('channel', { per_page: -1 });
+  return data.map((channel) => ({
+    params: { id: String(channel.id) },
+    props: { channel },
+    cacheKey: publicationKey(channel),
+  }));
 }
 
-const channel = await wpGetDetail<ChannelDetail>('channel_detail', {
-  pageId: Astro.params.id!,
-});
+const { channel } = Astro.props;
 if (!channel) return Astro.redirect('/404/');
 
 const youtubeId = getYouTubeId(channel.youtube_id);

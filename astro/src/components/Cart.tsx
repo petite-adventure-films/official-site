@@ -1,15 +1,18 @@
+// Error feedback: https://www.figma.com/design/KOXqODf4v4aBYzNOyFipMO?node-id=14-51
 import { useEffect, useMemo, useState } from 'react';
 import {
   BASKET_STORAGE_KEY,
   basketTotals,
   notifyBasketChanged,
   parseBasket,
+  isCurrentBasketItem,
   type BasketItem,
 } from '@/lib/cart';
 
 export default function Cart() {
   const [items, setItems] = useState<BasketItem[] | null>(null);
   const [purchasing, setPurchasing] = useState(false);
+  const hasUnavailableItems = items?.some((item) => !isCurrentBasketItem(item)) ?? false;
   const totals = useMemo(() => basketTotals(items ?? []), [items]);
 
   useEffect(() => {
@@ -24,7 +27,7 @@ export default function Cart() {
   };
 
   const checkout = async () => {
-    if (!items || items.length === 0 || purchasing) return;
+    if (!items || items.length === 0 || hasUnavailableItems || purchasing) return;
     setPurchasing(true);
     try {
       const response = await fetch('/api/stripe/checkout', {
@@ -74,6 +77,11 @@ export default function Cart() {
         {items.map((item, index) => (
           <li key={`${item.name}-${item.type}-${item.disc}`} className="border border-black p-3">
             <p className="font-bold">{item.title}</p>
+            {!isCurrentBasketItem(item) && (
+              <p role="alert" className="text-paf-status-error">
+                販売内容が変更されています。数量を0にして削除し、商品ページから選び直してください。
+              </p>
+            )}
             <p className="text-sm">
               {item.type} {item.disc}
             </p>
@@ -127,6 +135,7 @@ export default function Cart() {
       </p>
       <button
         type="button"
+        disabled={hasUnavailableItems}
         onClick={() => {
           void checkout();
         }}

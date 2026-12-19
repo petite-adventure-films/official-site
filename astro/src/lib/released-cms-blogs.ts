@@ -17,7 +17,7 @@ import {
 } from '../../../packages/content-schema/external-video';
 import { readFile } from 'node:fs/promises';
 import { validLink, type BlogDraft } from '../../../cms/src/features/blog/draft';
-import snapshot from '../../data/wordpress-export.json' with { type: 'json' };
+import { legacyWordPressContent } from './legacy-wp-content';
 
 type Node = {
   type: string;
@@ -63,6 +63,7 @@ export function createBodyRenderer(
   assetPath: (id: unknown) => string = () => {
     throw new Error('unexpected_body_asset');
   },
+  display = new Map<string, string>(),
 ) {
   function renderMarks(value: string, marks: Node[]): string {
     return marks.reduce((value, mark) => {
@@ -102,11 +103,12 @@ export function createBodyRenderer(
       const display = node.type === 'inlineExternalVideo' ? 'display:inline-block;' : '';
       return `<${wrapper} style="${display}width:${String(width)}px;max-width:100%;aspect-ratio:${String(width)}/${String(height)}"><iframe ${htmlAttrs} ${node.attrs.loading === undefined ? 'loading="lazy" ' : ''}referrerpolicy="strict-origin-when-cross-origin" style="width:100%;height:100%"></iframe></${wrapper}>`;
     }
-    if (imageTypes.includes(node.type))
-      return renderMarks(
-        `<img${htmlAttributes({ ...imageAttributes(node.attrs ?? {}, assetPath), ...(node.type === 'inlineAssetImage' ? { style: 'display:inline' } : {}) })}>`,
-        node.marks ?? [],
-      );
+    if (imageTypes.includes(node.type)) {
+      const img = `<img${htmlAttributes({ ...imageAttributes(node.attrs ?? {}, assetPath), ...(node.type === 'inlineAssetImage' ? { style: 'display:inline' } : {}) })}>`;
+      const src = !(Array.isArray(node.attrs?.sources) && node.attrs.sources.length) && display.get(String(node.attrs?.assetId));
+      const picture = src ? `<picture><source type="image/webp" srcset="${escape(src)}">${img}</picture>` : img;
+return renderMarks(picture, node.marks ?? []);
+    }
     if (node.type === 'hardBreak') return renderMarks('<br>', node.marks ?? []);
     if (node.type === 'wordBreak') return renderMarks('<wbr>', node.marks ?? []);
     if (node.type === 'horizontalRule') return '<hr>';
@@ -154,12 +156,18 @@ export function createBodyRenderer(
   }
   return render;
 }
+type ReleaseTaxonomy = {
+  filmTags: { id: string; name: string }[];
+  blogCategories: { id: string; name: string }[];
+};
+
 export async function readCmsRelease() {
   const file = process.env.CMS_BLOG_RELEASE_SNAPSHOT;
   if (!file)
     return {
       blogs: [],
       articles: [],
+      taxonomy: undefined,
       render: (): string => '',
       assetPath: (): string => {
         throw new Error('missing_release');
@@ -169,10 +177,12 @@ export async function readCmsRelease() {
     blogs,
     articles = [],
     assets,
+    taxonomy,
   } = JSON.parse(await readFile(file, 'utf8')) as {
     blogs: Entry[];
     articles?: import('./released-cms-articles').ArticleEntry[];
-    assets: { id: string; extension: string }[];
+    assets: { id: string; extension: string; display?: string }[];
+    taxonomy?: ReleaseTaxonomy;
   };
   const files = new Map(
     assets.map((asset) => [asset.id, `/__cms-media/${asset.id}.${asset.extension}`]),
@@ -182,18 +192,23 @@ export async function readCmsRelease() {
     if (!path) throw new Error('missing_blog_release_asset');
     return path;
   }
-  const render = createBodyRenderer(assetPath);
-  return { blogs, articles, render, assetPath };
+  const display = new Map<string, string>();
+  for (const asset of assets) {
+    if (asset.display) display.set(asset.id, `/__cms-media/${asset.id}.${asset.display}.webp`);
+  }
+  const render = createBodyRenderer(assetPath, display);
+  return { blogs, articles, render, assetPath, taxonomy };
 }
 export async function releasedCmsBlogs() {
-  const { blogs, render } = await readCmsRelease();
+  const { blogs, render, taxonomy } = await readCmsRelease();
+  const sourceBlogs = taxonomy ? [] : (await legacyWordPressContent()).blogs;
   const categories = new Map(
-    snapshot.content.blogs.flatMap((post) =>
-      post.categories.map((tag) => [String(tag.term_id), tag.name] as const),
-    ),
+    taxonomy ? taxonomy.blogCategories.map(({ id, name }) => [id, name] as const)
+      : sourceBlogs.flatMap((post) => post.categories.map((tag) => [String(tag.term_id), tag.name] as const)),
   );
   const films = new Map(
-    snapshot.content.blogs.flatMap((post) =>
+    taxonomy ? taxonomy.filmTags.map(({ id, name }) => [id, name] as const)
+      : sourceBlogs.flatMap((post) =>
       Array.isArray(post.film_tags)
         ? post.film_tags.map((tag) => [String(tag.term_id), tag.name] as const)
         : [],
@@ -202,12 +217,11 @@ export async function releasedCmsBlogs() {
   const seen = new Set<number>();
   for (const blog of blogs) {
     if (!blog.legacy) continue;
-    const source = snapshot.content.blogs.find((post) => post.id === blog.legacy?.id);
+    const source = sourceBlogs.find((post) => post.id === blog.legacy?.id);
     if (
-      !source ||
-      decodeURIComponent(source.name) !== blog.legacy.slug ||
-      source.published !== blog.legacy.publishedAt ||
-      blog.publishedAt !== source.published ||
+      (!taxonomy && (!source || decodeURIComponent(source.name) !== blog.legacy.slug ||
+        source.published !== blog.legacy.publishedAt)) ||
+      blog.publishedAt !== blog.legacy.publishedAt ||
       seen.has(source.id)
     )
       throw new Error('invalid_legacy_blog_release');

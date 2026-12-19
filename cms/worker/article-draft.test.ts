@@ -1,6 +1,6 @@
 import { readFile, readdir } from 'node:fs/promises';
 import { unstable_splitSqlQuery } from 'wrangler';
-import { beforeEach, afterEach, expect, test } from 'vitest';
+import { beforeEach, afterEach, expect, test, vi } from 'vitest';
 import { createWorkerFixture } from '../src/testing/fixtures';
 import { articleTypes, emptyArticleDraft } from '../src/features/articles/draft';
 import { emptyBlogDraft } from '../src/features/blog/draft';
@@ -124,28 +124,29 @@ test('new article URLs reject known legacy paths and invalid videos cannot publi
   expect(await fixture.db.prepare('SELECT count(*) AS n FROM publication_operations').first('n')).toBe(0);
 });
 
-test('news links follow pagination after later publications and match the release manifest', async () => {
+test('news links retain their publication year and article anchor after later publications', async ({ onTestFinished }) => {
   const { ContentDraftRepository } = await import('./repositories/content-drafts');
   const { PublicationService } = await import('./services/publication');
   const { buildPublicationManifest } = await import('./services/publication-manifest');
   const { publication } = await import('./routes/publication');
   const drafts = new ContentDraftRepository(fixture.db), service = new PublicationService(fixture.db);
-  const ids: string[] = [];
-  const confirm = async (d: import('./services/publication').Delivery) => ({ status: 'succeeded' as const, operationId: d.operationId, attempt: d.attempt, hash: d.hash, receipt: 'pagination-test' });
+  const expectedPaths = new Map<string, string>();
+  const confirm = async (d: import('./services/publication').Delivery) => ({ status: 'succeeded' as const, operationId: d.operationId, attempt: d.attempt, hash: d.hash, receipt: 'news-archive-test' });
   const adapter = { supportsLocalBlog: true, localSiteOrigin: 'http://localhost', deploy: confirm, inspect: confirm };
-  let manifest: any;
+  let manifest: Awaited<ReturnType<typeof buildPublicationManifest>> | undefined;
+  vi.useFakeTimers({ toFake: ['Date'] });
+  onTestFinished(() => { vi.useRealTimers(); });
   for (let i = 0; i < 11; i++) {
+    const year = i === 0 ? 2025 : 2026;
+    vi.setSystemTime(new Date(i === 0 ? '2025-12-31T12:00:00Z' : '2026-01-01T12:00:00Z'));
     const saved = await drafts.save({ actor: 'test', type: 'news', payload: { ...emptyArticleDraft('news'), title: `お知らせ${i}` }, operationId: crypto.randomUUID() });
-    ids.push(saved.id);
+    expectedPaths.set(saved.id, `/news/archive/${year}/#cms-${saved.id}`);
     const op = await service.prepare({ actor: 'test', contentId: saved.id, operationId: crypto.randomUUID(), expectedVersion: 1, expectedPublicationVersion: 0 }, true);
     await service.deliver(op.id, { ...adapter, deploy: async d => { manifest = await buildPublicationManifest(fixture.db, undefined, d); return confirm(d); } });
   }
-  expect(manifest.articles).toHaveLength(11);
-  expect(manifest.articles.filter((a: any) => a.path.startsWith('/news/page/2/'))).toHaveLength(1);
-  for (const id of ids) {
+  expect(manifest?.articles.map(article => article.path).sort()).toEqual([...expectedPaths.values()].sort());
+  for (const [id, path] of expectedPaths) {
     const response = await publication(new Request('http://localhost'), fixture.db, { id: 'test', name: 'Test', email: 'test@example.com' }, id, adapter);
-    const result = await response.json() as any;
-    const entry = manifest.articles.find((a: any) => a.path.endsWith(`#cms-${id}`));
-    expect(result.url).toBe('http://localhost' + entry.path);
+    expect(await response.json()).toMatchObject({ url: `http://localhost${path}` });
   }
 });

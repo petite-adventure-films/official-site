@@ -53,13 +53,12 @@ const { images, class: className } = Astro.props;
   </div>
   {
     images.length > 1 && (
-      <div class="mt-4 flex flex-wrap justify-center gap-2">
+      <div class="mt-2 flex flex-wrap justify-center gap-1">
         {images.map((_, i) => (
           <button
             data-bullet={i}
             aria-label={`画像${i + 1}`}
             aria-pressed={i === 0}
-            class:list={[i === 0 ? 'bg-black' : 'bg-gray-100', 'h-2 w-2']}
           />
         ))}
       </div>
@@ -77,13 +76,11 @@ const { images, class: className } = Astro.props;
       items[current].classList.remove('relative', 'opacity-100');
       items[current].classList.add('absolute', 'inset-0', 'opacity-0', 'pointer-events-none');
       items[current].setAttribute('aria-hidden', 'true');
-      bullets[current]?.classList.replace('bg-black', 'bg-gray-100');
       bullets[current]?.setAttribute('aria-pressed', 'false');
       current = ((n % items.length) + items.length) % items.length;
       items[current].classList.remove('absolute', 'inset-0', 'opacity-0', 'pointer-events-none');
       items[current].classList.add('relative', 'opacity-100');
       items[current].setAttribute('aria-hidden', 'false');
-      bullets[current]?.classList.replace('bg-gray-100', 'bg-black');
       bullets[current]?.setAttribute('aria-pressed', 'true');
     };
 

@@ -1,12 +1,13 @@
 ---
+import { publicationDate } from '@/lib/publication-date';
 import YearArchiveLinks from './YearArchiveLinks.astro';
 interface Props {
   currentYear?: number;
 }
 const { currentYear } = Astro.props;
 const years = Array.from(
-  { length: new Date().getFullYear() - 2011 },
-  (_, index) => new Date().getFullYear() - 1 - index,
+  { length: publicationDate().getFullYear() - 2011 },
+  (_, index) => publicationDate().getFullYear() - 1 - index,
 );
 ---
 
