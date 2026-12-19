@@ -61,6 +61,24 @@ export function publicationReporter(log, runId) {
       log('::error title=CMS publication::' + JSON.stringify({
         run, mode, status, stage, attempt, reason: reason ?? 'unknown',
       }));
+      return { stage, attempt, mode, status, reason };
     },
   };
+}
+
+// Construct the notification from fixed values only, even if a caller passes a raw error.
+export function publicationNotice(failure, runId) {
+  if (!/^[1-9]\d*$/.test(runId)) throw new Error('invalid_run_id');
+  const { stage, reason, attempt, mode, status } = failure ?? {};
+  const step = ['claim', 'checkProtection', 'prepare', 'upload', 'authorizeActivation',
+    'activate', 'verify', 'succeed'].includes(stage) ? stage : 'unknown';
+  const diagnostic = stagingDiagnostic({ message: reason?.reason, httpStatus: reason?.httpStatus,
+    code: reason?.network, killed: reason?.timeout === true });
+  const cause = diagnostic.reason ?? diagnostic.network ?? (diagnostic.timeout ? 'timeout' :
+    diagnostic.httpStatus >= 100 && diagnostic.httpStatus <= 599 ? 'HTTP ' + diagnostic.httpStatus : 'unknown');
+  const result = status === 'failed' ? 'CMS公開失敗' : 'CMS公開結果の確認が必要です';
+  const render = ['legacy', 'incremental', 'seed', 'full'].includes(mode) ? mode : 'unknown';
+  const count = Number.isSafeInteger(attempt) && attempt > 0 ? attempt : 'unknown';
+  return [result, '工程 ' + step + ' / 生成 ' + render + ' / 試行 ' + count + ' / 理由 ' + cause,
+    'https://github.com/petite-adventure-films/official-site/actions/runs/' + runId].join('\n');
 }

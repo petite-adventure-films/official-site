@@ -34,3 +34,22 @@ test('only terminal failures produce annotations and cleanup does not mask the c
   assert.match(lines[2], /^::error .*123.*incremental.*prepare.*publication_build_failed/);
   assert.doesNotMatch(lines.join(''), /secret/);
 });
+
+test('failure notices use only known values and the current GitHub run', async () => {
+  const { publicationNotice } = await import('./staging-diagnostics.mjs');
+  const reporter = publicationReporter(() => {}, '124');
+  reporter.mode('incremental');
+  reporter.observe({ stage: 'prepare', event: 'error', attempt: 1, reason: { reason: 'publication_build_failed', stderr: 'private' } });
+  assert.equal(reporter.finish('idle'), undefined);
+  assert.equal(reporter.finish('succeeded'), undefined);
+  const message = publicationNotice(reporter.finish('failed'), '124');
+  assert.match(message, /prepare.*incremental.*1.*publication_build_failed/);
+  assert.match(message, /official-site\/actions\/runs\/124$/);
+  assert.doesNotMatch(message, /private/);
+  assert.throws(() => publicationNotice({}, '124\nsecret'));
+  const secret = 'https://private.invalid/file?signature=secret';
+  const unknown = publicationNotice({ stage: secret, mode: secret, status: secret, attempt: secret,
+    reason: { reason: secret, network: secret, stderr: secret, httpStatus: secret } }, '125');
+  assert.doesNotMatch(unknown, /secret|private/);
+  assert.match(unknown, /確認が必要/);
+});
