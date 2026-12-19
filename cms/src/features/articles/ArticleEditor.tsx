@@ -20,7 +20,7 @@ function ArticleFields({ type, value, change }: { type: ArticleType; value: Arti
     })}</Section>}
     {type === 'pressCoverage' && <>
       <Section label="PDF"><Field label="掲載PDF">{value.attachmentAssetIds!.map((id, index) => <div key={id} className="flex items-center gap-cms-actions"><Link href={`/api/media/${id}/file`} target="_blank" rel="noopener">PDF {index + 1} を開く</Link>{change && <Button onClick={() => change({ ...value, attachmentAssetIds: value.attachmentAssetIds!.filter(a => a !== id) })}>取り外す</Button>}</div>)}{change && <Button variant="outlined" disabled={value.attachmentAssetIds!.length >= 20} onClick={() => setPicker(true)}>PDFを選択</Button>}</Field></Section>
-      <Section label="掲載記事の本文"><Typography variant="body2">掲載記事の本文</Typography><BodyEditor key={change ? 'editing' : JSON.stringify(value.articleBody)} value={value.articleBody!.doc} change={change ? doc => change({ ...value, articleBody: { schemaVersion: 2, doc } }) : undefined} /></Section>
+      <Section label="掲載記事の本文"><Typography variant="body2">掲載記事の本文</Typography>{change && <Typography variant="caption">新聞などに掲載された記事をテキストでも紹介する場合に入力します。PDFだけを載せる場合は空欄で構いません。紹介文は下の「本文」に入力してください。</Typography>}<BodyEditor key={change ? 'editing' : JSON.stringify(value.articleBody)} value={value.articleBody!.doc} change={change ? doc => change({ ...value, articleBody: { schemaVersion: 2, doc } }) : undefined} /></Section>
     </>}
     {picker && change && <MediaPicker kind="document" close={() => setPicker(false)} insert={id => { change({ ...value, attachmentAssetIds: [...new Set([...value.attachmentAssetIds!, id])] }); setPicker(false); }} />}
   </>;

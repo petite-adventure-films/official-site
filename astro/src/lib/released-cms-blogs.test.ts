@@ -392,3 +392,20 @@ test('display images preserve explicit links and never add zoom links', async ()
   expect(linked).toContain('<a href="https://example.com/"><picture>');
   expect(linked.match(/<a /g)).toHaveLength(1);
 });
+
+test('empty press text leaves no article frame and keeps the introduction', async () => {
+  await release();
+  const file = process.env.CMS_BLOG_RELEASE_SNAPSHOT!;
+  const data = JSON.parse(await readFile(file, 'utf8'));
+  const { emptyArticleDraft } = await import('../../../cms/src/features/articles/draft');
+  const content = emptyArticleDraft('pressCoverage');
+  content.body.doc.content = [{ type: 'paragraph', content: [{ type: 'text', text: '紹介文' }] }];
+  data.articles = [
+    { type: 'pressCoverage', path: '/media/test/', publishedAt: '2026/12/19', content },
+  ];
+  await writeFile(file, JSON.stringify(data));
+  const { releasedCmsArticles } = await import('./released-cms-articles');
+  const [item] = await releasedCmsArticles('pressCoverage');
+  expect(item.content).toBe('<p>紹介文</p>');
+  expect(item.article_contents).toBe('');
+});
