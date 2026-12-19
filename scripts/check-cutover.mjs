@@ -12,6 +12,7 @@ const required = [
   '/pafshop/cart/',
   '/pafshop/thanks/',
   '/pafshop/cancel/',
+  '/pafshop/error/',
   '/blog/',
   '/news/',
   '/events/',
@@ -27,10 +28,29 @@ export function checkCutover(root) {
   );
   const errors = [];
   const read = (file) => readFileSync(join(root, file), 'utf8');
-  const present = (path) =>
-    files.has(decodeURIComponent(path.slice(1)) + 'index.html');
+  const present = (path) => {
+    try {
+      return files.has(decodeURIComponent(path.slice(1)) + 'index.html');
+    } catch {
+      return false;
+    }
+  };
   for (const path of required)
     if (!present(path)) errors.push('Missing page: ' + path);
+  const apiPaths = [
+    '/api/contact',
+    '/api/stripe/checkout',
+    '/stripe/notify_payment_succeeded.php',
+  ];
+  for (const path of apiPaths) {
+    const name = path.slice(1);
+    if (
+      [name, name + '.html', name + '/index.html'].some((file) =>
+        files.has(file),
+      )
+    )
+      errors.push('API shadowed by static output: ' + path);
+  }
   let pages = 0;
   for (const file of files) {
     if (!file.endsWith('.html') && !/^sitemap.*\.xml$/.test(file)) continue;
@@ -65,6 +85,8 @@ export function checkCutover(root) {
         errors.push('Check redirect: ' + from);
         continue;
       }
+      if (apiPaths.includes(from.replace(/\/$/, '')))
+        errors.push('API redirect: ' + from);
       routes.set(from, to);
     }
   }

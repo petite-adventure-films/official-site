@@ -1,6 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
+import {
+  appendFileSync,
+  mkdtempSync,
+  mkdirSync,
+  writeFileSync,
+  rmSync,
+} from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { checkCutover } from './check-cutover.mjs';
@@ -17,6 +23,7 @@ function fixture(t) {
     'pafshop/cart/',
     'pafshop/thanks/',
     'pafshop/cancel/',
+    'pafshop/error/',
     'blog/',
     'news/',
     'events/',
@@ -46,7 +53,7 @@ function fixture(t) {
 
 test('allows encoded Japanese destinations', (t) => {
   assert.deepEqual(checkCutover(fixture(t)), {
-    pages: 13,
+    pages: 14,
     redirects: 4,
     errors: [],
   });
@@ -79,4 +86,27 @@ test('rejects chains, broken targets, duplicates, temporary redirects and missin
   for (const from of ['/a/', '/c/'])
     assert.ok(errors.includes('Check redirect: ' + from));
   assert.ok(errors.includes('Missing redirect: /films/13599/'));
+});
+
+test('flags a missing checkout error page and static forms or webhook paths', (t) => {
+  const root = fixture(t);
+  rmSync(join(root, 'pafshop/error/index.html'));
+  mkdirSync(join(root, 'api'));
+  writeFileSync(join(root, 'api/contact.html'), '');
+  mkdirSync(join(root, 'stripe'));
+  writeFileSync(join(root, 'stripe/notify_payment_succeeded.php'), '');
+  appendFileSync(
+    join(root, '_redirects'),
+    '/api/stripe/checkout /pafshop/ 301\n/bad/ /%FF/ 301\n',
+  );
+  const { errors } = checkCutover(root);
+  assert.ok(errors.includes('Missing page: /pafshop/error/'));
+  assert.ok(errors.includes('API shadowed by static output: /api/contact'));
+  assert.ok(
+    errors.includes(
+      'API shadowed by static output: /stripe/notify_payment_succeeded.php',
+    ),
+  );
+  assert.ok(errors.includes('API redirect: /api/stripe/checkout'));
+  assert.ok(errors.includes('Indirect or missing destination: /bad/'));
 });
