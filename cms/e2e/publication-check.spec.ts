@@ -92,7 +92,10 @@ test('stops publication from the editor, keeps the draft, and allows republicati
 
   await stop.click();
   await dialog.getByRole('button', { name: '公開を停止する' }).click();
-  await expect(publicLink).toHaveCount(0, { timeout: 90_000 });
+  // The busy editor is inert, so role locators can disappear before withdrawal finishes.
+  await expect(page.getByText('下書き', { exact: true })).toBeVisible({ timeout: 90_000 });
+  await expect(page.getByRole('button', { name: '公開', exact: true })).toBeEnabled();
+  await expect(publicLink).toHaveCount(0);
   await expect(stop).toHaveCount(0);
   expect((await request.get(publicUrl)).status()).toBe(404);
 

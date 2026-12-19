@@ -42,11 +42,11 @@ test('left navigation remains fixed while the editor and right sidebar scroll', 
   await page.evaluate(() => scrollTo(0, 600));
   await expect.poll(async () => (await nav.boundingBox())?.y).toBe(0);
   expect((await aside.boundingBox())!.y).toBeLessThan(before!.y);
-  await expect(nav.getByText('👤 開発用ユーザー')).toBeInViewport();
+  await expect(nav.getByText('editor@localhost', { exact: true })).toBeInViewport();
   await page.screenshot({ path: 'test-results/editor-fixed-nav.png' });
   await page.setViewportSize({ width: 1000, height: 600 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-  await expect(nav.getByText('👤 開発用ユーザー')).toBeInViewport();
+  await expect(nav.getByText('editor@localhost', { exact: true })).toBeInViewport();
   await page.evaluate(() => scrollTo(0, 0));
   await page.screenshot({ path: 'test-results/editor-usability-1000.png' });
 });
