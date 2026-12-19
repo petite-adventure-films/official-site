@@ -18,3 +18,23 @@ test('migration build refuses a staging CI target before network or build work',
       STAGING_BUILD_SECRET: 'test', STAGING_SITE_ACCESS_ID: 'test', STAGING_SITE_ACCESS_SECRET: 'test', CLOUDFLARE_API_TOKEN: 'test' },
   }), error => error.stderr.includes('Unexpected build target'));
 });
+
+test('production rehearsal has no coordinator, deployment target or output override', async () => {
+  const { buildTarget } = await import('./publication-target.mjs');
+  const target = 'production-rehearsal';
+  assert.deepEqual(buildTarget(target), {
+    siteOrigin: 'https://www.petiteadventurefilms.com',
+    outputDirectory: '../.local/production-rehearsal/site',
+  });
+  assert.throws(() => publicationTarget(target));
+  for (const [settings, error] of [
+    [{ PAF_RELEASE_OUTPUT: 'override' }, 'invalid_rehearsal_environment'],
+    [{ WRANGLER_CI_OVERRIDE_NAME: 'paf-site-migration' }, 'invalid_rehearsal_environment'],
+    [{ PAF_CANDIDATE_SHA256: 'bad' }, 'candidate_digest_mismatch'],
+  ]) {
+    assert.throws(() => execFileSync(process.execPath, ['scripts/prepare-staging-release.mjs', 'package.json'], {
+      cwd: new URL('../', import.meta.url), encoding: 'utf8', stdio: 'pipe',
+      env: { PUBLICATION_TARGET: target, ...settings },
+    }), e => e.stderr.includes(error));
+  }
+});

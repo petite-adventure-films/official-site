@@ -1,5 +1,5 @@
 import { mediaIndex, publicationMediaIndexPath, publicationMediaVersion } from '../../packages/content-schema/publication-media.ts';
-import { publicationTarget } from './publication-target.mjs';
+import { buildTarget } from './publication-target.mjs';
 import { manifestReleaseHash, validateStagingManifest } from './staging-manifest.mjs';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -12,7 +12,11 @@ import { combinePublicationArtifacts, readPublicationBase, verifyRebuiltAssets, 
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const astro = join(root, 'astro');
-const target = publicationTarget(process.env.PUBLICATION_TARGET);
+const target = buildTarget(process.env.PUBLICATION_TARGET);
+const rehearsal = process.env.PUBLICATION_TARGET === 'production-rehearsal';
+if (rehearsal && ['PAF_RELEASE_OUTPUT', 'PAF_RELEASE_BASE', 'PAF_RELEASE_BASE_MARKER',
+  'PAF_VERIFIED_DELTA', 'WRANGLER_CI_OVERRIDE_NAME'].some(key => process.env[key]))
+  throw Error('invalid_rehearsal_environment');
 const output = resolve(process.env.PAF_RELEASE_OUTPUT || join(astro, target.outputDirectory));
 const siteOrigin = target.siteOrigin;
 const manifestPath = process.argv[2];
@@ -20,8 +24,13 @@ if (!manifestPath || process.argv.length !== 3) throw new Error('Usage: node cms
 
 let manifest;
 try {
-  manifest = JSON.parse(await readFile(manifestPath, 'utf8'));
-  validateStagingManifest(manifest, process.env.PUBLICATION_TARGET);
+  const source = await readFile(manifestPath);
+  if (rehearsal && createHash('sha256').update(source).digest('hex') !== process.env.PAF_CANDIDATE_SHA256)
+    throw Error('candidate_digest_mismatch');
+  manifest = JSON.parse(source.toString('utf8'));
+  validateStagingManifest(manifest, rehearsal ? 'migration' : process.env.PUBLICATION_TARGET);
+  if (rehearsal && (!manifest.taxonomy || manifest.assets.length || manifest.delta))
+    throw Error('expected_full_cms_candidate');
 } catch (cause) {
   throw Error('invalid_publication_input', { cause });
 }
@@ -125,10 +134,47 @@ try {
     releaseId, hash: releaseHash,
     ...(process.env.PUBLICATION_TARGET === 'migration' ? { publicationMediaVersion, displayVersion: 1, displayHash } : {}),
   }, code, plan.routes);
-  await rm(output, { recursive: true, force: true });
-  await rename(assembled, output);
-  await rename(assembled + '.publication.json', output + '.publication.json');
-  console.log(JSON.stringify({ releaseId, releaseHash, artifactsHash, displayHash, output, rebuilt, codeAssets, rendered: plan.rendered, removed: plan.removed }));
+  if (rehearsal) {
+    const { checkCutover } = await import('../../scripts/check-cutover.mjs');
+    const { pages, redirects, errors } = checkCutover(assembled);
+    console.log(JSON.stringify({ pages, redirects, errors: errors.length }));
+    if (errors.length) throw Error('production_preflight_failed');
+    // Package the grant list inside the local Worker, outside the static directory.
+    const { build } = await import('esbuild');
+    const grants = Object.fromEntries([...reusedAssets, ...publicationMedia].map(({id, sha256, extension}) =>
+      [id, {sha256, extension, display: manifest.display?.[id]}]));
+    await build({
+      stdin: {
+        contents: "import { productionCandidate } from './worker/production-candidate.ts';" +
+          'export default productionCandidate(' + JSON.stringify(grants) + ');',
+        resolveDir: astro,
+      },
+      bundle: true, format: 'esm', platform: 'browser',
+      outfile: join(scratch, 'candidate.mjs'),
+    });
+  }
+  let destination = output;
+  if (rehearsal) {
+    // A single directory rename commits the Worker and static assets together.
+    const bundle = join(scratch, 'bundle');
+    await mkdir(bundle, { mode: 0o700 });
+    await rename(assembled, join(bundle, 'site'));
+    await rename(assembled + '.publication.json', join(bundle, 'site.publication.json'));
+    await rename(join(scratch, 'candidate.mjs'), join(bundle, 'site.worker.mjs'));
+    const workerHash = createHash('sha256').update(await readFile(join(bundle, 'site.worker.mjs'))).digest('hex');
+    const identity = createHash('sha256').update(artifactsHash + workerHash + releaseId).digest('hex');
+    await writeFile(join(bundle, 'receipt.json'), JSON.stringify({
+      releaseId, releaseHash, artifactsHash, workerHash, candidateHash: process.env.PAF_CANDIDATE_SHA256,
+    }), { mode: 0o600 });
+    const dir = join(output, '..', identity);
+    await rename(bundle, dir);
+    destination = join(dir, 'site');
+  } else {
+    await rm(output, { recursive: true, force: true });
+    await rename(assembled, output);
+    await rename(assembled + '.publication.json', output + '.publication.json');
+  }
+  console.log(JSON.stringify({ releaseId, releaseHash, artifactsHash, displayHash, output: destination, rebuilt, codeAssets, rendered: plan.rendered, removed: plan.removed }));
 } finally {
   if (scratch) await rm(scratch, { recursive: true, force: true });
   await rm(lock, { recursive: true, force: true });

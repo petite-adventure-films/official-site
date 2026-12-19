@@ -15,6 +15,7 @@ export const migrationMediaOrigin =
 export async function legacyMediaRedirect(
   request: Request,
   env: LegacyMediaEnvironment,
+  target: 'migration' | 'production-rehearsal' = 'migration',
 ): Promise<Response> {
   const reply = (status: number) =>
     new Response(null, { status, headers: { 'Cache-Control': 'no-store' } });
@@ -53,10 +54,13 @@ export async function legacyMediaRedirect(
     )
       return reply(503);
     // Never copy query strings into the target or construct a target from user input.
+    const origin = target === 'production-rehearsal'
+      ? 'https://www.petiteadventurefilms.com'
+      : migrationMediaOrigin;
     return new Response(null, {
       status: 301,
       headers: {
-        Location: `${migrationMediaOrigin}/media/${row.asset_id}.${mediaTypes[mime]}`,
+        Location: `${origin}/media/${row.asset_id}.${mediaTypes[mime]}`,
         'Cache-Control': 'public, max-age=300',
         'Referrer-Policy': 'no-referrer',
       },
