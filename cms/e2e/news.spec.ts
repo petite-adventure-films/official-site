@@ -40,7 +40,12 @@ test('news keeps its own form, publishes an anchored list item, and restores onl
   });
   await expect(link).toBeVisible({ timeout: 90_000 });
   const url = (await link.getAttribute('href'))!;
-  expect(new URL(url).pathname).toBe('/news/');
+  const revisions = await (await request.get(`/api/contents/${id}/history`)).json();
+  const publishedAt = revisions.items.find(
+    (item: { kind: string }) => item.kind === 'publication',
+  ).at;
+  expect(publishedAt).toMatch(/^\d{4}-/);
+  expect(new URL(url).pathname).toBe(`/news/archive/${publishedAt.slice(0, 4)}/`);
   expect(new URL(url).hash).toBe(`#cms-${id}`);
   const publicPage = await page.context().newPage();
   await publicPage.goto(url);
