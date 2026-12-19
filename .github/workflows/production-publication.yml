@@ -2,6 +2,12 @@ name: Production publication
 
 on:
   workflow_dispatch:
+    inputs:
+      connection_test:
+        description: Check Cloudflare access without claiming a job or deploying
+        type: boolean
+        required: false
+        default: false
   # Register the workflow without accessing secrets or deploying on push.
   push:
     branches: [version-4]
@@ -20,8 +26,33 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - run: echo 'Production publication registered; no deployment on push.'
+  connection:
+    if: github.event_name == 'workflow_dispatch' && inputs.connection_test == true && github.ref == 'refs/heads/version-4' && github.repository == 'petite-adventure-films/official-site'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions: {}
+    environment: paf-production-publication
+    steps:
+      - name: Read the production site deployment without changing it
+        env:
+          CF_TOKEN: ${{ secrets.PRODUCTION_CLOUDFLARE_API_TOKEN }}
+        run: |
+          node <<'JS'
+          (async () => {
+            if (!process.env.CF_TOKEN) throw Error('Missing production token');
+            const response = await fetch('https://api.cloudflare.com/client/v4/accounts/53b7ac20e59cefa91e5b88831768a248/workers/scripts/paf-site-production/deployments', {
+              headers: { Authorization: 'Bearer ' + process.env.CF_TOKEN },
+              redirect: 'error',
+              signal: AbortSignal.timeout(30000),
+            });
+            if (!response.ok) throw Error('Cloudflare HTTP ' + response.status);
+            const data = await response.json();
+            if (!data.success || !data.result?.deployments?.length) throw Error('No site deployment');
+            console.log('Production site deployment history readable');
+          })().catch(error => { console.error(error.message); process.exitCode = 1; });
+          JS
   publish:
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/version-4' && github.repository == 'petite-adventure-films/official-site' && vars.PRODUCTION_DISPATCH == 'enabled'
+    if: github.event_name == 'workflow_dispatch' && inputs.connection_test == false && github.ref == 'refs/heads/version-4' && github.repository == 'petite-adventure-films/official-site' && vars.PRODUCTION_DISPATCH == 'enabled'
     runs-on: ubuntu-latest
     timeout-minutes: 25
     environment: paf-production-publication
