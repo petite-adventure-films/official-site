@@ -8,6 +8,11 @@ export type ArticleEntry = {
   publishedAt: string;
   content: ArticleDraft;
 };
+// An untouched editor serializes a blank paragraph. Keep non-text content such as images.
+function articleText(html: string) {
+  return html.replace(/<p>(?:\s|<br>)*<\/p>/g, '').trim() ? html : '';
+}
+
 export async function releasedCmsArticles(type: ArticleType) {
   const { articles, render, assetPath, taxonomy } = await readCmsRelease();
   const filmNames = new Map(taxonomy?.filmTags.map(({ id, name }) => [id, name]));
@@ -45,7 +50,7 @@ export async function releasedCmsArticles(type: ArticleType) {
       cmsPdfUrls: (content.attachmentAssetIds ?? []).map(assetPath),
       article_title: content.articleHeadline ?? '',
       article_subtitle: content.articleSubheadline ?? '',
-      article_contents: content.articleBody ? render(content.articleBody.doc) : '',
+      article_contents: content.articleBody ? articleText(render(content.articleBody.doc)) : '',
       youtube_id: content.youtubeId ?? '',
       created_year: content.productionYear ?? '',
       created_country: content.productionCountry ?? '',

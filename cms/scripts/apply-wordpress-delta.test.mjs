@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtemp, writeFile, readFile, rm } from 'node:fs/promises';
+import { mkdir, mkdtemp, writeFile, readFile, rm } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
 import { execFileSync } from 'node:child_process';
@@ -9,6 +9,7 @@ const cli = fileURLToPath(
   new URL('./apply-wordpress-delta.mjs', import.meta.url),
 );
 test('CLI rejects unsafe paths, reused output and wrong hash before connecting, without leaking source', async () => {
+  await mkdir(root, { recursive: true, mode: 0o700 });
   const dir = await mkdtemp(join(root, 'article-import-test-'));
   try {
     const input = join(dir, 'input.json'),
