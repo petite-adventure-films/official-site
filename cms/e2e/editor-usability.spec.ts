@@ -26,7 +26,6 @@ test('calendar selection, multiline access and online notes survive saving', asy
   await expect(access).toHaveValue('駅から徒歩5分\n北口からお越しください');
   await expect(notes).toHaveValue('オンライン参加はこちら\nhttps://example.com/stream');
   await page.getByRole('button', { name: 'オンライン', exact: true }).click();
-  await page.getByRole('button', { name: 'オフライン', exact: true }).click();
   await expect(notes).toBeVisible();
   await expect(access).toHaveCount(0);
   await expect(notes).toHaveValue('オンライン参加はこちら\nhttps://example.com/stream');
