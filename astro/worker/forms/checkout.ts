@@ -67,8 +67,8 @@ export async function checkout(request: Request, apiKey: string): Promise<Respon
             bank_transfer: { type: 'jp_bank_transfer' },
           },
         },
-        success_url: new URL('/pafshop/thanks/', origin).toString(),
-        cancel_url: new URL('/pafshop/cancel/', origin).toString(),
+        success_url: new URL(`/pafshop/thanks/#checkout=${requestId}`, origin).toString(),
+        cancel_url: new URL(`/pafshop/cancel/#checkout=${requestId}`, origin).toString(),
       },
       { idempotencyKey: `checkout-session-${requestId}` },
     );

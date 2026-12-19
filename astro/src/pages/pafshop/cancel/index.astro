@@ -17,3 +17,9 @@ import ShopPostLayout from '@layouts/ShopPostLayout.astro';
     <a href="/" class="link-text">公式サイトへ戻る</a>
   </p>
 </ShopPostLayout>
+
+<script>
+  import { finishCheckout } from '@/lib/cart';
+
+  finishCheckout(location.hash, 'cancel');
+</script>
