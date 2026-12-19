@@ -65,6 +65,6 @@ export function usePublication<T>(id: string | undefined, flush: () => Promise<S
   }
   return {
     state, busy, processing: Boolean(processing), hasPendingRequest: Boolean(pending.current),
-    failedAction, issues, error: error || statusError, submit, retry, clear: () => setIssues([]),
+    failedAction, issues, error: error || statusError, submit, retry, clear: () => { if (issues.length) { setIssues([]); setError(''); } },
   };
 }

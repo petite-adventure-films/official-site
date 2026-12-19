@@ -42,7 +42,7 @@ test('publication requirements are announced while blank drafts remain saveable'
   await expect(page.getByRole('textbox', { name: '終了日', exact: true })).toHaveAttribute('aria-required', 'true');
   await page.getByLabel('複数日にわたる').uncheck();
   await expect(page.getByRole('textbox', { name: '終了日', exact: true })).toHaveCount(0);
-  await page.getByRole('button', { name: 'オフライン', exact: true }).click();
+  await page.getByRole('button', { name: 'オンライン', exact: true }).click();
   await expect(page.getByRole('textbox', { name: '会場名', exact: true })).toHaveCount(0);
   await page.getByRole('button', { name: '保存', exact: true }).click();
   await expect(page.getByRole('status')).toHaveText('保存済み');
