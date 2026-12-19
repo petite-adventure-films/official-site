@@ -10,15 +10,16 @@ import ContactForm from '@components/ContactForm';
   <script>
     import { initBotId } from 'botid/client/core';
 
-    initBotId({
-      protect: [
-        {
-          path: '/api/contact',
-          method: 'POST',
-          advancedOptions: { checkLevel: 'basic' },
-        },
-      ],
-    });
+    if (!import.meta.env.PUBLIC_TURNSTILE_SITE_KEY)
+      initBotId({
+        protect: [
+          {
+            path: '/api/contact',
+            method: 'POST',
+            advancedOptions: { checkLevel: 'basic' },
+          },
+        ],
+      });
   </script>
   <ContactForm client:load />
 </PostLayout>

@@ -1,4 +1,5 @@
 // Error feedback: https://www.figma.com/design/KOXqODf4v4aBYzNOyFipMO?node-id=14-51
+import { challenge } from '@/lib/turnstile';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
 type FormValues = {
@@ -36,6 +37,7 @@ export default function ContactForm() {
   const [confirming, setConfirming] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [submitFailed, setSubmitFailed] = useState(false);
+  const submissionId = useRef<string | null>(null);
   const requestPending = useRef(false);
   const failureRef = useRef<HTMLParagraphElement>(null);
   useEffect(() => {
@@ -45,6 +47,7 @@ export default function ContactForm() {
   const valid = Object.keys(errors).length === 0;
 
   const update = (key: keyof FormValues, value: string) => {
+    submissionId.current = null;
     setValues((current) => ({ ...current, [key]: value }));
   };
   const markTouched = (key: keyof FormValues) => {
@@ -62,16 +65,29 @@ export default function ContactForm() {
     setSubmitFailed(false);
     setSubmitting(true);
     try {
+      submissionId.current ??= crypto.randomUUID();
       const response = await fetch('/api/contact', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          ...(await challenge('contact')),
+          'X-Submission-Id': submissionId.current,
+        },
         body: JSON.stringify({
           name: values.name,
           email: values.email,
           message: values.message,
         }),
       });
-      if (!response.ok) throw new Error('Contact submission failed');
+      // A missing API route can return the static site's HTML with HTTP 200.
+      const result: unknown = response.ok && !response.redirected ? await response.json() : null;
+      if (
+        !result ||
+        typeof result !== 'object' ||
+        !('success' in result) ||
+        result.success !== true
+      )
+        throw new Error('Contact submission failed');
       window.location.href = '/contact/thanks/';
     } catch {
       setSubmitFailed(true);

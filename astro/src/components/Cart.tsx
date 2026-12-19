@@ -1,4 +1,5 @@
 // Error feedback: https://www.figma.com/design/KOXqODf4v4aBYzNOyFipMO?node-id=14-51
+import { challenge } from '@/lib/turnstile';
 import { useEffect, useMemo, useState } from 'react';
 import {
   BASKET_STORAGE_KEY,
@@ -32,7 +33,7 @@ export default function Cart() {
     try {
       const response = await fetch('/api/stripe/checkout', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', ...(await challenge('checkout')) },
         body: JSON.stringify({
           requestId: crypto.randomUUID(),
           items: items.map((item) => ({
