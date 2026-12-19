@@ -21,35 +21,37 @@ export class HostedStaging {
     return this.env.DB.prepare('SELECT * FROM hosted_staging_jobs WHERE operation_id = ? AND attempt = ?')
       .bind(operationId, attempt).first<Job>();
   }
-  async fetch(request: Request): Promise<Response> {
-    const value = await request.json() as Record<string, any>;
-    if (new URL(request.url).pathname === '/deploy') {
-      const d = value.delivery as Delivery;
-      // Only the internal CMS adapter invokes this method; there is no public deploy route.
-      const op = await this.env.DB.prepare("SELECT id FROM publication_operations WHERE id = ? AND attempt = ? AND content_hash = ? AND state IN ('delivering','unknown')")
-        .bind(d.operationId, d.attempt, d.hash).first();
-      if (!op || !['event', 'blog', 'news', 'pressCoverage', 'video'].includes(d.payload.type)) return new Response(null, { status: 409 });
-      if (!await this.job(d.operationId, d.attempt)) {
-        const key = `staging-publication/${d.operationId}/${d.attempt}/${crypto.randomUUID()}.json`;
-        const inserted = await this.env.DB.prepare(`INSERT OR IGNORE INTO hosted_staging_jobs
-          (operation_id, attempt, content_hash, manifest_key, state, created_at) VALUES (?, ?, ?, ?, 'preparing', ?) RETURNING *`)
-          .bind(d.operationId, d.attempt, d.hash, key, new Date().toISOString()).first<Job>();
-        if (inserted) {
-          await this.env.MEDIA.put(key, new TextEncoder().encode(JSON.stringify(value)).buffer);
-          const media = this.env.PUBLICATION_TARGET === 'migration' && value.publicationMedia?.length
-            ? JSON.stringify(value.publicationMedia) : null;
-          if (media) {
-            await this.env.DB.prepare("UPDATE hosted_staging_jobs SET state = 'queued', publication_media_json = ? WHERE operation_id = ? AND attempt = ? AND state = 'preparing'")
-              .bind(media, d.operationId, d.attempt).run();
-          } else {
-            await this.env.DB.prepare("UPDATE hosted_staging_jobs SET state = 'queued' WHERE operation_id = ? AND attempt = ? AND state = 'preparing'")
-              .bind(d.operationId, d.attempt).run();
-          }
+  async enqueue(value: { delivery: Delivery; publicationMedia?: readonly unknown[] }): Promise<Response> {
+    const d = value.delivery;
+    // Only the internal CMS adapter invokes this method; there is no public deploy route.
+    const op = await this.env.DB.prepare("SELECT id FROM publication_operations WHERE id = ? AND attempt = ? AND content_hash = ? AND state IN ('delivering','unknown')")
+      .bind(d.operationId, d.attempt, d.hash).first();
+    if (!op || !['event', 'blog', 'news', 'pressCoverage', 'video'].includes(d.payload.type)) return new Response(null, { status: 409 });
+    if (!await this.job(d.operationId, d.attempt)) {
+      const key = `staging-publication/${d.operationId}/${d.attempt}/${crypto.randomUUID()}.json`;
+      const inserted = await this.env.DB.prepare(`INSERT OR IGNORE INTO hosted_staging_jobs
+        (operation_id, attempt, content_hash, manifest_key, state, created_at) VALUES (?, ?, ?, ?, 'preparing', ?) RETURNING *`)
+        .bind(d.operationId, d.attempt, d.hash, key, new Date().toISOString()).first<Job>();
+      if (inserted) {
+        await this.env.MEDIA.put(key, new TextEncoder().encode(JSON.stringify(value)).buffer);
+        const media = this.env.PUBLICATION_TARGET === 'migration' && value.publicationMedia?.length
+          ? JSON.stringify(value.publicationMedia) : null;
+        if (media) {
+          await this.env.DB.prepare("UPDATE hosted_staging_jobs SET state = 'queued', publication_media_json = ? WHERE operation_id = ? AND attempt = ? AND state = 'preparing'")
+            .bind(media, d.operationId, d.attempt).run();
+        } else {
+          await this.env.DB.prepare("UPDATE hosted_staging_jobs SET state = 'queued' WHERE operation_id = ? AND attempt = ? AND state = 'preparing'")
+            .bind(d.operationId, d.attempt).run();
         }
       }
-      await this.trigger();
-      return Response.json({ status: 'unknown' });
     }
+    await this.trigger();
+    return Response.json({ status: 'unknown' });
+  }
+  async fetch(request: Request): Promise<Response> {
+    if (new URL(request.url).pathname === '/deploy')
+      return this.enqueue(await request.json() as Parameters<HostedStaging['enqueue']>[0]);
+    const value = await request.json() as Record<string, any>;
     const row = await this.job(value.operationId, value.attempt);
     if (!row || row.content_hash !== value.hash) return Response.json({ status: 'unknown' });
     return Response.json({ operationId: row.operation_id, attempt: row.attempt, hash: row.content_hash,
