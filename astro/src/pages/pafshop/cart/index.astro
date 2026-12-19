@@ -13,15 +13,16 @@ import Cart from '@components/Cart';
   <script>
     import { initBotId } from 'botid/client/core';
 
-    initBotId({
-      protect: [
-        {
-          path: '/api/stripe/checkout',
-          method: 'POST',
-          advancedOptions: { checkLevel: 'basic' },
-        },
-      ],
-    });
+    if (!import.meta.env.PUBLIC_TURNSTILE_SITE_KEY)
+      initBotId({
+        protect: [
+          {
+            path: '/api/stripe/checkout',
+            method: 'POST',
+            advancedOptions: { checkLevel: 'basic' },
+          },
+        ],
+      });
   </script>
   <Cart client:load />
 </ShopPostLayout>
