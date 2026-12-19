@@ -3,7 +3,17 @@
   "name": "paf-forms-test",
   "main": "worker/forms/index.ts",
   "compatibility_date": "2026-07-02",
-  "compatibility_flags": ["nodejs_compat"],
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
   "workers_dev": false,
-  "preview_urls": false
+  "preview_urls": false,
+  "account_id": "53b7ac20e59cefa91e5b88831768a248",
+  "d1_databases": [
+    {
+      "binding": "DELIVERY_DB",
+      "database_name": "paf-forms-test-db",
+      "database_id": "40c4a396-8b41-493d-beff-4967462396f6"
+    }
+  ]
 }

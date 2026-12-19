@@ -1,10 +1,10 @@
 # #503 / #505 購入・問い合わせ用 Worker
 
-2026-12-19。ローカル検証版。外部サービス接続・実配備・本番切替は未実施。
+2026-12-19。テスト用D1に deliveries を作成し0件を確認。Workerの実配備・外部送信・本番切替は未実施。
 
 ## 配備前に用意するもの
 
-- astro/wrangler.forms.jsonc は経路未接続のテスト用。環境別にWorker名、D1の DELIVERY_DB、SITE_ORIGIN（末尾スラッシュなし）、MAIL_FROM、テスト専用 TEST_RECIPIENT を設定。各DBに worker/forms/schema.sql を適用する。CMSのDBと共用しない。
+- astro/wrangler.forms.jsonc は経路未接続のテスト用。paf-forms-test-db を指定済み。本番には別DBを使う。環境別にWorker名、D1の DELIVERY_DB、SITE_ORIGIN（末尾スラッシュなし）、MAIL_FROM、テスト専用 TEST_RECIPIENT を設定。各DBに worker/forms/schema.sql を適用する。CMSのDBと共用しない。
 - 各環境で TURNSTILE_SECRET、STRIPE_SECRET_KEY、STRIPE_WEBHOOK_SECRET、GOOGLE_CLIENT_ID、GOOGLE_CLIENT_SECRET、GOOGLE_REFRESH_TOKEN を Workers Secrets に登録。Google は送信専用 gmail.send 権限を使う。失効時は送信者が再認可し、該当環境のみトークンを入れ替えて確認する。
 - テストは承認された宛先だけを使う。実運用は https://www.petiteadventurefilms.com と info@petiteadventurefilms.com の組合せ。テストと本番でキー・Webhook・DBを分離。ブラウザには公開用 PUBLIC_TURNSTILE_SITE_KEY のみをビルド時に渡す。Invisible設定とプライバシー表示を確認。未設定ビルドは従来のBotID経路に残る。
 - 同一オリジンの /api/contact、/api/stripe/checkout、/stripe/notify_payment_succeeded.php をこのWorkerへ割り当て、静的サイトに吸収されないことを確認。最後の経路は既存Stripe通知URLを保持。Stripeからの到達にブラウザ認証を要求しない。共有用サイト全体のAccessは解除しない。
