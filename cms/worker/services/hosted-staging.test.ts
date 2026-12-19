@@ -213,3 +213,39 @@ test('a migration edit freezes one article against the last confirmed release', 
   expect(claim.manifest.blogs).toHaveLength(1);
   expect(claim.manifest.delta.base.releaseId).toBe(`${first.operationId}-1`);
 });
+
+test('production confirms the exact sealed candidate through the private site binding', async () => {
+  const media = await fixture.runtime.getR2Bucket('MEDIA') as unknown as MediaBucket;
+  const site = { fetch: vi.fn(async (_request: Request) => Response.json({})) };
+  const production = new HostedStaging({
+    DB:fixture.db, MEDIA:media, PUBLICATION_TARGET:'production', PRODUCTION_PUBLICATION:'enabled',
+    PRODUCTION_ACTIONS_TOKEN:'prod-only', PRODUCTION_SITE:site,
+  },fetcher);
+  const adapter = production.productionAdapter();
+  expect(await adapter.deploy(delivery)).toEqual({status:'unknown'});
+  const request = fetcher.mock.calls[0][0] as Request;
+  expect(request.url).toBe('https://api.github.com/repos/petite-adventure-films/official-site/actions/workflows/production-publication.yml/dispatches');
+  expect(request.headers.get('Authorization')).toBe('Bearer prod-only');
+  expect(await request.json()).toEqual({ref:'version-4'});
+  const claim = (await production.claim())!;
+  expect(claim.manifest.taxonomy).toBeDefined();
+  expect(await production.claim()).toBeNull();
+  const input = {...claim, versionId, releaseHash, deploymentId,artifactsHash:'b'.repeat(64)};
+  expect(await production.report('activate',{...input,baseMarker:{}})).toBe(false);
+  expect(await production.report('activate',input)).toBe(true);
+  expect(await production.report('activate',input)).toBe(false);
+  expect(await production.report('fail',input)).toBe(false);
+  const marker = {releaseId:delivery.operationId+'-1',hash:releaseHash,artifactsHash:input.artifactsHash,candidateHash:claim.candidateHash};
+  for(const field of Object.keys(marker)){
+    site.fetch.mockResolvedValueOnce(Response.json({...marker,[field]:'wrong'}));
+    expect(await production.report('succeed',input)).toBe(false);
+    expect(await adapter.inspect(delivery)).toEqual({status:'unknown'});
+  }
+  site.fetch.mockResolvedValueOnce(Response.json(marker));
+  expect(await production.report('succeed',input)).toBe(true);
+  expect(site.fetch.mock.calls[0][0].url).toBe('https://www.petiteadventurefilms.com/__release.json');
+  await production.reconcile();
+  expect((await service.get(delivery.operationId)).state).toBe('succeeded');
+  expect(await service.history(delivery.contentId)).toHaveLength(1);
+  expect(fetcher).toHaveBeenCalledTimes(1);
+});

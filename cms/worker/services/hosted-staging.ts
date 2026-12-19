@@ -4,19 +4,54 @@ import { publicationTrigger } from './publication-trigger';
 import { publicationTarget } from './publication-target';
 import type { Database } from '../repositories/content-drafts';
 import type { MediaBucket } from '../routes/media';
-import type { Delivery } from './publication';
+import { buildPublicationManifest } from './publication-manifest';
+import type { Delivery, PublicationDelivery } from './publication';
 import { PublicationService } from './publication';
 import { CloudflareStagingPublication } from '../adapters/cloudflare-staging-publication';
 
 type Job = { operation_id: string; attempt: number; content_hash: string; manifest_key: string;
   state: string; claim_token: string | null; version_id: string | null; release_hash: string | null; deployment_id: string | null;
   publication_media_json?: string | null };
-export type HostedEnvironment = { PUBLICATION_TARGET?: string; MIGRATION_ARTIFACT_MODE?: string; DB: Database; MEDIA: MediaBucket; STAGING_BUILD_SECRET?: string;
+export type HostedEnvironment = {
+  PRODUCTION_PUBLICATION?: string; PRODUCTION_ACTIONS_TOKEN?: string; PRODUCTION_BUILD_SECRET?: string;
+  PRODUCTION_SITE?: { fetch(request: Request): Promise<Response> };
+  PUBLICATION_TARGET?: string; MIGRATION_ARTIFACT_MODE?: string; DB: Database; MEDIA: MediaBucket; STAGING_BUILD_SECRET?: string;
   STAGING_DEPLOY_HOOK?: string; MIGRATION_ACTIONS_TOKEN?: string; STAGING_SITE_ACCESS_ID?: string; STAGING_SITE_ACCESS_SECRET?: string };
 const uuid = (v: unknown): v is string => typeof v === 'string' && /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(v);
 const hash = (v: unknown): v is string => typeof v === 'string' && /^[a-f0-9]{64}$/.test(v);
 export class HostedStaging {
-  constructor(private env: HostedEnvironment, private fetcher: typeof fetch = (...args) => fetch(...args)) { publicationTarget(env.PUBLICATION_TARGET); }
+  constructor(private env: HostedEnvironment, private fetcher: typeof fetch = (...args) => fetch(...args)) {
+    if (env.PUBLICATION_TARGET !== 'production') publicationTarget(env.PUBLICATION_TARGET);
+    else if (env.PRODUCTION_PUBLICATION !== 'enabled') throw Error('production_publication_disabled');
+  }
+
+  // Production uses a full snapshot with R2 references. Its own site Worker carries
+  // that release's grants. No migration credentials or public HTTP probes are used.
+  productionAdapter(): PublicationDelivery {
+    if (this.env.PUBLICATION_TARGET !== 'production') throw Error('invalid_publication_target');
+    return {
+      supportsLocalBlog: true,
+      localSiteOrigin: 'https://www.petiteadventurefilms.com',
+      deploy: async d => {
+        let candidate;
+        try {
+          candidate = await buildPublicationManifest(this.env.DB, this.env.MEDIA, d, 'migration');
+        } catch {
+          return { status: 'failed', operationId: d.operationId, attempt: d.attempt, hash: d.hash, receipt: 'snapshot-validation-failed' };
+        }
+        await this.enqueue(candidate);
+        return { status: 'unknown' };
+      },
+      inspect: async d => {
+        const row = await this.job(d.operationId, d.attempt);
+        if (!row || row.content_hash !== d.hash || !row.manifest_key.startsWith('production-publication/')) return { status: 'unknown' };
+        const identity = { operationId: d.operationId, attempt: d.attempt, hash: d.hash };
+        if (row.state === 'failed') return { ...identity, status: 'failed', receipt: 'runner-confirmed-failure' };
+        if (row.state !== 'succeeded' || !uuid(row.deployment_id) || !hash(row.release_hash)) return { status: 'unknown' };
+        return { ...identity, status: 'succeeded', receipt: row.deployment_id + ':' + row.release_hash };
+      },
+    };
+  }
   private async job(operationId: string, attempt: number) {
     return this.env.DB.prepare('SELECT * FROM hosted_staging_jobs WHERE operation_id = ? AND attempt = ?')
       .bind(operationId, attempt).first<Job>();
@@ -28,12 +63,15 @@ export class HostedStaging {
       .bind(d.operationId, d.attempt, d.hash).first();
     if (!op || !['event', 'blog', 'news', 'pressCoverage', 'video'].includes(d.payload.type)) return new Response(null, { status: 409 });
     if (!await this.job(d.operationId, d.attempt)) {
-      const key = `staging-publication/${d.operationId}/${d.attempt}/${crypto.randomUUID()}.json`;
+      const bytes = new TextEncoder().encode(JSON.stringify(value)).buffer;
+      const key = this.env.PUBLICATION_TARGET === 'production'
+        ? `production-publication/${d.operationId}/${d.attempt}/${await sha256(bytes)}.json`
+        : `staging-publication/${d.operationId}/${d.attempt}/${crypto.randomUUID()}.json`;
       const inserted = await this.env.DB.prepare(`INSERT OR IGNORE INTO hosted_staging_jobs
         (operation_id, attempt, content_hash, manifest_key, state, created_at) VALUES (?, ?, ?, ?, 'preparing', ?) RETURNING *`)
         .bind(d.operationId, d.attempt, d.hash, key, new Date().toISOString()).first<Job>();
       if (inserted) {
-        await this.env.MEDIA.put(key, new TextEncoder().encode(JSON.stringify(value)).buffer);
+        await this.env.MEDIA.put(key, bytes);
         const media = this.env.PUBLICATION_TARGET === 'migration' && value.publicationMedia?.length
           ? JSON.stringify(value.publicationMedia) : null;
         if (media) {
@@ -73,13 +111,22 @@ export class HostedStaging {
     const mode = this.env.PUBLICATION_TARGET === 'migration' ? this.env.MIGRATION_ARTIFACT_MODE : undefined;
     if (mode !== undefined && mode !== 'legacy' && mode !== 'seed' && mode !== 'incremental')
       throw Error('invalid_publication_artifact_mode');
+    const production = this.env.PUBLICATION_TARGET === 'production';
     const row = await this.env.DB.prepare(`UPDATE hosted_staging_jobs SET state = 'building', claim_token = ?
-      WHERE state = 'queued' AND EXISTS (SELECT 1 FROM publication_operations p WHERE p.id = hosted_staging_jobs.operation_id
+      WHERE state = 'queued' AND (manifest_key GLOB 'production-publication/*') = ? AND EXISTS (SELECT 1 FROM publication_operations p WHERE p.id = hosted_staging_jobs.operation_id
         AND p.attempt = hosted_staging_jobs.attempt AND p.state IN ('delivering','unknown')) RETURNING *`)
-      .bind(crypto.randomUUID()).first<Job>();
+      .bind(crypto.randomUUID(), production ? 1 : 0).first<Job>();
     if (!row) return null;
+    if (production !== row.manifest_key.startsWith('production-publication/')) throw Error('wrong_publication_environment');
     const object = await this.env.MEDIA.get(row.manifest_key);
     if (!object) throw new Error('missing_manifest');
+    if (production) {
+      const bytes = await new Response(object.body).arrayBuffer();
+      const candidateHash = await sha256(bytes);
+      if (row.manifest_key !== `production-publication/${row.operation_id}/${row.attempt}/${candidateHash}.json`) throw Error('invalid_candidate');
+      return { operationId: row.operation_id, attempt: row.attempt, hash: row.content_hash, token: row.claim_token,
+        candidateHash, manifest: JSON.parse(new TextDecoder().decode(bytes)) };
+    }
     return { operationId: row.operation_id, attempt: row.attempt, hash: row.content_hash, token: row.claim_token,
       manifest: await new Response(object.body).json(), ...(mode ? { artifactMode: mode } : {}) };
   }
@@ -87,6 +134,8 @@ export class HostedStaging {
     if (!uuid(input.operationId) || !uuid(input.token) || !Number.isSafeInteger(input.attempt) || !hash(input.hash)) return false;
     const row = await this.job(input.operationId, input.attempt);
     if (!row || row.claim_token !== input.token || row.content_hash !== input.hash) return false;
+    const production = this.env.PUBLICATION_TARGET === 'production';
+    if (production && (!row.manifest_key.startsWith('production-publication/') || input.baseMarker !== undefined)) return false;
     if (action === 'activate') {
       if (!uuid(input.versionId) || !hash(input.releaseHash)) return false;
       if (input.baseMarker !== undefined) {
@@ -119,12 +168,16 @@ export class HostedStaging {
     if (action !== 'succeed' || !uuid(input.deploymentId) || input.versionId !== row.version_id || input.releaseHash !== row.release_hash) return false;
     if (row.state === 'succeeded') return row.deployment_id === input.deploymentId;
     if (row.state !== 'activating') return false;
-    const live = await this.fetcher(`${publicationTarget(this.env.PUBLICATION_TARGET).siteOrigin}/__release.json?attempt=${row.operation_id}-${row.attempt}`, {
+    const live = production ? await this.env.PRODUCTION_SITE?.fetch(
+      new Request('https://www.petiteadventurefilms.com/__release.json', { redirect: 'manual', cache: 'no-store' })
+    ) : await this.fetcher(`${publicationTarget(this.env.PUBLICATION_TARGET).siteOrigin}/__release.json?attempt=${row.operation_id}-${row.attempt}`, {
       redirect: 'manual', cache: 'no-store', headers: { 'CF-Access-Client-Id': this.env.STAGING_SITE_ACCESS_ID!, 'CF-Access-Client-Secret': this.env.STAGING_SITE_ACCESS_SECRET! },
     });
-    if (!live.ok || !live.headers.get('Content-Type')?.includes('application/json')) return false;
-    const marker = await live.json() as { releaseId: string; hash: string; publicationMediaVersion?: number; displayHash?: string };
+    if (!live?.ok || !live.headers.get('Content-Type')?.includes('application/json')) return false;
+    const marker = await live.json() as { releaseId: string; hash: string; candidateHash?: string; artifactsHash?: string; publicationMediaVersion?: number; displayHash?: string };
     if (marker.releaseId !== `${row.operation_id}-${row.attempt}` || marker.hash !== row.release_hash) return false;
+    if (production && (!hash(marker.artifactsHash) || marker.artifactsHash !== input.artifactsHash ||
+        !hash(marker.candidateHash) || row.manifest_key !== `production-publication/${row.operation_id}/${row.attempt}/${marker.candidateHash}.json`)) return false;
     if (row.publication_media_json) {
       if (this.env.PUBLICATION_TARGET !== 'migration' || marker.publicationMediaVersion !== publicationMediaVersion) return false;
       let display: Record<string, string> = {};
@@ -166,7 +219,7 @@ export class HostedStaging {
     await this.trigger();
     const rows = await this.env.DB.prepare(`SELECT p.id FROM publication_operations p JOIN hosted_staging_jobs j
       ON j.operation_id = p.id AND j.attempt = p.attempt WHERE p.state IN ('delivering','unknown') AND j.state IN ('succeeded','failed')`).all<{id: string}>();
-    const adapter = new CloudflareStagingPublication(this.env.DB, this.env.MEDIA, this, {
+    const adapter = this.env.PUBLICATION_TARGET === 'production' ? this.productionAdapter() : new CloudflareStagingPublication(this.env.DB, this.env.MEDIA, this, {
       id: this.env.STAGING_SITE_ACCESS_ID!, secret: this.env.STAGING_SITE_ACCESS_SECRET!,
     }, this.fetcher, this.env.PUBLICATION_TARGET);
     for (const row of rows.results) await new PublicationService(this.env.DB).reconcile(row.id, adapter);

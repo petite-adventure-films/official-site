@@ -11,6 +11,8 @@ export default {
     MIGRATION_INCREMENTAL_PUBLICATION?: string;
     STAGING_DEPLOY_HOOK?: string;
     MIGRATION_ACTIONS_TOKEN?: string;
+    PRODUCTION_ACTIONS_TOKEN?: string;
+    PRODUCTION_PUBLICATION?: string;
     STAGING_RUNNER_URL?: string;
     STAGING_RUNNER_SECRET?: string;
     STAGING_SITE_ACCESS_ID?: string;
@@ -30,7 +32,13 @@ export default {
           signing.accountId !== '53b7ac20e59cefa91e5b88831768a248')) {
           return secureResponse(Response.json({ error: 'invalid_media_target' }, { status: 503 }));
         }
+        const publication = env.CMS_ORIGIN === 'https://cms.petiteadventurefilms.com' &&
+          env.DB && env.MEDIA && publicationTrigger(env)
+          ? new HostedStaging({ PUBLICATION_TARGET: 'production', DB: env.DB, MEDIA: env.MEDIA,
+              PRODUCTION_PUBLICATION: env.PRODUCTION_PUBLICATION, PRODUCTION_ACTIONS_TOKEN: env.PRODUCTION_ACTIONS_TOKEN }).productionAdapter()
+          : undefined;
         return secureResponse(await handleAuthenticated(request, {
+          PUBLICATION: publication,
           DB: env.DB, ASSETS: env.ASSETS, MEDIA: env.MEDIA, LOCAL_MEDIA: false, MEDIA_SIGNING: signing,
         }, actor, env.CMS_ORIGIN!));
       }

@@ -13,8 +13,9 @@ import { combinePublicationArtifacts, readPublicationBase, verifyRebuiltAssets, 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const astro = join(root, 'astro');
 const target = buildTarget(process.env.PUBLICATION_TARGET);
-const rehearsal = process.env.PUBLICATION_TARGET === 'production-rehearsal';
-if (rehearsal && ['PAF_RELEASE_OUTPUT', 'PAF_RELEASE_BASE', 'PAF_RELEASE_BASE_MARKER',
+const production = process.env.PUBLICATION_TARGET === 'production-bundle';
+const packaged = production || process.env.PUBLICATION_TARGET === 'production-rehearsal';
+if (packaged && ['PAF_RELEASE_OUTPUT', 'PAF_RELEASE_BASE', 'PAF_RELEASE_BASE_MARKER',
   'PAF_VERIFIED_DELTA', 'WRANGLER_CI_OVERRIDE_NAME'].some(key => process.env[key]))
   throw Error('invalid_rehearsal_environment');
 const output = resolve(process.env.PAF_RELEASE_OUTPUT || join(astro, target.outputDirectory));
@@ -25,11 +26,11 @@ if (!manifestPath || process.argv.length !== 3) throw new Error('Usage: node cms
 let manifest;
 try {
   const source = await readFile(manifestPath);
-  if (rehearsal && createHash('sha256').update(source).digest('hex') !== process.env.PAF_CANDIDATE_SHA256)
+  if (packaged && createHash('sha256').update(source).digest('hex') !== process.env.PAF_CANDIDATE_SHA256)
     throw Error('candidate_digest_mismatch');
   manifest = JSON.parse(source.toString('utf8'));
-  validateStagingManifest(manifest, rehearsal ? 'migration' : process.env.PUBLICATION_TARGET);
-  if (rehearsal && (!manifest.taxonomy || manifest.assets.length || manifest.delta))
+  validateStagingManifest(manifest, packaged ? 'migration' : process.env.PUBLICATION_TARGET);
+  if (packaged && (!manifest.taxonomy || manifest.assets.length || manifest.delta))
     throw Error('expected_full_cms_candidate');
 } catch (cause) {
   throw Error('invalid_publication_input', { cause });
@@ -132,9 +133,10 @@ try {
     ? createHash('sha256').update(JSON.stringify(manifest.display)).digest('hex') : undefined;
   const { artifactsHash } = await writePublicationState(assembled, {
     releaseId, hash: releaseHash,
+    ...(production ? { candidateHash: process.env.PAF_CANDIDATE_SHA256 } : {}),
     ...(process.env.PUBLICATION_TARGET === 'migration' ? { publicationMediaVersion, displayVersion: 1, displayHash } : {}),
   }, code, plan.routes);
-  if (rehearsal) {
+  if (packaged) {
     const { checkCutover } = await import('../../scripts/check-cutover.mjs');
     const { pages, redirects, errors } = checkCutover(assembled);
     console.log(JSON.stringify({ pages, redirects, errors: errors.length }));
@@ -154,7 +156,7 @@ try {
     });
   }
   let destination = output;
-  if (rehearsal) {
+  if (packaged) {
     // A single directory rename commits the Worker and static assets together.
     const bundle = join(scratch, 'bundle');
     await mkdir(bundle, { mode: 0o700 });

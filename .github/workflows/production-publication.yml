@@ -1,0 +1,62 @@
+name: Production publication
+
+on:
+  workflow_dispatch:
+  # Register the workflow without accessing secrets or deploying on push.
+  push:
+    branches: [version-4]
+    paths: [.github/workflows/production-publication.yml]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: paf-production-publication
+  cancel-in-progress: false
+
+jobs:
+  register:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo 'Production publication registered; no deployment on push.'
+  publish:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/version-4' && github.repository == 'petite-adventure-films/official-site' && vars.PRODUCTION_DISPATCH == 'enabled'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    environment: paf-production-publication
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.28.2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Install build tools
+        run: |
+          pnpm --dir cms install --frozen-lockfile
+          pnpm --dir astro install --frozen-lockfile
+          npm install --prefix /tmp/paf-production-build-tools --no-audit --no-fund ffmpeg-static@5.3.0
+          echo '/tmp/paf-production-build-tools/node_modules/ffmpeg-static' >> "$GITHUB_PATH"
+      - name: Process one immutable publication candidate
+        id: process
+        env:
+          PUBLICATION_TARGET: production
+          PRODUCTION_PUBLICATION: ${{ vars.PRODUCTION_PUBLICATION }}
+          PUBLIC_TURNSTILE_SITE_KEY: ${{ vars.PUBLIC_TURNSTILE_SITE_KEY }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.PRODUCTION_CLOUDFLARE_API_TOKEN }}
+          PRODUCTION_BUILD_SECRET: ${{ secrets.PRODUCTION_BUILD_SECRET }}
+        run: node cms/scripts/run-production-publication.mjs
+      - name: Email the developer after a publication failure
+        if: failure() && steps.process.outcome == 'failure' && vars.PRODUCTION_ALERTS == 'enabled'
+        env:
+          CMS_ALERT_FAILURE: ${{ steps.process.outputs.failure }}
+          CMS_ALERT_TO: ${{ secrets.PRODUCTION_CMS_ALERT_TO }}
+          CMS_ALERT_FROM: ${{ secrets.PRODUCTION_CMS_ALERT_FROM }}
+          CMS_ALERT_CLIENT_ID: ${{ secrets.PRODUCTION_CMS_ALERT_CLIENT_ID }}
+          CMS_ALERT_CLIENT_SECRET: ${{ secrets.PRODUCTION_CMS_ALERT_CLIENT_SECRET }}
+          CMS_ALERT_REFRESH_TOKEN: ${{ secrets.PRODUCTION_CMS_ALERT_REFRESH_TOKEN }}
+        run: node cms/scripts/publication-email.mjs
