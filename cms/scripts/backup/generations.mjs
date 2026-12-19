@@ -123,7 +123,9 @@ function load(root, id) {
   requireValue(typeof id === 'string' && hex.test(id), 'invalid_generation');
   const path = join(root, 'generations', id + '.json');
   requireValue(realpathSync(path) === path, 'linked_manifest');
-  const bytes = readFileSync(path);
+  return parseGeneration(readFileSync(path), id);
+}
+export function parseGeneration(bytes, id) {
   requireValue(digest(bytes) === id, 'manifest_mismatch');
   const data = JSON.parse(bytes);
   requireValue(
