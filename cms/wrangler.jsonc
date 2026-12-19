@@ -3,7 +3,9 @@
   "name": "paf-cms",
   "main": "worker/index.ts",
   "compatibility_date": "2026-07-02",
-  "compatibility_flags": ["nodejs_compat"],
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
   "workers_dev": false,
   "preview_urls": false,
   "assets": {
@@ -11,6 +13,26 @@
     "binding": "ASSETS",
     "not_found_handling": "single-page-application",
     "run_worker_first": true
+  },
+  "account_id": "53b7ac20e59cefa91e5b88831768a248",
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "paf-cms-production-db",
+      "database_id": "7049d726-81e1-42f8-8115-b3b7c43fc99f",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "MEDIA",
+      "bucket_name": "paf-cms-production-media"
+    }
+  ],
+  "vars": {
+    "CMS_ORIGIN": "https://cms.petiteadventurefilms.com",
+    "MEDIA_ACCOUNT_ID": "53b7ac20e59cefa91e5b88831768a248",
+    "MEDIA_BUCKET_NAME": "paf-cms-production-media",
+    "PUBLICATION_TARGET": "production"
   }
-  // Production D1 binding and Access settings are supplied only after provisioning.
 }

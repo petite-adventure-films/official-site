@@ -64,7 +64,7 @@ describe('parseCheckoutPayload', () => {
     { requestId, items: [{ name: 'unknown', type: '一般', disc: 'DVD', quantity: 1 }] },
     {
       requestId,
-      items: [{ name: 'my_indian_diary', type: '一般', disc: 'ブルーレイ', quantity: 1 }],
+      items: [{ name: 'my_indian_diary', type: '新作応援', disc: 'ブルーレイ', quantity: 1 }],
     },
     {
       requestId,

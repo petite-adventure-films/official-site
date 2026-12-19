@@ -6,7 +6,7 @@ import { inspectMedia, maxMediaBytes, mediaTypes, readLimited, sha256, type Medi
 type ObjectBody = { size: number; body: ReadableStream<Uint8Array> };
 export type MediaBucket = {
   get(key: string): Promise<ObjectBody | null>;
-  put(key: string, value: ArrayBuffer, options?: { httpMetadata: { contentType: string } }): Promise<unknown>;
+  put(key: string, value: ArrayBuffer, options?: { httpMetadata: { contentType: string }; onlyIf?: { etagDoesNotMatch: '*' } }): Promise<unknown>;
   list?(options: { prefix: string; cursor?: string }): Promise<{
     objects: { key: string; size: number }[];
     truncated: boolean;

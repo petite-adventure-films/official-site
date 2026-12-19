@@ -88,6 +88,7 @@ export default function ImageCarousel({
         {boundedImages.map((image, index) => (
           <div
             key={`${image.src}-${String(index)}`}
+            aria-hidden={index !== currentIndex}
             data-carousel-item
             data-active={index === currentIndex ? 'true' : 'false'}
             className={[
@@ -136,15 +137,20 @@ export default function ImageCarousel({
         )}
       </div>
 
+      {canNavigate && !autoplay && (
+        <span className="sr-only" role="status" aria-atomic="true">
+          {boundedImages.length}枚中{currentIndex + 1}枚目、{boundedImages[currentIndex]?.alt}
+        </span>
+      )}
       {canNavigate && showBullets && (
-        <div className="mt-4 flex flex-wrap justify-center gap-2">
+        <div className="mt-2 flex flex-wrap justify-center gap-1">
           {boundedImages.map((image, index) => (
             <button
               key={`${image.src}-bullet-${String(index)}`}
               type="button"
               aria-label={`画像${String(index + 1)}`}
               aria-current={index === currentIndex ? 'true' : undefined}
-              className={[index === currentIndex ? 'bg-black' : 'bg-gray-100', 'h-2 w-2'].join(' ')}
+              data-bullet={index}
               onClick={() => {
                 goTo(index);
               }}

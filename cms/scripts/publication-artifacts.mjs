@@ -1,3 +1,4 @@
+import { publicationCode } from '../../packages/content-schema/publication-code.ts';
 import { createHash } from 'node:crypto';
 import { createReadStream } from 'node:fs';
 import { cp, mkdir, readdir, readFile, rm, rmdir, writeFile } from 'node:fs/promises';
@@ -39,20 +40,26 @@ function renderedFile(path) {
   return join(...segments, ...(path.endsWith('/') ? ['index.html'] : []));
 }
 
-export async function readPublicationBase(directory, expected, code) {
+export async function readPublicationBase(directory, expected, code, { allowRebuild = false } = {}) {
   const state = JSON.parse(await readFile(directory + '.publication.json', 'utf8'));
   const marker = JSON.parse(await readFile(join(directory, '__release.json'), 'utf8'));
-  if (state.schemaVersion !== 'publication-artifacts/v1' || state.code !== code ||
+  if (state.schemaVersion !== 'publication-artifacts/v1' || !/^[a-f0-9]{64}$/.test(state.code) ||
+      !/^[a-f0-9]{64}$/.test(code) ||
       !state.routes || !state.files || marker.releaseId !== expected.releaseId || marker.hash !== expected.hash ||
       marker.artifactsHash !== expected.artifactsHash || marker.artifactsHash !== digest({
-        code, routes: state.routes, files: Object.entries(state.files).filter(([path]) => path !== '__release.json'),
+        code: state.code, routes: state.routes, files: Object.entries(state.files).filter(([path]) => path !== '__release.json'),
       }) ||
       state.releaseId !== expected.releaseId || state.releaseHash !== expected.hash)
     throw Error('incompatible_publication_base');
   const files = await hashPublicationFiles(directory);
   if (digest(Object.entries(files)) !== digest(Object.entries(state.files)))
     throw Error('publication_base_integrity_failed');
-  return state;
+  // Only a verified baseline with different build inputs can request a full render.
+  if (state.code !== code) {
+    if (!allowRebuild) throw Error('incompatible_publication_base');
+    return { ...state, rebuild: true };
+  }
+  return { ...state, rebuild: false };
 }
 
 export async function combinePublicationArtifacts(base, partial, output, state, plan) {
@@ -112,4 +119,25 @@ export async function writePublicationState(output, release, code, routes) {
     releaseHash: release.hash, routes, files,
   }), { mode: 0o600 });
   return marker;
+}
+
+// A full render cannot make newly named static assets available on the old
+// Worker. Keep old chunks and require a successful live probe for new ones.
+export async function verifyRebuiltAssets(previous, output, base) {
+  const additions = [];
+  const current = await hashPublicationFiles(output);
+  for (const path of new Set([...Object.keys(previous), ...Object.keys(current)])) {
+    if (path === '__release.json' || path === '_redirects' || path === '__cms-media/publication.json' ||
+        path.endsWith('.html') || /^sitemap-(?:index|\d+)\.xml$/.test(path)) continue;
+    if (previous[path] === current[path]) continue;
+    if (!base || !publicationCode(path) || (previous[path] && current[path]))
+      throw Error('publication_asset_compatibility_required');
+    if (current[path]) {
+      additions.push({ path, hash: current[path] });
+    } else {
+      await cp(join(base, path), join(output, path), { errorOnExist: true, force: false });
+      if (await fileHash(join(output, path)) !== previous[path]) throw Error('publication_base_integrity_failed');
+    }
+  }
+  return additions;
 }

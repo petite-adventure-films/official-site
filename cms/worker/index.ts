@@ -24,6 +24,16 @@ export default {
       } : undefined;
       const access = env.STAGING_SITE_ACCESS_ID && env.STAGING_SITE_ACCESS_SECRET ?
         { id: env.STAGING_SITE_ACCESS_ID, secret: env.STAGING_SITE_ACCESS_SECRET } : undefined;
+      // Keep production editing independent of both non-production publication runners.
+      if (env.PUBLICATION_TARGET === 'production') {
+        if (signing && (signing.bucket !== 'paf-cms-production-media' ||
+          signing.accountId !== '53b7ac20e59cefa91e5b88831768a248')) {
+          return secureResponse(Response.json({ error: 'invalid_media_target' }, { status: 503 }));
+        }
+        return secureResponse(await handleAuthenticated(request, {
+          DB: env.DB, ASSETS: env.ASSETS, MEDIA: env.MEDIA, LOCAL_MEDIA: false, MEDIA_SIGNING: signing,
+        }, actor, env.CMS_ORIGIN!));
+      }
       const target = publicationTarget(env.PUBLICATION_TARGET);
       const temporaryRunner = target.cmsOrigin === stagingCmsOrigin && env.CMS_ORIGIN === stagingCmsOrigin && env.STAGING_RUNNER_URL && env.STAGING_RUNNER_SECRET && access ?
         stagingRunner(env.STAGING_RUNNER_URL, env.STAGING_RUNNER_SECRET) : null;

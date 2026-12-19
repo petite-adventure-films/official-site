@@ -1,3 +1,4 @@
+import { backups, type BackupService } from './routes/backups';
 import { enforceMutationRequest, HttpError, type Actor } from './auth';
 import { ContentDraftRepository, type Database } from './repositories/content-drafts';
 import { publicationCheck } from './routes/publication-check';
@@ -9,10 +10,11 @@ import { duplicate } from './routes/duplicate';
 import { tags } from './routes/tags';
 import { media, type MediaEnvironment } from './routes/media';
 import { wordpressLink } from './routes/wordpress-links';
-export type AppEnvironment = MediaEnvironment & { DB?: Database; PUBLICATION?: PublicationDelivery; ASSETS?: { fetch(request: Request): Promise<Response> } };
+export type AppEnvironment = MediaEnvironment & { BACKUPS?: BackupService; DB?: Database; PUBLICATION?: PublicationDelivery; ASSETS?: { fetch(request: Request): Promise<Response> } };
 export async function handleAuthenticated(request: Request, env: AppEnvironment, actor: Actor, origin: string) {
   enforceMutationRequest(request, origin);
   const path = new URL(request.url).pathname;
+  if (path === '/api/backups' || path.startsWith('/api/backups/')) return backups(request, env.BACKUPS, actor.id);
   if (path === '/api/wordpress-links/open') {
     if (!env.DB) throw new HttpError(503, 'storage_unavailable');
     return wordpressLink(request, env.DB);
@@ -22,7 +24,7 @@ export async function handleAuthenticated(request: Request, env: AppEnvironment,
     return media(request, env.DB, env, actor);
   }
   if (path === '/api/publication' && request.method === 'GET') return Response.json({ enabled: ['blog', 'news', 'pressCoverage', 'video'].includes(new URL(request.url).searchParams.get('type') ?? '') ? Boolean(env.PUBLICATION?.supportsLocalBlog) : Boolean(env.PUBLICATION) });
-  if (path === '/api/session' && request.method === 'GET') return Response.json({ user: actor });
+  if (path === '/api/session' && request.method === 'GET') return Response.json({ user: actor, backups: env.BACKUPS ? true : undefined });
   if (path === '/api/tags' && request.method === 'GET') {
     if (!env.DB) throw new HttpError(503, 'storage_unavailable');
     return Response.json(await tags(env.DB));

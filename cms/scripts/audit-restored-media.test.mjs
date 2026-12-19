@@ -74,7 +74,7 @@ function fixture(t) {
   );
   return {
     db,
-    audit: () => auditRestoredMedia(file, root),
+    audit: (id) => auditRestoredMedia(file, root, id),
     path: join(root, display.storageKey),
   };
 }
@@ -155,3 +155,44 @@ for (const [change, error] of [
     },
   );
 }
+
+test('traces shared objects across all retained versions without authorizing deletion', (t) => {
+  const { db, audit } = fixture(t);
+  db.exec(`
+    ALTER TABLE content_drafts ADD COLUMN id TEXT DEFAULT 'draft';
+    ALTER TABLE protected_drafts ADD COLUMN id TEXT DEFAULT 'snapshot';
+    ALTER TABLE protected_drafts ADD COLUMN content_id TEXT DEFAULT 'draft';
+    ALTER TABLE publication_operations ADD COLUMN id TEXT DEFAULT 'pending';
+    ALTER TABLE publication_revisions ADD COLUMN id TEXT DEFAULT 'old';
+    ALTER TABLE publication_revisions ADD COLUMN content_id TEXT DEFAULT 'draft';
+    INSERT INTO publication_revisions VALUES ('{"assetId":"private"}','current','draft');
+    CREATE TABLE publication_state(content_id,revision_id);
+    INSERT INTO publication_state VALUES ('draft','current');
+    CREATE TABLE publication_withdrawals(content_id);
+    CREATE TABLE wordpress_media_routes(path,source_url);
+    INSERT INTO wordpress_media_routes VALUES ('/legacy','source');
+    CREATE VIEW wordpress_current_media_sources AS SELECT 'source' AS source_url,sha256 FROM wordpress_media_objects;
+  `);
+  const { uses, registrations, deletionAllowed } = audit('public').protection;
+  assert.equal(deletionAllowed, false);
+  assert.deepEqual(registrations.sort(), ['private', 'public']);
+  assert.deepEqual(
+    uses
+      .filter((u) => u.table === 'publication_revisions')
+      .map((u) => u.live)
+      .sort(),
+    [0, 1],
+  );
+  assert.ok(uses.some((u) => u.path === '/legacy' && u.assetId === 'private'));
+  for (const table of [
+    'content_drafts',
+    'protected_drafts',
+    'publication_media',
+    'hosted_staging_jobs',
+  ])
+    assert.ok(uses.some((u) => u.table === table));
+  assert.equal(uses.filter((u) => u.id === 'pending').length, 2);
+  db.exec("INSERT INTO publication_withdrawals VALUES ('draft')");
+  assert.ok(!audit('public').protection.uses.some((u) => u.live));
+  assert.throws(() => audit('unfinished'), /missing_registered_asset/);
+});

@@ -1,3 +1,4 @@
+import { stagePublicationCode } from './publication-code.mjs';
 import { publicationMediaVersion } from '../../packages/content-schema/publication-media.ts';
 import { publicationTarget } from './publication-target.mjs';
 import { execFile } from 'node:child_process';
@@ -9,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 import { runHostedStagingJob } from './hosted-staging-job.mjs';
 import { applyPublicationDelta } from './apply-publication-delta.mjs';
 import { HostedReleaseArtifacts } from './hosted-release-artifacts.mjs';
-import { stagingDiagnostic } from './staging-diagnostics.mjs';
+import { stagingDiagnostic, prepareFailure, publicationReporter } from './staging-diagnostics.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const target = publicationTarget(process.env.PUBLICATION_TARGET);
@@ -21,6 +22,8 @@ if (process.env.WRANGLER_CI_OVERRIDE_NAME && process.env.WRANGLER_CI_OVERRIDE_NA
 const exec = promisify(execFile);
 const access = { 'CF-Access-Client-Id': STAGING_SITE_ACCESS_ID, 'CF-Access-Client-Secret': STAGING_SITE_ACCESS_SECRET };
 const buildEnv = { ...process.env };
+delete buildEnv.PAF_VERIFIED_DELTA;
+delete buildEnv.PAF_INCREMENTAL_VIDEO;
 delete buildEnv.PAF_RELEASE_BASE;
 delete buildEnv.PAF_RELEASE_BASE_MARKER;
 delete buildEnv.PAF_RELEASE_OUTPUT;
@@ -52,10 +55,11 @@ async function liveMarker() {
 }
 const identity = c => ({ operationId: c.operationId, attempt: c.attempt, hash: c.hash, token: c.token });
 const uuid = v => typeof v === 'string' && /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(v);
+const reporter = publicationReporter(line => console.log(line), process.env.GITHUB_RUN_ID);
 let scratch;
 try {
   const result = await runHostedStagingJob({
-    observe: event => console.log(JSON.stringify(event)),
+    observe: reporter.observe,
     diagnose: stagingDiagnostic,
     claim: () => call('claim'),
     async checkProtection() {
@@ -69,6 +73,7 @@ try {
       scratch = await mkdtemp(join(tmpdir(),'paf-hosted-staging-'));
       const input = join(scratch, 'manifest.json');
       const artifactMode = c.artifactMode ?? 'legacy';
+      reporter.mode(artifactMode);
       if (!['legacy', 'seed', 'incremental'].includes(artifactMode) ||
           (artifactMode !== 'legacy' && process.env.PUBLICATION_TARGET !== 'migration'))
         throw Error('Unexpected release artifact mode');
@@ -91,6 +96,9 @@ try {
       const manifest = c.manifest.delta
         ? applyPublicationDelta(await repository.restoreManifest(previous), c.manifest, baseMarker)
         : c.manifest;
+      // applyPublicationDelta has authenticated the previous manifest and merged
+      // only the claimed operation. Never fetch live drafts during a full render.
+      if (artifactMode === 'incremental') env.PAF_VERIFIED_DELTA = '1';
       // Rollback must already understand the immutable display URL before we emit it.
       if (baseMarker?.displayVersion === 1 && c.manifest.publicationMedia?.length) {
         const { displayImages } = await import('../../astro/scripts/display-images.mjs');
@@ -104,14 +112,29 @@ try {
           manifest.display = { ...manifest.display, ...generated };
       }
       await writeFile(input, JSON.stringify(manifest), { mode: 0o600 });
-      const { stdout } = await exec(process.execPath, ['cms/scripts/prepare-staging-release.mjs',input], {
+      const { stdout } = await exec(process.execPath, ['cms/scripts/prepare-hosted-release.mjs',input], {
         cwd: root, env, timeout: 600_000, maxBuffer: 4 * 1024 * 1024,
+      }).catch(error => {
+        if (error.stderr?.startsWith('PAF_RENDER_FULL\n')) reporter.mode('full');
+        throw prepareFailure(error);
       });
       const prepared = JSON.parse(stdout.trim());
       if (prepared.releaseId !== `${c.operationId}-${c.attempt}` || !/^[a-f0-9]{64}$/.test(prepared.releaseHash)) throw new Error('Invalid prepared release');
       // The coordinator can recover the exact display set from the live marker even after a lost receipt.
       if (manifest.display) await repository.put('blobs/' + prepared.displayHash, Buffer.from(JSON.stringify(manifest.display)));
       if (artifactMode !== 'legacy') await repository.save(prepared, input, previous);
+      if (prepared.rebuilt) {
+        reporter.mode('full');
+        await stagePublicationCode(prepared.output, prepared.codeAssets,
+          (path, body, hash) => fetch(coordinator + '/code/' + path, {
+            method: 'PUT', redirect: 'manual', body, signal: AbortSignal.timeout(30000),
+            headers: { Authorization: 'Bearer ' + STAGING_BUILD_SECRET, 'X-Claim': c.token, 'X-Code-SHA256': hash },
+          }),
+          path => fetch(new URL('/' + path + '?proof=' + crypto.randomUUID(), site), {
+            redirect: 'manual', headers: access, cache: 'no-store', signal: AbortSignal.timeout(15000),
+          }));
+        console.log(JSON.stringify({ renderMode: 'full', reason: 'publication_code_changed' }));
+      }
       console.log(JSON.stringify({ rendered: prepared.rendered.length, removed: prepared.removed.length, artifactMode }));
       return { ...prepared, baseMarker };
     },
@@ -142,8 +165,10 @@ try {
     fail: c => call('fail', identity(c)),
   });
   // No candidate body, credentials or provider error output enters build logs.
+  reporter.finish(result.status);
   console.log(`Hosted staging publication: ${result.status}`);
   if (!['succeeded','idle'].includes(result.status)) process.exitCode = 1;
 } catch {
+  reporter.finish('unknown');
   console.error('Hosted staging publication could not acquire work'); process.exitCode = 1;
 } finally { if (scratch) await rm(scratch, { recursive:true, force:true }); }

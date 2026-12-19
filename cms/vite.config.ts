@@ -4,6 +4,10 @@ import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
+  // Discover the lazy encoder before the first upload so Vite does not reload an unsaved draft.
+  optimizeDeps: {
+    include: ['@jsquash/webp/codec/enc/webp_enc.js', '@jsquash/webp/meta.js'],
+  },
   server: {
     host: '127.0.0.1',
     port: 5174,

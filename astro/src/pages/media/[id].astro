@@ -30,6 +30,12 @@ const description = createMetaDescription(
   [media.media_name, media.article_title, media.article_contents || media.content].join(' '),
 );
 const articleUrl = new URL(Astro.url.pathname, Astro.site).href;
+const pdfs = media.cmsPdfUrls ?? (media.media_pdf_url ? [media.media_pdf_url] : []);
+const showPdfHeading =
+  pdfs.length > 0 &&
+  !media.article_contents &&
+  media.article_title &&
+  !media.title.includes(media.article_title);
 const articleData = {
   '@context': 'https://schema.org',
   '@type': 'Article',
@@ -65,7 +71,15 @@ const articleData = {
   </Fragment>
   {media.media_video && <Video youtubeId={getYouTubeId(media.media_video)} />}
   {
-    (media.cmsPdfUrls ?? (media.media_pdf_url ? [media.media_pdf_url] : [])).map((pdf) => (
+    showPdfHeading && (
+      <H3 class="mt-4">
+        {media.article_title}
+        {media.article_subtitle && <Fragment slot="sub">{media.article_subtitle}</Fragment>}
+      </H3>
+    )
+  }
+  {
+    pdfs.map((pdf) => (
       <div class="mt-4">
         <PdfViewer src={pdf} title={media.title} />
       </div>

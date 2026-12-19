@@ -1,16 +1,17 @@
-import { useMemo, useState } from 'react';
+// Error feedback: https://www.figma.com/design/KOXqODf4v4aBYzNOyFipMO?node-id=14-51
+import { challenge } from '@/lib/turnstile';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
 type FormValues = {
   name: string;
   email: string;
-  emailConfirm: string;
   message: string;
 };
 
 type FormErrors = Partial<Record<keyof FormValues, string>>;
 type TouchedFields = Partial<Record<keyof FormValues, boolean>>;
 
-const initialValues: FormValues = { name: '', email: '', emailConfirm: '', message: '' };
+const initialValues: FormValues = { name: '', email: '', message: '' };
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export function validateContactForm(values: FormValues): FormErrors {
@@ -24,13 +25,6 @@ export function validateContactForm(values: FormValues): FormErrors {
     errors.email = 'メールアドレスの形式が正しくありません';
   }
 
-  if (values.emailConfirm.length === 0) errors.emailConfirm = '必須項目です';
-  else if (!EMAIL_PATTERN.test(values.emailConfirm)) {
-    errors.emailConfirm = 'メールアドレスの形式が正しくありません';
-  } else if (values.email !== values.emailConfirm) {
-    errors.emailConfirm = 'メールアドレスが一致していません';
-  }
-
   if (values.message.length === 0) errors.message = '必須項目です';
   else if (values.message.length > 400) errors.message = '400文字以内で入力してください';
 
@@ -42,10 +36,18 @@ export default function ContactForm() {
   const [touched, setTouched] = useState<TouchedFields>({});
   const [confirming, setConfirming] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [submitFailed, setSubmitFailed] = useState(false);
+  const submissionId = useRef<string | null>(null);
+  const requestPending = useRef(false);
+  const failureRef = useRef<HTMLParagraphElement>(null);
+  useEffect(() => {
+    if (submitFailed) failureRef.current?.focus();
+  }, [submitFailed]);
   const errors = useMemo(() => validateContactForm(values), [values]);
   const valid = Object.keys(errors).length === 0;
 
   const update = (key: keyof FormValues, value: string) => {
+    submissionId.current = null;
     setValues((current) => ({ ...current, [key]: value }));
   };
   const markTouched = (key: keyof FormValues) => {
@@ -53,26 +55,44 @@ export default function ContactForm() {
   };
 
   const submit = async () => {
-    if (!valid) return;
+    if (!valid || requestPending.current) return;
     if (!confirming) {
       setConfirming(true);
       return;
     }
 
+    requestPending.current = true;
+    setSubmitFailed(false);
     setSubmitting(true);
     try {
+      submissionId.current ??= crypto.randomUUID();
       const response = await fetch('/api/contact', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          ...(await challenge('contact')),
+          'X-Submission-Id': submissionId.current,
+        },
         body: JSON.stringify({
           name: values.name,
           email: values.email,
           message: values.message,
         }),
       });
-      window.location.href = response.ok ? '/contact/thanks/' : '/contact/error/';
+      // A missing API route can return the static site's HTML with HTTP 200.
+      const result: unknown = response.ok && !response.redirected ? await response.json() : null;
+      if (
+        !result ||
+        typeof result !== 'object' ||
+        !('success' in result) ||
+        result.success !== true
+      )
+        throw new Error('Contact submission failed');
+      window.location.href = '/contact/thanks/';
     } catch {
-      window.location.href = '/contact/error/';
+      setSubmitFailed(true);
+      requestPending.current = false;
+      setSubmitting(false);
     }
   };
 
@@ -106,6 +126,7 @@ export default function ContactForm() {
         aria-invalid={Boolean(touched.name && errors.name)}
         aria-describedby={touched.name && errors.name ? 'contact-name-error' : undefined}
         name="name"
+        autoComplete="name"
         type="text"
         className={inputClass}
         value={values.name}
@@ -130,6 +151,7 @@ export default function ContactForm() {
         aria-invalid={Boolean(touched.email && errors.email)}
         aria-describedby={touched.email && errors.email ? 'contact-email-error' : undefined}
         name="email"
+        autoComplete="email"
         type="email"
         className={inputClass}
         value={values.email}
@@ -143,32 +165,6 @@ export default function ContactForm() {
         required
       />
       {errorMessage('email')}
-
-      <div className="mt-4">
-        <label className={labelClass} htmlFor="contact-email-confirm">
-          メールアドレス確認
-        </label>
-      </div>
-      <input
-        id="contact-email-confirm"
-        aria-invalid={Boolean(touched.emailConfirm && errors.emailConfirm)}
-        aria-describedby={
-          touched.emailConfirm && errors.emailConfirm ? 'contact-emailConfirm-error' : undefined
-        }
-        name="emailConfirm"
-        type="email"
-        className={inputClass}
-        value={values.emailConfirm}
-        onChange={(event) => {
-          update('emailConfirm', event.target.value);
-        }}
-        onBlur={() => {
-          markTouched('emailConfirm');
-        }}
-        disabled={confirming}
-        required
-      />
-      {errorMessage('emailConfirm')}
 
       <div className="mt-4">
         <label className={labelClass} htmlFor="contact-message">
@@ -193,13 +189,24 @@ export default function ContactForm() {
       />
       {errorMessage('message')}
 
+      {submitFailed && (
+        <p ref={failureRef} role="alert" tabIndex={-1} className="mt-paf-16 text-paf-status-error">
+          送信を完了できませんでした。入力内容は保持されています。内容を編集するか、もう一度送信してください。
+        </p>
+      )}
       <div className="mt-8">
         <button
           type="submit"
           disabled={!valid || submitting}
           className={`inline-flex min-w-48 items-center gap-2 px-6 py-4 text-base font-medium ${submitButtonStateClass}`}
         >
-          {submitting ? '送信中…' : confirming ? '送信する' : '内容を確認する'}
+          {submitting
+            ? '送信中…'
+            : confirming
+              ? submitFailed
+                ? 'もう一度送信する'
+                : '送信する'
+              : '内容を確認する'}
         </button>
         {confirming && !submitting && (
           <button
@@ -207,6 +214,7 @@ export default function ContactForm() {
             className="link-text mt-2 block"
             onClick={() => {
               setConfirming(false);
+              setSubmitFailed(false);
             }}
           >
             内容を編集する

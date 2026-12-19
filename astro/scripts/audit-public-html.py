@@ -8,6 +8,7 @@ from html.parser import HTMLParser
 import json
 from pathlib import Path
 import sys
+from urllib.parse import unquote, urlsplit
 
 
 class Page(HTMLParser):
@@ -17,10 +18,17 @@ class Page(HTMLParser):
         self.titles = []
         self.in_title = False
         self.main_depth = 0
+        self.main_text = []
+        self.json_ld = []
+        self.in_script = False
         self.headings_in_main = Counter()
 
     def handle_starttag(self, tag, attrs):
         self.tags[tag].append(dict(attrs))
+        if tag == 'script':
+            self.in_script = True
+            if dict(attrs).get('type') == 'application/ld+json':
+                self.json_ld.append('')
         if tag == 'title':
             self.in_title = True
             self.titles.append('')
@@ -30,10 +38,17 @@ class Page(HTMLParser):
             self.headings_in_main[tag] += 1
 
     def handle_data(self, data):
+        if self.in_script:
+            if self.tags['script'][-1].get('type') == 'application/ld+json':
+                self.json_ld[-1] += data
+        elif self.main_depth:
+            self.main_text.append(data)
         if self.in_title:
             self.titles[-1] += data
 
     def handle_endtag(self, tag):
+        if tag == 'script':
+            self.in_script = False
         if tag == 'title':
             self.in_title = False
         if tag == 'main':
@@ -59,7 +74,28 @@ def audit(root):
         total['images'] += len(tags['img'])
         ids = Counter(attrs['id'] for group in tags.values()
                       for attrs in group if attrs.get('id'))
+        text = ''.join(''.join(page.main_text).split())
+        for raw in page.json_ld:
+            total['jsonLd'] += 1
+            try:
+                obj = json.loads(raw)
+            except ValueError:
+                findings['invalidJsonLd'][route] = True
+                continue
+            # Only compare top-level content objects, not breadcrumbs or @graph.
+            if not isinstance(obj, dict) or obj.get('@type') not in (
+                'Movie', 'Article', 'BlogPosting', 'Product', 'Event', 'VideoObject'
+            ):
+                continue
+            total['comparedNames'] += 1
+            name = obj.get('headline') or obj.get('name')
+            if not isinstance(name, str) or not name.strip() or ''.join(name.split()) not in text:
+                findings['structuredNameNotInMain'][route] = obj['@type']
+        canonicals = [link['href'] for link in tags['link']
+                      if 'canonical' in (link.get('rel') or '').split() and link.get('href')]
         checks = {
+            'canonicalPathMismatch': any(unquote(urlsplit(url).path) != unquote(route)
+                                         for url in canonicals),
             'missingTitle': not any(title.strip() for title in page.titles),
             'missingLanguage': not any((tag.get('lang') or '').strip()
                                        for tag in tags['html']),

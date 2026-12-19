@@ -10,7 +10,7 @@ test('publication validates input and the confirmation cancels without publishin
   await page.keyboard.press('Escape');
   await expect(dialog).toHaveCount(0); await expect(publish).toBeFocused();
   await publish.click(); await dialog.getByRole('button', { name: '公開する', exact: true }).click();
-  await expect(page.getByText('入力内容を確認してください。', { exact: true })).toBeVisible();
+  await expect(page.getByRole('alert').filter({ hasText: 'タイトルを入力してください。' })).toBeVisible();
   await expect(page.getByRole('textbox', { name: 'タイトル', exact: true })).toBeFocused();
   await expect(page.getByText(/公開処理は準備中|まだ公開されていません/)).toHaveCount(0);
 });
@@ -92,7 +92,10 @@ test('stops publication from the editor, keeps the draft, and allows republicati
 
   await stop.click();
   await dialog.getByRole('button', { name: '公開を停止する' }).click();
-  await expect(publicLink).toHaveCount(0, { timeout: 90_000 });
+  // The busy editor is inert, so role locators can disappear before withdrawal finishes.
+  await expect(page.getByText('下書き', { exact: true })).toBeVisible({ timeout: 90_000 });
+  await expect(page.getByRole('button', { name: '公開', exact: true })).toBeEnabled();
+  await expect(publicLink).toHaveCount(0);
   await expect(stop).toHaveCount(0);
   expect((await request.get(publicUrl)).status()).toBe(404);
 

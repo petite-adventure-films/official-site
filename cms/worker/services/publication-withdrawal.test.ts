@@ -325,3 +325,39 @@ test('legacy-only page must be withdrawn before a private delta despite no CMS p
   expect(later.withdrawn).toEqual(manifest.withdrawn);
   expect(later.blogs).toHaveLength(1);
 }, 180000);
+
+test('failed withdrawal keeps the published page and a manual retry withdraws exactly once', async () => {
+  const input = request();
+  const current = await service.current(id);
+  const op = await service.prepareWithdrawal(input);
+  const attempts: Delivery[] = [];
+  const adapter = {
+    ...confirmed,
+    async deploy(d: Delivery) {
+      attempts.push(d);
+      return attempts.length === 1
+        ? { ...success(d), status: 'failed' as const }
+        : success(d);
+    },
+  };
+  const active = () =>
+    fixture.db.prepare('SELECT 1 FROM active_publications').first();
+  expect((await service.deliver(op.id, adapter)).state).toBe('failed');
+  expect(await active()).not.toBeNull();
+  expect(await service.current(id)).toEqual(current);
+  expect(await service.history(id)).toHaveLength(1);
+  expect((await service.retry(op.id)).state).toBe('ready');
+  expect((await service.deliver(op.id, adapter)).state).toBe('succeeded');
+  expect(await active()).toBeNull();
+  expect((await service.prepareWithdrawal(input)).id).toBe(op.id);
+  expect((await service.retry(op.id)).state).toBe('succeeded');
+  expect((await service.deliver(op.id, adapter)).state).toBe('succeeded');
+  expect(attempts.map((d) => d.attempt)).toEqual([1, 2]);
+  expect(attempts[1].hash).toBe(attempts[0].hash);
+  expect(await service.history(id)).toHaveLength(1);
+  expect(
+    await fixture.db
+      .prepare('SELECT COUNT(*) AS n FROM publication_withdrawals')
+      .first(),
+  ).toMatchObject({ n: 1 });
+});

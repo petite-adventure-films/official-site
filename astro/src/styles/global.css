@@ -9,7 +9,7 @@
   --font-document-title: 'Noto Serif JP', serif;
   --color-tkhd73-yellow: #e6e100;
   --color-tkhd73-yellow-shadow: #ced81c;
-  --color-tkhd73-green: #009177;
+  --color-tkhd73-green: #00483b;
   --color-tkhd73-green-shadow: #a1e9d6;
   --color-tkhd73-ur: #73184b;
 }
@@ -26,6 +26,10 @@
 }
 
 @layer utilities {
+  /* Figma: https://www.figma.com/design/KOXqODf4v4aBYzNOyFipMO?node-id=139-74 */
+  .paf-outline-control {
+    @apply border-paf-border-default bg-paf-bg-page px-paf-8 py-paf-4 text-paf-text-primary hover:bg-paf-bg-subtle focus-visible:outline-paf-focus-ring border focus-visible:outline-2 focus-visible:outline-offset-2;
+  }
   .link-text:not([aria-disabled='true']) {
     @apply text-blue-600 underline sm:hover:text-blue-400 sm:hover:no-underline;
   }
@@ -62,4 +66,42 @@
 
 .m2_t {
   margin-top: 1em;
+}
+
+button[data-bullet] {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  flex: none;
+}
+
+button[data-bullet]::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border: 1px solid var(--paf-color-border-default);
+  background: var(--color-gray-100);
+}
+
+button[data-bullet]:is([aria-pressed='true'], [aria-current='true'])::before {
+  background: black;
+  border-color: black;
+}
+
+[data-tkhd73-timeline-detail] a,
+a[data-pdf-viewer] {
+  min-width: 24px;
+  min-height: 24px;
+  scroll-margin-top: 9rem;
+}
+
+/* Native dialog focus restoration can omit :focus-visible in Firefox. Keep the
+   originating PDF link visible whenever it regains focus. */
+button[data-bullet]:focus-visible,
+.paf-outline-control:focus-visible,
+[data-tkhd73-timeline-detail] a:focus-visible,
+a[data-pdf-viewer]:focus {
+  outline: var(--paf-focus-width) solid var(--paf-color-focus-ring);
+  outline-offset: 1px;
 }

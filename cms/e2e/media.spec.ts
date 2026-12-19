@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
-const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+j8WQAAAAASUVORK5CYII=', 'base64');
+import { readFileSync } from 'node:fs';
+const png = readFileSync('e2e/fixtures/media/sample.png');
 const pdf = Buffer.from('%PDF-1.4\n1 0 obj << /Type /Catalog >> endobj\n%%EOF\n');
 test('uploads image and PDF, edits alt text, saves, reopens and duplicates asset references', async ({ page, request }) => {
   await page.goto('/cms/blog/new');
@@ -25,7 +26,7 @@ test('uploads image and PDF, edits alt text, saves, reopens and duplicates asset
   await expect(page.getByRole('status')).toHaveText('保存済み');
   const id = page.url().split('/').at(-2)!;const original = await (await request.get('/api/contents/' + id)).json();
   await page.reload();await expect(body.locator('img')).toHaveAttribute('alt', '更新した説明');await expect(body.getByRole('link')).toHaveText('案内をダウンロード');
-  expect(await body.locator('img').evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth === 1)).toBe(true);
+  expect(await body.locator('img').evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth === 32)).toBe(true);
   await page.getByRole('button', { name: '複製', exact: true }).click();
   await expect(page).not.toHaveURL(new RegExp(id));await expect(body.locator('img')).toHaveAttribute('alt', '更新した説明');
   const copied = await (await request.get('/api/contents/' + page.url().split('/').at(-2)!)).json();expect(copied.payload.body).toEqual(original.payload.body);
@@ -41,6 +42,7 @@ test('failed upload leaves text intact and lost completion response retries one 
   await page.getByLabel('登録するファイル').setInputFiles({ name: 'retry.png', mimeType: 'image/png', buffer: png });
   await page.route('**/api/local/media/*', route => route.abort(), { times: 1 });
   await page.getByRole('button', { name: '登録', exact: true }).click();await expect(page.getByRole('alert')).toContainText('登録できません');await expect(page.locator('.cms-body-editor')).toHaveText('失ってはいけない本文');
+  await page.screenshot({ path: 'test-results/media-failure.png' });
   let assetId = '';
   await page.route('**/api/media/*/complete', async route => { assetId = route.request().url().split('/').at(-2)!;await route.fetch();await route.abort(); }, { times: 1 });
   await page.getByRole('button', { name: '登録', exact: true }).click();await expect(page.getByRole('alert')).toContainText('登録できません');
@@ -98,4 +100,61 @@ test('resizes JPEG and transparent PNG before registration and transfer', async 
     }
     await page.keyboard.press('Escape');
   }
+});
+
+for (const [type, count] of [['news', 1], ['channel', 1], ['media', 2]] as const) {
+  test(`${type} retains searched image and PDF references in each body after re-editing`, async ({ page }) => {
+    test.setTimeout(90000);
+    await page.goto('/cms/' + type + '/new');
+    const button = (name: string) => page.getByRole('button', { name, exact: true });
+    const field = (name: string) => page.getByRole('textbox', { name, exact: true });
+    const key = type + Date.now();
+    await field('タイトル').fill(key);
+    await expect(field('本文')).toHaveCount(count);
+    for (let i = 0; i < count; i++) {
+      const body = field('本文').nth(i);
+      await body.fill('紹介 ' + i);
+      await body.press('End');
+      await body.press('Enter');
+      for (const image of [true, false]) {
+        const label = image ? '画像' : 'PDF';
+        const filename = key + (image ? '.webp' : '.pdf');
+        await button(label).nth(i).click();
+        if (i === 0) {
+          await page.getByLabel('登録するファイル').setInputFiles(image
+            ? { name: key + '.png', mimeType: 'image/png', buffer: png }
+            : { name: filename, mimeType: 'application/pdf', buffer: pdf });
+          await button('登録').click();
+          await expect(page.getByText('選択中：' + filename)).toBeVisible();
+          await button('キャンセル').click();
+          await body.locator('p').last().click();
+          await button(label).nth(i).click();
+        }
+        await field('ファイル名で検索').fill(filename);
+        await button(filename).click();
+        await expect(button(filename)).toHaveAttribute('aria-pressed', 'true');
+        await field(image ? '代替テキスト' : 'リンク文字列').fill(label + i);
+        await button('挿入').click();
+        if (image) await body.locator('p').last().click();
+      }
+    }
+    for (const suffix of ['', ' 再編集']) {
+      await field('タイトル').fill(key + suffix);
+      await button('保存').click();
+      await expect(page.getByRole('status')).toHaveText('保存済み');
+      await page.reload();
+      await expect(field('タイトル')).toHaveValue(key + suffix);
+      for (let i = 0; i < count; i++) {
+        const body = field('本文').nth(i);
+        await expect(body.locator('img')).toHaveAttribute('alt', '画像' + i);
+        await expect(body.getByRole('link', { name: 'PDF' + i })).toHaveAttribute('href', /\/api\/media\/asset_.*\/file/);
+      }
+    }
+  });
+}
+
+test('event text fields do not offer attachments', async ({ page }) => {
+  await page.goto('/cms/events/new');
+  await expect(page.getByRole('textbox', { name: '備考', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^(画像|PDF|PDFを選択)$/ })).toHaveCount(0);
 });

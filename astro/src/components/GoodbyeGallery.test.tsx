@@ -90,3 +90,35 @@ describe('GoodbyeGallery', () => {
     );
   });
 });
+
+it('moves selection and focus together and exposes only the current photo', async () => {
+  const user = userEvent.setup();
+  const view = render(<GoodbyeGallery entries={entries} />);
+  try {
+    const [first, last] = screen.getAllByRole('tab');
+    await user.tab();
+    expect(document.activeElement).toBe(first);
+    for (const [key, target] of [
+      ['ArrowLeft', last],
+      ['ArrowRight', first],
+      ['End', last],
+      ['Home', first],
+      ['ArrowRight', last],
+    ] as const) {
+      await user.keyboard('{' + key + '}');
+      expect(document.activeElement).toBe(target);
+      expect(screen.getByRole('tab', { selected: true })).toBe(target);
+      expect(screen.getByRole('tabpanel').id).toBe(target.getAttribute('aria-controls'));
+    }
+    await user.tab();
+    expect(document.activeElement?.textContent).toContain('2');
+    await user.click(screen.getByRole('button', { name: /^9/ }));
+    const next = screen.getByRole('button', { name: '次の画像' });
+    await user.click(next);
+    expect(document.activeElement).toBe(next);
+    expect(screen.getByRole('img').getAttribute('alt')).toBe('2014年9月14日の2枚目');
+    expect(screen.getByRole('status').textContent).toContain('2枚中2枚目');
+  } finally {
+    view.unmount();
+  }
+});
