@@ -100,8 +100,8 @@ try {
     const params = new URLSearchParams(order.body);
     assert.equal(params.get('line_items[0][price_data][unit_amount]'), '3000');
     assert.equal(params.get('shipping_options[0][shipping_rate_data][fixed_amount][amount]'), '0');
-    assert.equal(params.get('success_url'), origin + '/pafshop/thanks/');
-    assert.equal(params.get('cancel_url'), origin + '/pafshop/cancel/');
+    assert.equal(params.get('success_url'), origin + '/pafshop/thanks/#checkout=' + id);
+    assert.equal(params.get('cancel_url'), origin + '/pafshop/cancel/#checkout=' + id);
   }
   const payload = JSON.stringify({
     livemode: false,
