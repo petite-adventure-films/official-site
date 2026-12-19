@@ -1,11 +1,11 @@
-import { publicationTarget } from '../../cms/scripts/publication-target.mjs';
+import { buildTarget } from '../../cms/scripts/publication-target.mjs';
 import { execFileSync } from 'node:child_process';
 import { renameSync, statSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = new URL('../', import.meta.url);
-const target = publicationTarget(process.env.PUBLICATION_TARGET);
+const target = buildTarget(process.env.PUBLICATION_TARGET);
 const out = process.env.PAF_STAGING_OUTPUT || fileURLToPath(new URL(target.outputDirectory + '/', root));
 const video = join(out, 'assets/video/home.mp4');
 const temporary = video + '.staging.mp4';
