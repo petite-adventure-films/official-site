@@ -3,14 +3,14 @@ import { publicationMediaVersion } from '../../packages/content-schema/publicati
 import { publicationTarget } from './publication-target.mjs';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
-import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { appendFile, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { runHostedStagingJob } from './hosted-staging-job.mjs';
 import { applyPublicationDelta } from './apply-publication-delta.mjs';
 import { HostedReleaseArtifacts } from './hosted-release-artifacts.mjs';
-import { stagingDiagnostic, prepareFailure, publicationReporter } from './staging-diagnostics.mjs';
+import { stagingDiagnostic, prepareFailure, publicationNotice, publicationReporter } from './staging-diagnostics.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const target = publicationTarget(process.env.PUBLICATION_TARGET);
@@ -55,6 +55,7 @@ async function liveMarker() {
 }
 const identity = c => ({ operationId: c.operationId, attempt: c.attempt, hash: c.hash, token: c.token });
 const uuid = v => typeof v === 'string' && /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(v);
+let failure;
 const reporter = publicationReporter(line => console.log(line), process.env.GITHUB_RUN_ID);
 let scratch;
 try {
@@ -165,10 +166,18 @@ try {
     fail: c => call('fail', identity(c)),
   });
   // No candidate body, credentials or provider error output enters build logs.
-  reporter.finish(result.status);
+  failure = reporter.finish(result.status);
   console.log(`Hosted staging publication: ${result.status}`);
   if (!['succeeded','idle'].includes(result.status)) process.exitCode = 1;
 } catch {
-  reporter.finish('unknown');
+  failure = reporter.finish('unknown');
   console.error('Hosted staging publication could not acquire work'); process.exitCode = 1;
 } finally { if (scratch) await rm(scratch, { recursive:true, force:true }); }
+
+if (failure && process.env.GITHUB_STEP_SUMMARY) {
+  const notice = publicationNotice(failure, process.env.GITHUB_RUN_ID);
+  await appendFile(process.env.GITHUB_STEP_SUMMARY, notice + '\n');
+  if (process.env.GITHUB_OUTPUT) {
+    await appendFile(process.env.GITHUB_OUTPUT, 'failure=' + JSON.stringify(failure) + '\n');
+  }
+}
