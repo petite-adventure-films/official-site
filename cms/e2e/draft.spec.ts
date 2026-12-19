@@ -23,7 +23,7 @@ test('empty view creates nothing; incomplete dates and hidden values survive reo
   await expect(page.getByRole('textbox', { name: '終了日', exact: true })).toHaveCount(0);
   await page.getByLabel('複数日にわたる').check();
   await expect(page.getByRole('textbox', { name: '終了日', exact: true })).toHaveValue('2020/99');
-  await page.getByRole('button', { name: '会場開催', exact: true }).click();
+  await page.getByRole('button', { name: '対面', exact: true }).click();
   await expect(page.getByRole('textbox', { name: '会場名', exact: true })).toHaveValue('保持する会場');
   await expect(page.getByRole('status')).toHaveText('保存済み');
   await page.getByRole('link', { name: 'イベント一覧' }).click();

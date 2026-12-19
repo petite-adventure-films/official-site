@@ -7,13 +7,13 @@ import ChevronLeft from '@mui/icons-material/ChevronLeft';
 import { EditorLayout, Section } from '../../../components/Layout';
 import { HistoryListItem } from '../../../components/HistoryListItem';
 import { api, ApiError, type Tags } from '../../../lib/api-client';
-import type { EventDraft } from '../../events/draft';
+import { eventFormatLabel, type EventDraft } from '../../events/draft';
 export type HistoryData<T = EventDraft> = { version: number; items: { id: string; kind: 'publication' | 'protectedDraft'; at: string; actorName: string; payload: T }[] };
 const text = (value: string) => value.trim() ? value : '-';
 export function EventHistoryContent({ value, tags }: { value: EventDraft; tags: Tags }) {
   const groups: [string, [string, EventText][]][] = [
     ['日時', [['開催日', value.startDate + (value.multiDay ? ` 〜 ${text(value.endDate)}` : '')], ['時間の案内', value.timeDescription]]],
-    ['開催場所', [['開催形式', value.formats.map(f => f === 'offline' ? '会場開催' : f === 'online' ? 'オンライン' : '不明').join('・')],
+    ['開催場所', [['開催形式', eventFormatLabel(value.formats)],
       ...((value.formats.includes('offline') || value.formats.includes('unknown')) ? [['会場名', value.venue], ['住所', value.address], ['地図URL', value.mapUrl], ['アクセス', value.access]] as [string, EventText][] : []), ['備考', value.venueNotes]]],
     ['参加案内', [['料金', value.fee], ['主催者・問い合わせ', value.organizer], ['備考', value.notes]]],
     ['開催状況・タグ', [['開催状況', { normal: '通常開催', postponed: '延期', cancelled: '中止' }[value.status]],

@@ -20,6 +20,12 @@ export type EventDraft = {
   filmTagIds: string[];
   eventTagIds: string[];
 };
+export function eventFormatLabel(formats: EventDraft['formats']) {
+  if (formats.includes('unknown')) return '不明';
+  if (formats.includes('offline')) return formats.includes('online') ? '対面／オンライン同時開催' : '対面';
+  return formats.includes('online') ? 'オンライン' : '未選択';
+}
+
 export function emptyDraft(): EventDraft {
   return {
     title: '',
