@@ -120,8 +120,8 @@ describe('Stripe checkout function', () => {
             bank_transfer: { type: 'jp_bank_transfer' },
           },
         },
-        success_url: 'https://preview.example.com/pafshop/thanks/',
-        cancel_url: 'https://preview.example.com/pafshop/cancel/',
+        success_url: `https://preview.example.com/pafshop/thanks/#checkout=${requestId}`,
+        cancel_url: `https://preview.example.com/pafshop/cancel/#checkout=${requestId}`,
       }),
       { idempotencyKey: `checkout-session-${requestId}` },
     );

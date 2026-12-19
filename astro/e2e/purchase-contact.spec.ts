@@ -124,3 +124,60 @@ test('stored retired support price cannot proceed to checkout', async ({ page },
   await expect(page.locator('main')).not.toContainText('新作応援');
   expect(checkoutCalls).toBe(0);
 });
+
+test('only a matching checkout return clears the basket, once', async ({ page }) => {
+  await page.route('**/149e9513-01fa-4fb0-aad4-566afd725d1b/**/c.js*', (route) =>
+    route.fulfill({
+      contentType: 'application/javascript',
+      body: 'window.V_C.push({b: 1, d: 0});',
+    }),
+  );
+  await page.route('https://challenges.cloudflare.com/turnstile/**', (route) =>
+    route.fulfill({
+      contentType: 'application/javascript',
+      body: "window.turnstile={render(_,o){o.callback('fixture');return '1'},remove(){}};",
+    }),
+  );
+  let cancel = true;
+  await page.route('**/api/stripe/checkout', async (route) => {
+    const { requestId } = route.request().postDataJSON();
+    await route.fulfill({
+      json: { url: `/pafshop/${cancel ? 'cancel' : 'thanks'}/#checkout=${requestId}` },
+    });
+  });
+  await page.goto('/pafshop/cart/');
+  const fillCart = () =>
+    page.evaluate(() =>
+      sessionStorage.setItem(
+        'basket',
+        JSON.stringify([
+          {
+            name: 'my_indian_diary',
+            title: 'インド日記',
+            type: '一般',
+            disc: 'DVD',
+            amount: 3000,
+            unit: 1,
+          },
+        ]),
+      ),
+    );
+  const basket = () => page.evaluate(() => sessionStorage.getItem('basket'));
+  await fillCart();
+  await page.goto('/pafshop/thanks/');
+  expect(await basket()).not.toBeNull();
+  const order = async () => {
+    await page.goto('/pafshop/cart/');
+    await page.getByRole('button', { name: '注文する' }).click();
+  };
+  await order();
+  await expect(page).toHaveURL(/\/cancel\/#checkout=.+/);
+  expect(await basket()).not.toBeNull();
+  cancel = false;
+  await order();
+  await expect(page).toHaveURL(/\/thanks\/#checkout=.+/);
+  await expect.poll(basket).toBeNull();
+  await fillCart();
+  await page.reload();
+  expect(await basket()).not.toBeNull();
+});

@@ -6,6 +6,7 @@ import {
   basketTotals,
   notifyBasketChanged,
   parseBasket,
+  rememberCheckout,
   isCurrentBasketItem,
   type BasketItem,
 } from '@/lib/cart';
@@ -31,11 +32,12 @@ export default function Cart() {
     if (!items || items.length === 0 || hasUnavailableItems || purchasing) return;
     setPurchasing(true);
     try {
+      const requestId = crypto.randomUUID();
       const response = await fetch('/api/stripe/checkout', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', ...(await challenge('checkout')) },
         body: JSON.stringify({
-          requestId: crypto.randomUUID(),
+          requestId,
           items: items.map((item) => ({
             name: item.name,
             type: item.type,
@@ -46,6 +48,7 @@ export default function Cart() {
       });
       const body = (await response.json()) as { url?: string };
       if (!response.ok || !body.url) throw new Error('Checkout failed');
+      rememberCheckout(requestId, items);
       window.location.href = body.url;
     } catch {
       window.location.href = '/pafshop/error/';

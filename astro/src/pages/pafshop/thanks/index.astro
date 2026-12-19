@@ -20,8 +20,7 @@ import ShopPostLayout from '@layouts/ShopPostLayout.astro';
 </ShopPostLayout>
 
 <script>
-  import { BASKET_STORAGE_KEY, notifyBasketChanged } from '@/lib/cart';
+  import { finishCheckout } from '@/lib/cart';
 
-  sessionStorage.removeItem(BASKET_STORAGE_KEY);
-  notifyBasketChanged();
+  finishCheckout(location.hash, 'success');
 </script>

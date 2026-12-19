@@ -58,7 +58,40 @@ export function basketTotals(items: BasketItem[]) {
   return { subtotal, shipping: subtotal >= 3000 || subtotal === 0 ? 0 : 300 };
 }
 
+// A browser return only identifies the basket. Payment status comes from the webhook.
+const PENDING = 'paf:pending-checkout';
+
+export function rememberCheckout(requestId: string, items: BasketItem[]) {
+  sessionStorage.setItem(PENDING, JSON.stringify({ requestId, items }));
+}
+
+export function finishCheckout(hash: string, outcome: 'success' | 'cancel') {
+  const requestId = new URLSearchParams(hash.slice(1)).get('checkout');
+  const raw = sessionStorage.getItem(PENDING);
+  if (!requestId || !raw) return;
+  let pending: unknown;
+  try {
+    pending = JSON.parse(raw);
+  } catch {
+    return;
+  }
+  if (
+    !pending ||
+    typeof pending !== 'object' ||
+    !('requestId' in pending) ||
+    pending.requestId !== requestId
+  )
+    return;
+  sessionStorage.removeItem(PENDING);
+  if (outcome !== 'success' || !('items' in pending) || !Array.isArray(pending.items)) return;
+  const current = parseBasket(sessionStorage.getItem(BASKET_STORAGE_KEY));
+  if (!current.length || JSON.stringify(current) !== JSON.stringify(pending.items)) return;
+  sessionStorage.removeItem(BASKET_STORAGE_KEY);
+  notifyBasketChanged();
+}
+
 export function notifyBasketChanged() {
+  sessionStorage.removeItem(PENDING);
   window.dispatchEvent(new Event(BASKET_CHANGED_EVENT));
 }
 
