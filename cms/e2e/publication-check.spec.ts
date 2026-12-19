@@ -10,7 +10,7 @@ test('publication validates input and the confirmation cancels without publishin
   await page.keyboard.press('Escape');
   await expect(dialog).toHaveCount(0); await expect(publish).toBeFocused();
   await publish.click(); await dialog.getByRole('button', { name: '公開する', exact: true }).click();
-  await expect(page.getByText('入力内容を確認してください。', { exact: true })).toBeVisible();
+  await expect(page.getByRole('alert').filter({ hasText: 'タイトルを入力してください。' })).toBeVisible();
   await expect(page.getByRole('textbox', { name: 'タイトル', exact: true })).toBeFocused();
   await expect(page.getByText(/公開処理は準備中|まだ公開されていません/)).toHaveCount(0);
 });

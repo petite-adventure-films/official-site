@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { BodyEditor } from '../../blog/components/BodyEditor';
 import { eventTextFields } from '../../../../../packages/content-schema/event-text';
 // Figma: https://www.figma.com/design/hk5yiH5HW5Es7RMSzzJIIa?node-id=17-2247
@@ -10,6 +11,11 @@ import { DateField } from '../../../components/DateField';
 import { dateIssues } from '../date-issues';
 type Props = { value: EventDraft; change: (value: EventDraft) => void; errors?: Partial<Record<keyof EventDraft, string>> };
 export function EventForm({ value, change, contentId, errors = {} }: Props & { contentId?: string }) {
+  const [legacyUnknown] = useState(() => value.formats.includes('unknown'));
+  const options: [string, EventDraft['formats']][] = [
+    ['会場開催', ['offline']], ['オンライン', ['online']], ['両方', ['offline', 'online']],
+  ];
+  if (legacyUnknown) options.push(['不明', ['unknown']]);
   const issues = { ...dateIssues(value), ...errors };
   function text(key: keyof EventDraft, label: string, multiline = false) {
     const fieldValue = value[key];
@@ -31,9 +37,11 @@ export function EventForm({ value, change, contentId, errors = {} }: Props & { c
       <label className="flex items-center gap-cms-related h-cms-input-height"><Typography variant="body2">複数日にわたる</Typography><Switch checked={value.multiDay} onChange={(_, checked) => change({ ...value, multiDay: checked })} /></label>
     </div>{text('timeDescription', '時間の案内')}</Section>
     <Section label="開催場所"><Field label="開催形式" required outlined error={errors.formats}>
-      {(['offline', 'online', 'unknown'] as const).map((format) => <Chip key={format} label={format === 'offline' ? 'オフライン' : format === 'online' ? 'オンライン' : '不明'}
-        variant={value.formats.includes(format) ? 'filled' : 'outlined'} aria-pressed={value.formats.includes(format)}
-        onClick={() => change({ ...value, formats: value.formats.includes(format) ? value.formats.filter((v) => v !== format) : format === 'unknown' ? ['unknown'] : [...value.formats.filter(v => v !== 'unknown'), format] })} />)}
+      {options.map(([label, formats]) => {
+        const selected = formats.length === value.formats.length && formats.every(f => value.formats.includes(f));
+        return <Chip key={label} label={label} variant={selected ? 'filled' : 'outlined'} aria-pressed={selected}
+          onClick={() => { if (!selected) change({ ...value, formats }); }} />;
+      })}
     </Field>
     {(value.formats.includes('offline') || value.formats.includes('unknown')) && <>{text('venue', '会場名')}{text('address', '住所')}{text('mapUrl', '地図URL')}{text('access', 'アクセス', true)}</>}
     {text('venueNotes', '開催場所の備考・配信URLなど', true)}</Section>

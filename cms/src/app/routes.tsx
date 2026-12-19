@@ -56,7 +56,7 @@ function Editor({ existing, tags }: { existing: SavedDraft<EventDraft> | null; t
     </Alert>}
     {restored && <Alert severity="success">選んだ内容を下書きに戻しました。</Alert>}
     {historyError && <Alert severity="error">{historyError}</Alert>}
-    {publication.error && <Alert severity="error" action={<Button color="inherit" disabled={publication.busy || publication.processing} onClick={() => void publication.retry()}>再試行</Button>}>{publication.error}</Alert>}
+    {publication.error && <Alert severity="error" action={!publication.issues.length && <Button color="inherit" disabled={publication.busy || publication.processing} onClick={() => void publication.retry()}>再試行</Button>}>{publication.issues.map(issue => issue.message).join(' ') || publication.error}</Alert>}
     {publication.failedAction && !publication.error && <Alert severity="error" action={<Button color="inherit" disabled={publication.busy || publication.processing} onClick={() => void publication.retry()}>再試行</Button>}>{publication.failedAction === 'withdraw' ? '公開を停止できませんでした。' : '公開できませんでした。'}前の公開内容は保持されています。</Alert>}
     <EventForm errors={errors} value={draft.value} change={change} contentId={draft.saved?.id} />
   </EditorLayout></div>
