@@ -79,7 +79,15 @@ export default function ContactForm() {
           message: values.message,
         }),
       });
-      if (!response.ok) throw new Error('Contact submission failed');
+      // A missing API route can return the static site's HTML with HTTP 200.
+      const result: unknown = response.ok && !response.redirected ? await response.json() : null;
+      if (
+        !result ||
+        typeof result !== 'object' ||
+        !('success' in result) ||
+        result.success !== true
+      )
+        throw new Error('Contact submission failed');
       window.location.href = '/contact/thanks/';
     } catch {
       setSubmitFailed(true);

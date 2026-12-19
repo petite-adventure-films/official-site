@@ -10,8 +10,18 @@ test('contact failure keeps values and allows an edited retry', async ({ page },
     }),
   );
   const requests: unknown[] = [];
+  const ids: string[] = [];
+  await page.route('https://challenges.cloudflare.com/turnstile/**', (route) =>
+    route.fulfill({
+      contentType: 'application/javascript',
+      body: "window.turnstile={render(_,o){o.callback('fixture');return '1'},remove(){}};",
+    }),
+  );
   await page.route('**/api/contact', async (route) => {
+    ids.push(route.request().headers()['x-submission-id']);
     requests.push(route.request().postDataJSON());
+    if (requests.length === 2)
+      return route.fulfill({ status: 200, contentType: 'text/html', body: '<p>Fallback</p>' });
     await route.fulfill({
       status: requests.length <= 2 ? 502 : 200,
       json: { success: requests.length > 2 },
@@ -37,6 +47,9 @@ test('contact failure keeps values and allows an edited retry', async ({ page },
   await page.getByRole('button', { name: '内容を確認する' }).click();
   await page.getByRole('button', { name: '送信する', exact: true }).click();
   await expect(page).toHaveURL(/\/contact\/thanks\/$/);
+  expect(ids[0]).toMatch(/^[a-f0-9-]{36}$/);
+  expect(ids[1]).toBe(ids[0]);
+  expect(ids[2]).not.toBe(ids[0]);
   expect(requests).toEqual([
     { name: '画面検証', email: 'before@example.com', message: '実送信しない検証です。' },
     { name: '画面検証', email: 'before@example.com', message: '実送信しない検証です。' },
