@@ -8,6 +8,10 @@ export function publicationTarget(value) {
 
 // Build-only target. Never return a coordinator, deploy config or Worker name.
 export function buildTarget(value) {
+  if (value === 'production-bundle') return {
+    siteOrigin: 'https://www.petiteadventurefilms.com',
+    outputDirectory: '../.local/production-bundle/site',
+  };
   if (value !== 'production-rehearsal') return publicationTarget(value);
   return {
     siteOrigin: 'https://www.petiteadventurefilms.com',

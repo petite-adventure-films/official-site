@@ -53,3 +53,14 @@ test('the migration coordinator stores private checksum-addressed chunks immutab
   expect(await (await worker.fetch(new Request(url, { headers }), migrationEnv)).text()).toBe(body);
   expect(objects.size).toBe(1);
 });
+
+test('production coordinator needs explicit enablement, dedicated authentication and site binding', async () => {
+  const prod = {...env, PUBLICATION_TARGET:'production',PRODUCTION_PUBLICATION:'enabled',
+    PRODUCTION_SITE:{fetch:async () => Response.json({})}, PRODUCTION_BUILD_SECRET:'p'.repeat(64)};
+  const req = (host='paf-publication-production.petiteadventurefilms2.workers.dev') =>
+    new Request('https://'+host+'/claim',{method:'POST',headers:{Authorization:'Bearer '+env.STAGING_BUILD_SECRET}});
+  expect((await worker.fetch(req(),prod)).status).toBe(401);
+  expect((await worker.fetch(req('other.example'),prod)).status).toBe(503);
+  for(const change of [{PRODUCTION_SITE:undefined},{PRODUCTION_BUILD_SECRET:undefined},{PRODUCTION_PUBLICATION:'disabled'}])
+    expect((await worker.fetch(req(),{...prod,...change})).status).toBe(503);
+});

@@ -1,0 +1,39 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "paf-publication-production",
+  "main": "worker/staging-builds.ts",
+  "compatibility_date": "2026-07-02",
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
+  "workers_dev": false,
+  "preview_urls": false,
+  "account_id": "53b7ac20e59cefa91e5b88831768a248",
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "paf-cms-production-db",
+      "database_id": "7049d726-81e1-42f8-8115-b3b7c43fc99f",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "MEDIA",
+      "bucket_name": "paf-cms-production-media"
+    }
+  ],
+  "vars": {
+    "PUBLICATION_TARGET": "production",
+    "PRODUCTION_PUBLICATION": "disabled"
+  },
+  "services": [
+    {
+      "binding": "PRODUCTION_SITE",
+      "service": "paf-site-production"
+    }
+  ],
+  "triggers": {
+    "crons": []
+  }
+}

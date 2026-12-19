@@ -6,8 +6,12 @@ import { HostedStaging, type HostedEnvironment } from './services/hosted-staging
 export default {
   async fetch(request: Request, env: HostedEnvironment): Promise<Response> {
     const reply = (status: number, value: unknown = {}) => Response.json(value, { status, headers: { 'Cache-Control': 'no-store' } });
-    if (!env.STAGING_BUILD_SECRET || env.STAGING_BUILD_SECRET.length < 32) return reply(503);
-    const expected = new TextEncoder().encode(`Bearer ${env.STAGING_BUILD_SECRET}`);
+    const production = env.PUBLICATION_TARGET === 'production';
+    if (production && (env.PRODUCTION_PUBLICATION !== 'enabled' || !env.PRODUCTION_SITE ||
+        new URL(request.url).origin !== 'https://paf-publication-production.petiteadventurefilms2.workers.dev')) return reply(503);
+    const secret = production ? env.PRODUCTION_BUILD_SECRET : env.STAGING_BUILD_SECRET;
+    if (!secret || secret.length < 32) return reply(503);
+    const expected = new TextEncoder().encode(`Bearer ${secret}`);
     const received = new TextEncoder().encode(request.headers.get('Authorization') ?? '');
     const [a, b] = await Promise.all([expected, received].map(value => crypto.subtle.digest('SHA-256', value)));
     const left = new Uint8Array(a), right = new Uint8Array(b);
@@ -68,6 +72,7 @@ export default {
     } catch { return reply(503); }
   },
   async scheduled(_event: unknown, env: HostedEnvironment) {
-    if (env.STAGING_SITE_ACCESS_ID && env.STAGING_SITE_ACCESS_SECRET) await new HostedStaging(env).reconcile();
+    if (env.PUBLICATION_TARGET === 'production' ? env.PRODUCTION_PUBLICATION === 'enabled' && env.PRODUCTION_SITE :
+        env.STAGING_SITE_ACCESS_ID && env.STAGING_SITE_ACCESS_SECRET) await new HostedStaging(env).reconcile();
   },
 };

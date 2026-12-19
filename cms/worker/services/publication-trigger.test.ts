@@ -22,3 +22,9 @@ test('staging retains its hook and never receives the GitHub credential', () => 
   expect(publicationTrigger({ STAGING_DEPLOY_HOOK: 'https://untrusted.invalid' })).toBeNull();
   expect(() => publicationTrigger({ PUBLICATION_TARGET: 'unknown' })).toThrow();
 });
+test('production never falls back to migration credentials or staging hooks', () => {
+  const e = { PUBLICATION_TARGET:'production', MIGRATION_ACTIONS_TOKEN:'migration',
+    STAGING_DEPLOY_HOOK:'https://api.cloudflare.com/client/v4/workers/builds/deploy_hooks/staging' };
+  expect(publicationTrigger({...e,PRODUCTION_PUBLICATION:'enabled'})).toBeNull();
+  expect(publicationTrigger({...e,PRODUCTION_ACTIONS_TOKEN:'production'})).toBeNull();
+});
