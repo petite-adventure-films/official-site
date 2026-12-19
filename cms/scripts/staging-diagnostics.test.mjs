@@ -53,3 +53,36 @@ test('failure notices use only known values and the current GitHub run', async (
   assert.doesNotMatch(unknown, /secret|private/);
   assert.match(unknown, /確認が必要/);
 });
+
+test('developer email is opt-in, single-recipient, sanitized and never retries uncertain delivery', async () => {
+  const { sendPublicationEmail } = await import('./publication-email.mjs');
+  const env = { CMS_ALERT_TO: 'dev@example.test', CMS_ALERT_FROM: 'sender@example.test',
+    CMS_ALERT_CLIENT_ID: 'fixture', CMS_ALERT_CLIENT_SECRET: 'private', CMS_ALERT_REFRESH_TOKEN: 'fixture',
+    GITHUB_RUN_ID: '123', CMS_ALERT_FAILURE: JSON.stringify({ status: 'failed', stage: 'prepare',
+      reason: { reason: 'publication_build_failed', stderr: 'private' } }) };
+  const calls = [];
+  const mock = async (url, init) => {
+    calls.push(url);
+    assert.equal(init.redirect, 'error');
+    if (url === 'https://oauth2.googleapis.com/token') return Response.json({ access_token: 'fixture' });
+    const letter = Buffer.from(JSON.parse(init.body).raw, 'base64url').toString();
+    const text = Buffer.from(letter.split('\r\n\r\n')[1], 'base64').toString();
+    assert.match(letter, /To: dev@example.test/);
+    assert.match(text, /publication_build_failed/);
+    assert.match(text, /actions\/runs\/123/);
+    assert.doesNotMatch(text, /private/);
+    return Response.json({});
+  };
+  assert.equal(await sendPublicationEmail({}, mock), 'disabled');
+  assert.equal(await sendPublicationEmail({ ...env, CMS_ALERT_TO: 'dev@example.test\nBcc: other@example.test' }, mock), 'invalid_config');
+  assert.equal(await sendPublicationEmail({ ...env, CMS_ALERT_FAILURE: '{"status":"idle"}' }, mock), 'skipped');
+  assert.equal(calls.length, 0);
+  assert.equal(await sendPublicationEmail(env, mock), 'accepted');
+  assert.equal(calls.length, 2);
+  let count = 0;
+  assert.equal(await sendPublicationEmail(env, async () => {
+    if (++count === 1) return Response.json({ access_token: 'fixture' });
+    throw Error('private');
+  }), 'unconfirmed');
+  assert.equal(count, 2);
+});

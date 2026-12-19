@@ -178,6 +178,6 @@ if (failure && process.env.GITHUB_STEP_SUMMARY) {
   const notice = publicationNotice(failure, process.env.GITHUB_RUN_ID);
   await appendFile(process.env.GITHUB_STEP_SUMMARY, notice + '\n');
   if (process.env.GITHUB_OUTPUT) {
-    await appendFile(process.env.GITHUB_OUTPUT, 'notice<<PAF_END\n' + notice + '\nPAF_END\n');
+    await appendFile(process.env.GITHUB_OUTPUT, 'failure=' + JSON.stringify(failure) + '\n');
   }
 }
