@@ -1,6 +1,6 @@
 # #503 / #505 購入・問い合わせ用 Worker
 
-2026-12-19。テスト用D1に deliveries を作成し0件を確認。Workerの実配備・外部送信・本番切替は未実施。
+2026-12-19。テスト用D1に deliveries を作成し0件を確認。テスト用Workerを配備し、公開先なし、接続先がテスト用D1であることを確認。外部送信・本番切替は未実施。
 
 ## 配備前に用意するもの
 
@@ -18,4 +18,15 @@
 
 ## ローカル検証
 
-astro で node_modules/.bin/vitest run を実行。162件成功、WP_COMBINED_REPORT が必要な照合1件は未実施。Stripe SDKの署名検証、SQLiteの送信状態、模擬したTurnstileとGoogle APIを使用。Cloudflare上のD1・実ブラウザ・実際のメールや決済は未確認。Wranglerのdry-runはバンドル確認のみ。
+astro で node_modules/.bin/vitest run を実行。163件成功、WP_COMBINED_REPORT が必要な照合1件は未実施。Stripe SDKの署名検証、SQLiteの送信状態、模擬したTurnstileとGoogle APIを使用。Cloudflare上のD1・実ブラウザ・実際のメールや決済は未確認。Wranglerのdry-runはバンドル確認のみ。
+
+## 12月19日の接続確認
+
+- テストWorker paf-forms-test の版は 0ab2d270-1a41-41c6-9b90-8c04e7a113ce。ルート・公開URL・実サービスの認証情報は未設定。問い合わせでは静的HTMLの200応答を成功と判定しない。
+- astro と cms の依存を導入後、astro から以下を実行する。ローカルの workerd と一時D1で、管理者通知の成功後に自動返信が429になった場合の再送、同一注文の価格・送料・冪等キーと戻り先、署名済み銀行振込通知の重複配信を検査した。外部サービスは模擬し、実メールやテスト決済は行わない。
+
+```sh
+out=$(mktemp -d)
+pnpm exec wrangler deploy --dry-run -c wrangler.forms.jsonc --outdir "$out" &&
+  node scripts/check-forms-runtime.mjs "$out/index.js"
+```
