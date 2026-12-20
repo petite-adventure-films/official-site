@@ -10,7 +10,7 @@ on:
         default: false
   # Register the workflow without accessing secrets or deploying on push.
   push:
-    branches: [version-4]
+    branches: [main]
     paths: [.github/workflows/production-publication.yml]
 
 permissions:
@@ -27,7 +27,7 @@ jobs:
     steps:
       - run: echo 'Production publication registered; no deployment on push.'
   connection:
-    if: github.event_name == 'workflow_dispatch' && inputs.connection_test == true && github.ref == 'refs/heads/version-4' && github.repository == 'petite-adventure-films/official-site'
+    if: github.event_name == 'workflow_dispatch' && inputs.connection_test == true && github.ref == 'refs/heads/main' && github.repository == 'petite-adventure-films/official-site'
     runs-on: ubuntu-latest
     timeout-minutes: 3
     permissions: {}
@@ -52,7 +52,7 @@ jobs:
           })().catch(error => { console.error(error.message); process.exitCode = 1; });
           JS
   publish:
-    if: github.event_name == 'workflow_dispatch' && inputs.connection_test == false && github.ref == 'refs/heads/version-4' && github.repository == 'petite-adventure-films/official-site' && vars.PRODUCTION_DISPATCH == 'enabled'
+    if: github.event_name == 'workflow_dispatch' && inputs.connection_test == false && github.ref == 'refs/heads/main' && github.repository == 'petite-adventure-films/official-site' && vars.PRODUCTION_DISPATCH == 'enabled'
     runs-on: ubuntu-latest
     timeout-minutes: 25
     environment: paf-production-publication

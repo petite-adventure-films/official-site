@@ -161,7 +161,7 @@ test('migration dispatch retries after throttle without claiming or changing a q
   await coordinator.trigger();
   expect(fetcher).toHaveBeenCalledTimes(2);
   const request = fetcher.mock.calls[1][0] as Request;
-  expect(await request.json()).toEqual({ ref: 'version-4' });
+  expect(await request.json()).toEqual({ ref: 'main' });
   const claim = await coordinator.claim();
   expect(claim?.manifest).toEqual(manifest);
   expect(await coordinator.claim()).toBeNull();
@@ -226,7 +226,7 @@ test('production confirms the exact sealed candidate through the private site bi
   const request = fetcher.mock.calls[0][0] as Request;
   expect(request.url).toBe('https://api.github.com/repos/petite-adventure-films/official-site/actions/workflows/production-publication.yml/dispatches');
   expect(request.headers.get('Authorization')).toBe('Bearer prod-only');
-  expect(await request.json()).toEqual({ref:'version-4'});
+  expect(await request.json()).toEqual({ref:'main'});
   const claim = (await production.claim())!;
   expect(claim.manifest.taxonomy).toBeDefined();
   expect(await production.claim()).toBeNull();
