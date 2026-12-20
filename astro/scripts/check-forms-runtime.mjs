@@ -6,14 +6,29 @@ import Stripe from 'stripe';
 const { Miniflare, Response } = createRequire(new URL('../../cms/package.json', import.meta.url))(
   'miniflare',
 );
-const origin = 'https://forms.example.test';
+const production = process.argv[3] === '--production-fixture';
+const origin = production ? 'https://www.petiteadventurefilms.com' : 'https://forms.example.test';
 const email = 'recipient@example.test';
 const secret = 'whsec_fixture';
 const calls = [];
 const statuses = [200, 429, 200];
 const config = JSON.parse(
-  readFileSync(new URL('../wrangler.forms.jsonc', import.meta.url), 'utf8'),
+  readFileSync(
+    new URL(
+      production ? '../wrangler.forms.production.jsonc' : '../wrangler.forms.jsonc',
+      import.meta.url,
+    ),
+    'utf8',
+  ),
 );
+if (production) {
+  assert.equal(config.vars.SITE_ORIGIN, origin);
+  assert.equal(config.workers_dev, false);
+  assert.equal(config.preview_urls, false);
+  assert.equal(config.d1_databases[0].database_name, 'paf-forms-production-db');
+  assert.equal(config.d1_databases[0].binding, 'DELIVERY_DB');
+  assert(!config.vars.TEST_WEBHOOK_ORIGIN && !config.vars.TEST_RECIPIENT);
+}
 const mf = new Miniflare({
   modules: true,
   script: readFileSync(process.argv[2], 'utf8'),
@@ -23,9 +38,9 @@ const mf = new Miniflare({
   bindings: {
     SITE_ORIGIN: origin,
     MAIL_FROM: 'sender@example.test',
-    TEST_RECIPIENT: email,
+    ...(production ? {} : { TEST_RECIPIENT: email }),
     TURNSTILE_SECRET: 'fixture',
-    STRIPE_SECRET_KEY: 'sk_test_fixture',
+    STRIPE_SECRET_KEY: production ? 'sk_live_fixture' : 'sk_test_fixture',
     STRIPE_WEBHOOK_SECRET: secret,
     GOOGLE_CLIENT_ID: 'fixture',
     GOOGLE_CLIENT_SECRET: 'fixture',
@@ -104,11 +119,11 @@ try {
     assert.equal(params.get('cancel_url'), origin + '/pafshop/cancel/#checkout=' + id);
   }
   const payload = JSON.stringify({
-    livemode: false,
+    livemode: production,
     type: 'checkout.session.async_payment_succeeded',
     data: {
       object: {
-        id: 'cs_test_fixture',
+        id: production ? 'cs_live_fixture' : 'cs_test_fixture',
         payment_status: 'paid',
         mode: 'payment',
         payment_method_types: ['customer_balance'],

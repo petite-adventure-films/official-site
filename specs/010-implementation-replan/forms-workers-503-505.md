@@ -4,11 +4,20 @@
 
 移行用GitHub Environmentの変数 MIGRATION_TURNSTILE_SITE_KEY はビルド時に PUBLIC_TURNSTILE_SITE_KEY として渡す。初回は固定ページを含めてビルドし、プライバシーポリシーの付録リンクと両フォームの動作を確認する。既存の静的ファイルを保持したWorker単独の更新では、以前のルーティング設定が残り、通常URLのPOSTが405になる。
 
+## 本番フォームの配備
+
+astro/wrangler.forms.production.jsonc で paf-forms-production と専用D1 paf-forms-production-db を使用する。workers.dev とプレビューは無効にし、配備設定に公開ルートを含めない。本番サイトのWorkerは閲覧専用のため、切替時にフォームの3経路を別途割り当てる。
+
+- 送信元は開発用Gmailの認証と一致する MAIL_FROM を本番WorkerのSecretに登録する。管理者通知と銀行振込通知は info@petiteadventurefilms.com に送る。管理者通知への返信先は問い合わせた人、自動返信への返信先は info@petiteadventurefilms.com とする。
+- TEST_RECIPIENT と TEST_WEBHOOK_ORIGIN は検証専用。本番に設定すると処理を拒否する。Stripeの本番と検証の鍵を共用しない。
+- 本番用Turnstileは www.petiteadventurefilms.com を指定し、公開キーは GitHub Environment の paf-production-publication に PUBLIC_TURNSTILE_SITE_KEY として保存する。PRODUCTION_PUBLICATION の有効化は別操作。
+- 公開前にWorkerのSecrets名、D1の送信履歴テーブル、外部公開先がないこと、既存の通知先URLと購読イベントを照合する。接続試験だけでは本番の実送信や決済の完了としない。
+
 ## 配備前に用意するもの
 
 - astro/wrangler.forms.jsonc は検証サイト専用。paf-forms-test-db を指定済み。本番には別DBを使う。環境別にWorker名、D1の DELIVERY_DB、SITE_ORIGIN（末尾スラッシュなし）、MAIL_FROM、テスト専用 TEST_RECIPIENT を設定。各DBに worker/forms/schema.sql を適用する。CMSのDBと共用しない。
 - 各環境で TURNSTILE_SECRET、STRIPE_SECRET_KEY、STRIPE_WEBHOOK_SECRET、GOOGLE_CLIENT_ID、GOOGLE_CLIENT_SECRET、GOOGLE_REFRESH_TOKEN を Workers Secrets に登録。Google は送信専用 gmail.send 権限を使う。失効時は送信者が再認可し、該当環境のみトークンを入れ替えて確認する。
-- テストは承認された宛先だけを使う。実運用は https://www.petiteadventurefilms.com と info@petiteadventurefilms.com の組合せ。テストと本番でキー・Webhook・DBを分離。ブラウザには公開用 PUBLIC_TURNSTILE_SITE_KEY のみをビルド時に渡す。Invisible設定とプライバシー表示を確認。未設定ビルドは従来のBotID経路に残る。
+- テストは承認された宛先だけを使う。実運用の SITE_ORIGIN は https://www.petiteadventurefilms.com 。テストと本番でキー・Webhook・DBを分離。ブラウザには公開用 PUBLIC_TURNSTILE_SITE_KEY のみをビルド時に渡す。Invisible設定とプライバシー表示を確認。未設定ビルドは従来のBotID経路に残る。
 - 本番切替時は同一オリジンの /api/contact、/api/stripe/checkout、/stripe/notify_payment_succeeded.php をこのWorkerへ割り当て、静的サイトに吸収されないことを確認。最後の経路は既存Stripe通知URLを保持。Stripeからの到達にブラウザ認証を要求しない。共有用サイト全体のAccessは解除しない。
 
 ## 確認と復旧
@@ -28,4 +37,12 @@ astro と cms の依存を導入後、astro から以下を実行する。ロー
 out=$(mktemp -d)
 pnpm exec wrangler deploy --dry-run -c wrangler.forms.jsonc --outdir "$out" &&
   node scripts/check-forms-runtime.mjs "$out/index.js"
+```
+
+本番向けバンドルでも外部通信を模擬して実行できる。テスト用の一時D1のみを使う。
+
+```sh
+out=$(mktemp -d)
+pnpm exec wrangler deploy --dry-run -c wrangler.forms.production.jsonc --outdir "$out" &&
+  node scripts/check-forms-runtime.mjs "$out/index.js" --production-fixture
 ```

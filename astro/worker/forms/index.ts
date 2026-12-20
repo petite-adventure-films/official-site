@@ -58,7 +58,9 @@ async function handle(req: Request, env: Env) {
   const expectedOrigin = hook && !live && env.TEST_WEBHOOK_ORIGIN
     ? env.TEST_WEBHOOK_ORIGIN
     : env.SITE_ORIGIN;
-  if (url.origin !== expectedOrigin || !to || !address(to) || (live && env.MAIL_FROM !== info))
+  // Production sends from the configured mailbox. Replies and notifications go to info.
+  if (live && (env.TEST_RECIPIENT || env.TEST_WEBHOOK_ORIGIN)) return reply(503);
+  if (url.origin !== expectedOrigin || !to || !address(to) || !address(env.MAIL_FROM))
     return reply(503);
   const cart = url.pathname === '/api/stripe/checkout';
   if (!hook && !cart && url.pathname !== '/api/contact') return reply(404);

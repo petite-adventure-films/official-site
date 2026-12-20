@@ -1,0 +1,20 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "paf-forms-production",
+  "main": "worker/forms/index.ts",
+  "compatibility_date": "2026-07-02",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": false,
+  "preview_urls": false,
+  "account_id": "53b7ac20e59cefa91e5b88831768a248",
+  "vars": {
+    "SITE_ORIGIN": "https://www.petiteadventurefilms.com"
+  },
+  "d1_databases": [
+    {
+      "binding": "DELIVERY_DB",
+      "database_name": "paf-forms-production-db",
+      "database_id": "8fd47e30-df6f-4efc-9f58-16a52f7771e3"
+    }
+  ]
+}
