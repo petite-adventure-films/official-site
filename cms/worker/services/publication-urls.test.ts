@@ -37,7 +37,7 @@ async function publish(slug: string, id?: string) {
 }
 
 test('reserves every known legacy event path and leaves legacy article bodies outside the CMS', async () => {
-  const snapshot = JSON.parse(await readFile(new URL('../../../astro/data/wordpress-export.json', import.meta.url), 'utf8'));
+  const snapshot = JSON.parse(await readFile(new URL('../../../site/data/wordpress-export.json', import.meta.url), 'utf8'));
   const rows = await fixture.db.prepare("SELECT slug FROM event_url_owners WHERE origin = 'legacy'").all<{ slug: string }>();
   expect(rows.results.map((row: { slug: string }) => row.slug).sort()).toEqual(snapshot.content.events.map((event: { id: number }) => String(event.id)).sort());
   const draft = await save('18010');

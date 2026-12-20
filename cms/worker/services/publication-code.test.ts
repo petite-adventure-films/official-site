@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import coordinator from '../staging-builds';
-import site from '../../../astro/worker/migration-site';
+import site from '../../../site/worker/migration-site';
 import type { HostedEnvironment } from './hosted-staging';
 import { sha256 } from './media-files';
 

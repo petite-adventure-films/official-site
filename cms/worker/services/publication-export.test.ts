@@ -6,7 +6,7 @@ import { emptyDraft } from '../../src/features/events/draft';
 import { ContentDraftRepository } from '../repositories/content-drafts';
 import { PublicationService, type Delivery } from './publication';
 import { exportPublishedEvents } from './publication-export';
-import { parseCmsEvents } from '../../../astro/src/lib/cms-events';
+import { parseCmsEvents } from '../../../site/src/lib/cms-events';
 import { handleAuthenticated } from '../app';
 let fixture: Awaited<ReturnType<typeof createWorkerFixture>>;
 let drafts: ContentDraftRepository;

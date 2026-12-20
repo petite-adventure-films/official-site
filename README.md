@@ -7,13 +7,13 @@
 Node.js 24.x と pnpm 10.28.2 を使用します。以下はリポジトリのルートで実行します。
 
 ```sh
-pnpm --dir astro install --frozen-lockfile
+pnpm --dir site install --frozen-lockfile
 pnpm --dir cms install --frozen-lockfile
 ```
 
 | 目的 | 起動コマンド | ブラウザで開く場所 |
 | --- | --- | --- |
-| サイト・SHOPの画面を開発する | `pnpm --dir astro dev` | [Astro](http://localhost:4321/) |
+| サイト・SHOPの画面を開発する | `pnpm --dir site dev` | [Astro](http://localhost:4321/) |
 | 記事を編集する | `pnpm --dir cms dev` | [ブログ](http://127.0.0.1:5174/cms/blog)・[イベント](http://127.0.0.1:5174/cms/events) |
 | CMSで公開した記事を確認する | CMSの起動を継続 | [ローカル公開先](http://127.0.0.1:4327/) |
 
@@ -22,9 +22,9 @@ pnpm --dir cms install --frozen-lockfile
 ### テストとビルド
 
 ```sh
-pnpm --dir astro test
+pnpm --dir site test
 pnpm --dir cms test
-pnpm --dir astro build
+pnpm --dir site build
 pnpm --dir cms build
 ```
 
@@ -42,4 +42,4 @@ pnpm --dir cms build
 
 日本語サイトはAstroで生成し、Cloudflare Workersで配信します。記事の公開にはCMSと本番環境の記事公開ワークフローを使います。PRのマージだけでは記事は公開されません。
 
-旧Nuxtのソースと配備履歴は `legacy/nuxt` と `develop` に残しています。旧配備は停止しています。`html/wp` と `html/stripe` は旧環境の参照用です。英語版と旧サーバーは別途管理します。
+旧Nuxtのソースと配備履歴は `legacy/nuxt` と `develop` に残しています。旧配備は停止しています。旧WordPress・PHP・Docker構成は削除前の [32268744](https://github.com/petite-adventure-films/official-site/tree/32268744f2310f8281794533343b91d5d04f7be4) で参照できます。英語版と旧サーバーは別途管理します。

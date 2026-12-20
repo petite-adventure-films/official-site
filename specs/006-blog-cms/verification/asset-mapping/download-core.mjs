@@ -3,7 +3,7 @@ import {readFile, writeFile, mkdir, rename, statfs} from 'node:fs/promises';
 import {createHash, randomUUID} from 'node:crypto';
 import {join, resolve} from 'node:path';
 import {createRequire} from 'node:module';
-const sharp=createRequire(resolve('astro/package.json'))('sharp');
+const sharp=createRequire(resolve('site/package.json'))('sharp');
 export const sha=data=>createHash('sha256').update(data).digest('hex');
 export async function atomic(path,value){const tmp=path+'.'+randomUUID()+'.tmp';await writeFile(tmp,JSON.stringify(value,null,2)+'\n');await rename(tmp,path);}
 function allowed(url){const u=new URL(url);if(!['www.petiteadventurefilms.com','petiteadventurefilms.com'].includes(u.hostname)||!['http:','https:'].includes(u.protocol)||u.username||u.password||u.port)throw Error('unapproved_source');}

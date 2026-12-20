@@ -89,7 +89,7 @@ test('production site has separate name, no routes and the same bindings as the 
   );
   assert.equal(cfg.name, 'paf-site-production');
   const forms = JSON.parse(
-    await readFile(new URL('../../astro/wrangler.forms.production.jsonc', import.meta.url)),
+    await readFile(new URL('../../site/wrangler.forms.production.jsonc', import.meta.url)),
   );
   assert.equal(forms.name, 'paf-forms-production');
   assert.deepEqual(cfg.services, [{ binding: 'FORMS', service: forms.name }]);

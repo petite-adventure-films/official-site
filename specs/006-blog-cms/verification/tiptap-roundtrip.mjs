@@ -18,7 +18,7 @@ const Ajv = require('ajv/dist/2020').default;
 const ajv = new Ajv({allErrors: false, strict: false});
 ajv.addSchema(JSON.parse(readFileSync('packages/content-schema/schemas/common.schema.json')));
 const validate = ajv.compile(JSON.parse(readFileSync('packages/content-schema/schemas/rich-text.schema.json')));
-const raw = readFileSync('astro/data/wordpress-export.json');
+const raw = readFileSync('site/data/wordpress-export.json');
 const posts = JSON.parse(raw).content.blogs;
 const dom = new JSDOM('');
 const parser = new dom.window.DOMParser();

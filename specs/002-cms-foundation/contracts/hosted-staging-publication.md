@@ -56,7 +56,7 @@ CMSの公開操作から固定候補を生成・配備し、公開状態と履�
 
 1. 配信コードはレビュー後に `version-4` へ統合する。
 2. 検証サイトのBuildsで対象ブランチを `version-4` に設定し、ルートは `/` とする。
-3. ビルドコマンドは `pnpm --dir cms install --frozen-lockfile && pnpm --dir astro install --frozen-lockfile && npm install --prefix /tmp/paf-staging-build-tools --no-audit --no-fund ffmpeg-static@5.3.0 && /tmp/paf-staging-build-tools/node_modules/ffmpeg-static/ffmpeg -version`。ホストにはsudoがなくapt-getの書き込み権限もないため、作業領域に固定バージョンのffmpeg-staticを導入する。
+3. ビルドコマンドは `pnpm --dir cms install --frozen-lockfile && pnpm --dir site install --frozen-lockfile && npm install --prefix /tmp/paf-staging-build-tools --no-audit --no-fund ffmpeg-static@5.3.0 && /tmp/paf-staging-build-tools/node_modules/ffmpeg-static/ffmpeg -version`。ホストにはsudoがなくapt-getの書き込み権限もないため、作業領域に固定バージョンのffmpeg-staticを導入する。
 4. デプロイコマンドは `PATH="/tmp/paf-staging-build-tools/node_modules/ffmpeg-static:$PATH" node cms/scripts/run-hosted-staging.mjs` とする。デフォルトの `npx wrangler deploy` は使わない。
 5. ビルド変数 `NODE_VERSION=24`、`PNPM_VERSION=10.28.2`、`SKIP_DEPENDENCY_INSTALL=1` を設定する。ビルドシークレットに `STAGING_BUILD_SECRET`、`STAGING_SITE_ACCESS_ID`、`STAGING_SITE_ACCESS_SECRET` を設定する。値の正本はGit管理対象外の `cms/.env.staging-publication`。チャットや文書へ値を貼らない。
 6. ビルド用APIトークンはPAFの検証配備用のものを用いる。本番用資格情報を持ち込まない。Workers Buildsのトークン注入と検証Workerへの配備権限を初回実行で確認する。

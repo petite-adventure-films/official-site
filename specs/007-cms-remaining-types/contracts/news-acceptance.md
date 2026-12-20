@@ -14,7 +14,7 @@
 
 ## データ対応と通常・欠損例
 
-母集団は `astro/data/wordpress-export.json` の2026-08-10取得分。245件のidは一意で、title/content/published/updatedは全件存在・非空。publishedとupdatedが異なる記事は12件。最新WordPress全件を再取得した結果ではない。
+母集団は `site/data/wordpress-export.json` の2026-08-10取得分。245件のidは一意で、title/content/published/updatedは全件存在・非空。publishedとupdatedが異なる記事は12件。最新WordPress全件を再取得した結果ではない。
 
 | 入力 | 編集・公開時の扱い | 欠損/未対応時 |
 | --- | --- | --- |
