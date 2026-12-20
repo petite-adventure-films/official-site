@@ -41,7 +41,7 @@ const forms = {
     MAIL_FROM: 'sender@example.test',
     ...(production ? {} : { TEST_RECIPIENT: email }),
     TURNSTILE_SECRET: 'fixture',
-    STRIPE_SECRET_KEY: production ? 'sk_live_fixture' : 'sk_test_fixture',
+    STRIPE_SECRET_KEY: production ? 'rk_live_fixture' : 'sk_test_fixture',
     STRIPE_WEBHOOK_SECRET: secret,
     GOOGLE_CLIENT_ID: 'fixture',
     GOOGLE_CLIENT_SECRET: 'fixture',

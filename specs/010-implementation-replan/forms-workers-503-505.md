@@ -9,7 +9,7 @@
 astro/wrangler.forms.production.jsonc で paf-forms-production と専用D1 paf-forms-production-db を使用する。workers.dev とプレビューは無効にし、配備設定に公開ルートを含めない。本番サイトのWorkerから FORMS で同Workerに接続する。www の /api/contact、/api/stripe/checkout、/stripe/notify_payment_succeeded.php へのPOSTだけを転送する。Webhookは署名と未加工の本文を渡す。接続できない場合は503を返す。
 
 - 送信元は開発用Gmailの認証と一致する MAIL_FROM を本番WorkerのSecretに登録する。管理者通知と銀行振込通知は info@petiteadventurefilms.com に送る。管理者通知への返信先は問い合わせた人、自動返信への返信先は info@petiteadventurefilms.com とする。
-- TEST_RECIPIENT と TEST_WEBHOOK_ORIGIN は検証専用。本番に設定すると処理を拒否する。Stripeの本番と検証の鍵を共用しない。
+- TEST_RECIPIENT と TEST_WEBHOOK_ORIGIN は検証専用。本番に設定すると処理を拒否する。Stripeの本番と検証の鍵を共用しない。本番の STRIPE_SECRET_KEY には Customers と Checkout Sessions の書き込みを選択した制限付きキー（rk_live_）を使う。既存のWebhook署名は STRIPE_WEBHOOK_SECRET に分けて登録する。
 - 本番用Turnstileは www.petiteadventurefilms.com を指定し、公開キーは GitHub Environment の paf-production-publication に PUBLIC_TURNSTILE_SITE_KEY として保存する。PRODUCTION_PUBLICATION の有効化は別操作。
 - 公開前にWorkerのSecrets名、D1の送信履歴テーブル、外部公開先がないこと、既存の通知先URLと購読イベントを照合する。接続試験だけでは本番の実送信や決済の完了としない。
 
