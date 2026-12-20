@@ -110,7 +110,7 @@ it('rejects unapproved recipients, header injection and missing or wrong challen
   expect(messages).toHaveLength(0);
 });
 const paid = 'checkout.session.async_payment_succeeded';
-async function hook(type = paid, status = 'paid', secret = key, live = false) {
+async function hook(type = paid, status = 'paid', secret = key, live = false, origin = site) {
   const payload = JSON.stringify({
     id: crypto.randomUUID(),
     type,
@@ -129,7 +129,7 @@ async function hook(type = paid, status = 'paid', secret = key, live = false) {
     secret,
   });
   return forms.fetch(
-    new Request(site + '/stripe/notify_payment_succeeded.php', {
+    new Request(origin + '/stripe/notify_payment_succeeded.php', {
       method: 'POST',
       body: payload,
       headers: { 'Stripe-Signature': signature },
@@ -192,4 +192,20 @@ it('uses the visitor for admin replies and the site mailbox for auto replies', a
   expect(res.status).toBe(200);
   expect(messages[0]).toContain('To: ' + env.MAIL_FROM + '\r\nReply-To: ' + email);
   expect(messages[1]).toContain('To: ' + email + '\r\nReply-To: ' + env.MAIL_FROM);
+});
+
+it('accepts only signed Stripe callbacks on the separate test origin', async () => {
+  const endpoint = 'https://forms.example.com';
+  env.TEST_WEBHOOK_ORIGIN = endpoint;
+  expect((await hook()).status).toBe(503);
+  for (const path of ['/api/contact', '/api/stripe/checkout']) {
+    const req = new Request(endpoint + path, { method: 'POST', headers: { Origin: site } });
+    expect((await forms.fetch(req, env)).status).toBe(503);
+  }
+  expect((await hook(paid, 'paid', 'wrong', false, endpoint)).status).toBe(400);
+  expect((await hook(paid, 'paid', key, true, endpoint)).status).toBe(400);
+  expect(messages).toHaveLength(0);
+  expect((await hook(paid, 'paid', key, false, endpoint)).status).toBe(200);
+  expect((await hook(paid, 'paid', key, false, endpoint)).status).toBe(200);
+  expect(messages).toHaveLength(1);
 });

@@ -8,6 +8,7 @@ import { publicationMediaIndexPath } from '../../packages/content-schema/publica
 import { sha256 } from '../../cms/worker/services/media-files';
 import { registeredMigrationMedia } from '../../cms/worker/registered-migration-media';
 type Environment = LegacyMediaEnvironment & {
+  FORMS?: { fetch(request: Request): Promise<Response> };
   ASSETS: { fetch(request: Request): Promise<Response> };
   MEDIA: { get(key: string): Promise<{ size: number; arrayBuffer(): Promise<ArrayBuffer> } | null> };
 };
@@ -58,6 +59,20 @@ async function publishedCmsMedia(request: Request, env: Environment, id: string,
 export default {
   async fetch(request: Request, env: Environment): Promise<Response> {
     const path = new URL(request.url).pathname;
+    if (path === '/api/contact' || path === '/api/stripe/checkout') {
+      if (request.method !== 'POST') return new Response(null, { status: 405, headers: { Allow: 'POST' } });
+      if (!env.FORMS) return unavailable();
+      // Access protects this host. Do not pass its cookies or identity to the forms service.
+      const headers = new Headers();
+      for (const name of ['content-type', 'origin', 'x-submission-id', 'x-turnstile-token']) {
+        const value = request.headers.get(name);
+        if (value !== null) headers.set(name, value);
+      }
+      try {
+        return await env.FORMS.fetch(new Request(request, { headers, redirect: 'manual' }));
+      } catch { return unavailable(); }
+    }
+    if (path.startsWith('/api/') || path.startsWith('/stripe/')) return missing();
     if (path === publicationMediaIndexPath) return missing();
     if (path.startsWith('/wp/wp-content/uploads/'))
       return legacyMediaRedirect(request, env);

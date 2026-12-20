@@ -43,3 +43,13 @@ import H3 from './H3.astro';
   Petite Adventure Filmsは、Petite Adventure
   Filmsが保有する個人情報に関して適用される日本の法令、その他規範を遵守するとともに、本ポリシーの内容を適宜見直し、その改善に努めます。
 </p>
+{
+  import.meta.env.PUBLIC_TURNSTILE_SITE_KEY && (
+    <p class="mt-2">
+      お問い合わせと購入手続きの不正利用防止にCloudflare Turnstileを使用しています。詳しくは<a
+        href="https://developers.cloudflare.com/turnstile/reference/turnstile-privacy-addendum/"
+        class="underline"
+      >CloudflareのTurnstileプライバシー付録</a>をご覧ください。
+    </p>
+  )
+}
