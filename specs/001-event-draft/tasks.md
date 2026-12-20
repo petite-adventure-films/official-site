@@ -33,7 +33,7 @@
 - [ ] T011 [P] [US1] 空欄・途中入力・不正日付・終了日逆転の往復、形式違反・容量超過の拒否を `packages/content-schema/tests/event-draft.test.ts` に定義する。公開用event/v1を緩めない。
 - [ ] T012 [P] [US1] 作成・取得・更新・検索・20件のページ送り・同時更新・再送を `cms/worker/content.test.ts` に定義する。タグ名のみの一致は検索結果に含めない。
 - [x] T013 [US1] 全入力項目と複数日設定、任意・複数の映画タグ／イベントタグを `packages/content-schema/schemas/content/event-draft.schema.json` と `cms/src/features/events/draft.ts` に実装する。不正日付を入力文字列のまま保存し、非表示値も保持する。
-- [x] T014 [US1] 種別登録、作成・取得・条件付き更新・一覧検索APIを `cms/worker/routes/contents.ts` と `cms/worker/repositories/content-drafts.ts` に実装する。作成日時降順・1ページ20件、保存で公開処理を呼ばず、失敗時は直前の保存内容を保持する。
+- [x] T014 [US1] 種別登録、作成・取得・条件付き更新・一覧検索APIを `cms/worker/routes/contents.ts` と `cms/worker/repositories/content-drafts.ts` に実装する。公開日時降順・1ページ20件、保存で公開処理を呼ばず、失敗時は直前の保存内容を保持する。
 - [x] T015 [US1] タグ取得経路と参照検証を `cms/worker/routes/tags.ts` と `cms/src/lib/api-client.ts` に実装する。参照不明タグを黙って落とさない。
 - [x] T016 [US1] 入力フォーム・新規／編集ルートを `cms/src/features/events/components/EventForm.tsx` と `cms/src/app/routes.tsx` に接続する。空画面を開くだけでは下書きを作らず、新規時の開催形式はオフラインを選択する。
 - [x] T017 [US1] 検索・一覧・ページ送りを `cms/src/features/content/components/ContentList.tsx` に実装する。Enterで検索、IME確定では検索しない、空欄Enterで解除、適用時は先頭ページ。タイトル・映画タグ・イベントタグ・公開状態の見出しと表示列を持ち、タグ絞り込みは設けない。

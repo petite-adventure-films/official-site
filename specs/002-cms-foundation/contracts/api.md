@@ -5,7 +5,7 @@
 | 操作 | 入出力 |
 | --- | --- |
 | GET /api/session | 操作者の表示情報。認証失効は401、未許可は403 |
-| GET /api/contents?type=event&page=1&q=... | 作成日時の新しい順の一覧。id/title/createdAt/updatedAt/status/versionと一覧表示用タグを返す。1ページ20件。応答は {items,page,pageSize:20,count,total}。countは検索結果、totalは全記事数。同一createdAtではid降順。pageは1からの整数 |
+| GET /api/contents?type=event&page=1&q=... | 公開日時の新しい順（未公開・公開停止中は末尾に作成日時降順）の一覧。id/title/createdAt/updatedAt/status/versionと一覧表示用タグを返す。1ページ20件。応答は {items,page,pageSize:20,count,total}。countは検索結果、totalは全記事数。WordPressで公開済みの移行記事は元の公開日（UTC 0時換算）、それ以外は現在の公開版の公開日時を使う。同じ日時なら作成日時、idの順に降順。pageは1からの整数 |
 | GET /api/tags | {filmTags,eventTags}。各要素はid/name/kind |
 | POST /api/contents | operationId + type + payload→ 201 {id,version,payload,updatedAt} |
 | GET /api/contents/:id | 保存済みの下書き → 200 {id,version,payload,updatedAt} |

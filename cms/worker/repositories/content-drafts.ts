@@ -1,3 +1,5 @@
+import { activePublicationReads } from '../services/active-publications';
+import { currentWordpressReads } from '../services/wordpress-current';
 import type { ContentType } from '../../src/features/articles/draft';
 export interface Database {
   prepare(sql: string): Statement;
@@ -45,9 +47,25 @@ export class ContentDraftRepository {
     const params = [type, ...(type !== 'event' ? [keyword, keyword] : fields.map(() => keyword))];
     const count = await this.db.prepare(`SELECT count(*) AS count FROM content_drafts WHERE ${where}`).bind(...params).first<{ count: number }>();
     const total = await this.db.prepare('SELECT count(*) AS count FROM content_drafts WHERE type = ?').bind(type).first<{ count: number }>();
-    const rows = await this.db.prepare(`SELECT id FROM content_drafts WHERE ${where} ORDER BY created_at DESC, id DESC LIMIT 20 OFFSET ?`)
-      .bind(...params, (page - 1) * 20).all<{ id: string }>();
-    const items = await Promise.all(rows.results.map((row) => this.get(row.id)));
+    const db = await currentWordpressReads(await activePublicationReads(this.db));
+    const hasImports = await db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='wordpress_article_imports'").first();
+    // Match importedPublicationDates: WordPress dates have day precision, encoded at midnight UTC.
+    const publishedAt = hasImports
+      ? `COALESCE(strftime('%Y-%m-%dT00:00:00.000Z', replace(json_extract(i.source_row, '$.source.published'), '/', '-')), r.published_at)`
+      : 'r.published_at';
+    const rows = await db.prepare(`
+      WITH matches AS (SELECT id, created_at FROM content_drafts WHERE ${where})
+      SELECT d.id, s.content_id IS NOT NULL AS published
+      FROM matches d
+      LEFT JOIN publication_state s ON s.content_id = d.id
+      LEFT JOIN publication_revisions r ON r.id = s.revision_id
+      ${hasImports ? "LEFT JOIN wordpress_article_imports i ON i.content_id = s.content_id AND i.source_status = 'publish'" : ''}
+      ORDER BY ${publishedAt} DESC, d.created_at DESC, d.id DESC LIMIT 20 OFFSET ?`)
+      .bind(...params, (page - 1) * 20).all<{ id: string; published: number }>();
+    const items = await Promise.all(rows.results.map(async row => {
+      const draft = await this.get(row.id);
+      return draft && { ...draft, published: Boolean(row.published) };
+    }));
     return { items, page, pageSize: 20, count: count!.count, total: total!.count };
   }
 
