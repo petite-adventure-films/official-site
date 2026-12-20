@@ -15,6 +15,10 @@ interface Props {
 }
 const { event } = Astro.props;
 const p = event.payload;
+const indexable =
+  import.meta.env.PROD &&
+  Astro.site?.origin === 'https://www.petiteadventurefilms.com' &&
+  ['production-bundle', 'production-rehearsal'].includes(process.env.PUBLICATION_TARGET ?? '');
 const date = (value: string) => value.replaceAll('-', '/');
 const status = { normal: '', postponed: '1', cancelled: '2' } as const;
 const eventUrl = new URL(`/events/${encodeURIComponent(p.slug)}/`, Astro.site).href;
@@ -24,7 +28,7 @@ const eventUrl = new URL(`/events/${encodeURIComponent(p.slug)}/`, Astro.site).h
   title={`${p.title} - イベント・上映会`}
   heading={p.title}
   ogType="article"
-  noIndex
+  noIndex={!indexable}
   description={[
     p.title,
     eventTextPlain(p.timeDescription),

@@ -110,3 +110,24 @@ test('flags a missing checkout error page and static forms or webhook paths', (t
   assert.ok(errors.includes('API redirect: /api/stripe/checkout'));
   assert.ok(errors.includes('Indirect or missing destination: /bad/'));
 });
+test('checks noindex against sitemap entries independent of traversal order', (t) => {
+  const root = fixture(t);
+  appendFileSync(
+    join(root, 'contact/thanks/index.html'),
+    '<meta name="robots" content="noindex, nofollow">',
+  );
+  appendFileSync(
+    join(root, 'blog/制作日誌/index.html'),
+    '<meta content="NOINDEX,follow" name="robots">',
+  );
+  assert.deepEqual(checkCutover(root).errors, []);
+  appendFileSync(
+    join(root, 'sitemap-0.xml'),
+    '<loc>https://www.petiteadventurefilms.com/blog/' +
+      encodeURIComponent('制作日誌') +
+      '/</loc>',
+  );
+  assert.deepEqual(checkCutover(root).errors, [
+    'Noindex page in sitemap: blog/制作日誌/index.html',
+  ]);
+});

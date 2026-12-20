@@ -51,6 +51,8 @@ export function checkCutover(root) {
     )
       errors.push('API shadowed by static output: ' + path);
   }
+  const listed = new Set();
+  const excluded = new Set();
   let pages = 0;
   for (const file of files) {
     if (!file.endsWith('.html') && !/^sitemap.*\.xml$/.test(file)) continue;
@@ -60,14 +62,32 @@ export function checkCutover(root) {
       const urls = [...source.matchAll(/<loc>(.*?)<\/loc>/g)];
       if (!urls.length || urls.some(([, url]) => !url.startsWith(origin + '/')))
         errors.push('Invalid sitemap origin or empty sitemap: ' + file);
+      for (const [, url] of urls) {
+        try {
+          const path = decodeURIComponent(new URL(url).pathname.slice(1));
+          listed.add(path.endsWith('/') || !path ? path + 'index.html' : path);
+        } catch {
+          errors.push('Invalid sitemap URL: ' + file);
+        }
+      }
       continue;
     }
     pages++;
+    const head = source.split(/<\/head>/i, 1)[0];
+    for (const [tag] of head.matchAll(/<meta\b[^>]*>/gi)) {
+      if (
+        /\sname=["']robots["']/i.test(tag) &&
+        /\scontent=["'][^"']*\bnoindex\b/i.test(tag)
+      )
+        excluded.add(file);
+    }
     if (file === '404.html') continue;
     const canonical = source.match(/<link\b[^>]*\brel="canonical"[^>]*>/i)?.[0];
     if (!canonical?.includes('href="' + origin + '/'))
       errors.push('Check canonical: ' + file);
   }
+  for (const file of excluded)
+    if (listed.has(file)) errors.push('Noindex page in sitemap: ' + file);
   for (const file of ['sitemap-index.xml', 'sitemap-0.xml', '_redirects'])
     if (!files.has(file)) errors.push('Missing file: ' + file);
   const routes = new Map();
