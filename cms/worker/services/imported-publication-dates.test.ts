@@ -54,6 +54,19 @@ async function publish(id: string, version = 1, publicationVersion = 0) {
   return manifest!;
 }
 
+test('CMS search orders active articles by original publication date, then unpublished drafts', async () => {
+  const drafts = new ContentDraftRepository(fixture.db);
+  const newer = await imported('news', 'publish', '2020/01/01');
+  const older = await imported('news', 'publish', '2019/12/31');
+  const unpublished = await imported('news', 'publish', '2021/01/01');
+  await publish(newer.id);
+  await publish(older.id);
+  const result = await drafts.list(1, 'Synthetic', 'news');
+  expect(result.items.map(item => [item?.id, item?.published])).toEqual([
+    [newer.id, true], [older.id, true], [unpublished.id, false],
+  ]);
+});
+
 test('all five types keep original dates in candidates and current snapshots through republication', async () => {
   const drafts = new ContentDraftRepository(fixture.db);
   let lastManifest: Awaited<ReturnType<typeof buildPublicationManifest>>;
