@@ -14,7 +14,7 @@ import {
 
 const env = {
   GITHUB_REPOSITORY: 'petite-adventure-films/official-site',
-  GITHUB_REF: 'refs/heads/version-4',
+  GITHUB_REF: 'refs/heads/main',
   GITHUB_ACTIONS: 'true',
   GITHUB_EVENT_NAME: 'workflow_dispatch',
   PRODUCTION_PUBLICATION: 'enabled',
@@ -41,7 +41,7 @@ test('production dispatch requires all gates before acquiring or sending any cre
   let calls = 0;
   for (const patch of [
     ...Object.keys(env).map((k) => ({ [k]: undefined })),
-    { GITHUB_REF: 'refs/heads/main' },
+    { GITHUB_REF: 'refs/heads/version-4' },
     { GITHUB_EVENT_NAME: 'push' },
     { PUBLICATION_TARGET: 'migration' },
     { WRANGLER_CI_OVERRIDE_NAME: 'another' },
@@ -88,6 +88,11 @@ test('production site has separate name, no routes and the same bindings as the 
     ),
   );
   assert.equal(cfg.name, 'paf-site-production');
+  const forms = JSON.parse(
+    await readFile(new URL('../../site/wrangler.forms.production.jsonc', import.meta.url)),
+  );
+  assert.equal(forms.name, 'paf-forms-production');
+  assert.deepEqual(cfg.services, [{ binding: 'FORMS', service: forms.name }]);
   assert.equal(coordinator.services[0].service, cfg.name);
   assert.equal(coordinator.vars.PRODUCTION_PUBLICATION, 'disabled');
   for (const c of [cfg, coordinator]) {

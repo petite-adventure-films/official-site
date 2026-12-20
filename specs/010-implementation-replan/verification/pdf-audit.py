@@ -8,7 +8,7 @@ from pathlib import Path
 import subprocess
 import sys
 
-roots = [Path('astro/public/assets/documents/takahatadai73'), *map(Path, sys.argv[1:])]
+roots = [Path('site/public/assets/documents/takahatadai73'), *map(Path, sys.argv[1:])]
 for path in sorted({p for root in roots for p in root.glob('*.pdf')}):
     info = subprocess.run(['pdfinfo', str(path)], capture_output=True, text=True, check=True).stdout
     fields = dict(line.split(':', 1) for line in info.splitlines() if ':' in line)

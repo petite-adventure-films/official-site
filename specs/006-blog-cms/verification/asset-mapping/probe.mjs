@@ -4,7 +4,7 @@ import {createRequire} from 'node:module';
 import {resolve,dirname} from 'node:path';
 import {fileURLToPath} from 'node:url';
 const root=dirname(fileURLToPath(import.meta.url));const report=JSON.parse(await readFile(resolve(root,'inventory-result.json')));
-const require=createRequire(resolve('astro/package.json'));const sharp=require('sharp');
+const require=createRequire(resolve('site/package.json'));const sharp=require('sharp');
 const permitted=new Set(['www.petiteadventurefilms.com','petiteadventurefilms.com']);
 const cache='/tmp/paf-verified-media';await mkdir(cache,{recursive:true});
 async function request(url,method){let current=url;for(let i=0;i<5;i++){const u=new URL(current);if(!permitted.has(u.hostname)||!['http:','https:'].includes(u.protocol)||u.username||u.password||u.port)throw Error('unapproved source');const r=await fetch(current,{method,redirect:'manual',signal:AbortSignal.timeout(20000),headers:{'User-Agent':'PAF-Blog-Migration-Probe/1.0'}});if([301,302,303,307,308].includes(r.status)){current=new URL(r.headers.get('location'),current).href;await r.body?.cancel();continue;}return {response:r,finalURL:current};}throw Error('redirect limit');}

@@ -33,12 +33,12 @@ test('representative media survive browser registration, retry, reload and isola
     {
       name: 'photo.jpg',
       mimeType: 'image/jpeg',
-      buffer: await readFile('../astro/src/assets/images/films/goodbye_ur_thumbnail.jpg'),
+      buffer: await readFile('../site/src/assets/images/films/goodbye_ur_thumbnail.jpg'),
     },
     {
       name: 'guide.pdf',
       mimeType: 'application/pdf',
-      buffer: await readFile('../astro/public/assets/documents/takahatadai73/statement_1.pdf'),
+      buffer: await readFile('../site/public/assets/documents/takahatadai73/statement_1.pdf'),
     },
   ];
   const hashes: string[] = [];

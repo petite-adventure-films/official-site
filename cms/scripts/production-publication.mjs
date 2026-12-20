@@ -35,7 +35,7 @@ const cleanEnv = () => ({
 export function gate(e) {
   if (
     e.GITHUB_REPOSITORY !== 'petite-adventure-films/official-site' ||
-    e.GITHUB_REF !== 'refs/heads/version-4' ||
+    e.GITHUB_REF !== 'refs/heads/main' ||
     e.GITHUB_EVENT_NAME !== 'workflow_dispatch' ||
     e.GITHUB_ACTIONS !== 'true' ||
     e.PRODUCTION_PUBLICATION !== 'enabled' ||
@@ -141,6 +141,7 @@ export function siteConfig(output) {
       run_worker_first: true,
       not_found_handling: '404-page',
     },
+    services: [{ binding: 'FORMS', service: 'paf-forms-production' }],
     d1_databases: [
       {
         binding: 'DB',

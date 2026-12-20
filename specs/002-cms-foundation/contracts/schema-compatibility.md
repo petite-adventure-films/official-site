@@ -15,4 +15,4 @@
 
 ## 公開出力の検証
 
-公開サイトが使うJSON Schemaは `packages/content-schema/schemas/cms-events.schema.json`、対応する型は `types/cms-events.ts`。既存サンプルは `astro/fixtures/cms-events.json`。URLの衝突、タグ参照、実在する日付は既存の公開サイト側の検証で確認する。
+公開サイトが使うJSON Schemaは `packages/content-schema/schemas/cms-events.schema.json`、対応する型は `types/cms-events.ts`。既存サンプルは `site/fixtures/cms-events.json`。URLの衝突、タグ参照、実在する日付は既存の公開サイト側の検証で確認する。

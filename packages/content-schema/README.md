@@ -30,7 +30,7 @@
 ## 検証
 
 ```sh
-cd astro
+cd site
 pnpm test -- content-schema.test.ts
 ```
 

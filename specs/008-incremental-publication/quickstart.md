@@ -4,7 +4,7 @@
 
 ## 今回実行できるローカル試験
 
-Node 24と既存Astro依存を用意し、リポジトリ直下で実行する。入力は`astro/fixtures/cms-events.json`の2026年末の検証例。年が変わった後はイベントの一覧/アーカイブ所属も変わるため、fixtureの日付と対象ルートを見直し、過去の成功件数を流用しない。
+Node 24と既存Astro依存を用意し、リポジトリ直下で実行する。入力は`site/fixtures/cms-events.json`の2026年末の検証例。年が変わった後はイベントの一覧/アーカイブ所属も変わるため、fixtureの日付と対象ルートを見直し、過去の成功件数を流用しない。
 
 ```sh
 node specs/008-incremental-publication/verification/check-selected-render.mjs

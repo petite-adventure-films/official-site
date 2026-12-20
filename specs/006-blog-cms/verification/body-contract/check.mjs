@@ -8,7 +8,7 @@ import {convert,restore,normalized,publicationIssues,publicProjection,validateRe
 const root=dirname(fileURLToPath(import.meta.url));const require=createRequire(resolve(process.env.TIPTAP_AUDIT_DEPS??'/tmp/paf-tiptap-audit','package.json'));const Ajv=require('ajv/dist/2020');const ajv=new Ajv({strict:true,strictTuples:false,allErrors:true});
 const schema=JSON.parse(readFileSync(resolve(root,'../../contracts/rich-text-v2.candidate.schema.json')));const pubSchema=JSON.parse(readFileSync(resolve(root,'../../contracts/rich-text-public-v2.candidate.schema.json')));
 const valid=ajv.compile(schema),publicValid=ajv.compile(pubSchema);
-const sourceBytes=readFileSync('astro/data/wordpress-export.json');const sourceHash=createHash('sha256').update(sourceBytes).digest('hex');
+const sourceBytes=readFileSync('site/data/wordpress-export.json');const sourceHash=createHash('sha256').update(sourceBytes).digest('hex');
 const exported=JSON.parse(readFileSync('/tmp/paf-body-contract-documents.json'));assert.equal(exported.sourceHash,sourceHash,'export snapshot mismatch');const posts=exported.documents;assert.equal(posts.length,310);
 const records=[];const bytes=x=>Buffer.byteLength(JSON.stringify(x));
 for(const p of posts){

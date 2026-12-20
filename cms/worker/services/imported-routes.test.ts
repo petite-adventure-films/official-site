@@ -14,9 +14,9 @@ import { ContentDraftRepository } from '../repositories/content-drafts';
 import { PublicationService, type Delivery } from './publication';
 import { buildPublicationManifest } from './publication-manifest';
 import { linkImportedRoute, publishedImportedRoutes, registerImportedRoutes } from './imported-routes';
-import snapshot from '../../../astro/data/wordpress-export.json';
+import snapshot from '../../../site/data/wordpress-export.json';
 import { exportPublishedEvents } from './publication-export';
-import { parseCmsEvents } from '../../../astro/src/lib/cms-events';
+import { parseCmsEvents } from '../../../site/src/lib/cms-events';
 import { publication } from '../routes/publication';
 
 let fixture: Awaited<ReturnType<typeof createWorkerFixture>>;

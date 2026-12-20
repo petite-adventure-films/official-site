@@ -20,7 +20,7 @@ export function publicationTrigger(env: TriggerEnvironment): Request | null {
       method: 'POST', redirect: 'manual', signal: AbortSignal.timeout(15_000),
       headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json',
         'Content-Type': 'application/json', 'X-GitHub-Api-Version': '2022-11-28', 'User-Agent': `paf-${workflow}` },
-      body: JSON.stringify({ ref: 'version-4' }),
+      body: JSON.stringify({ ref: 'main' }),
     });
   }
   const hook = env.STAGING_DEPLOY_HOOK;

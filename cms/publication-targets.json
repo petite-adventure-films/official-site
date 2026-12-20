@@ -4,7 +4,7 @@
     "siteOrigin": "https://paf-site-staging.petiteadventurefilms2.workers.dev",
     "coordinatorOrigin": "https://paf-publication-staging.petiteadventurefilms2.workers.dev",
     "siteWorker": "paf-site-staging",
-    "siteConfig": "../astro/wrangler.staging.jsonc",
+    "siteConfig": "../site/wrangler.staging.jsonc",
     "outputDirectory": ".wrangler/deploy/staging-site"
   },
   "migration": {
@@ -12,7 +12,7 @@
     "siteOrigin": "https://paf-site-migration.petiteadventurefilms2.workers.dev",
     "coordinatorOrigin": "https://paf-publication-migration.petiteadventurefilms2.workers.dev",
     "siteWorker": "paf-site-migration",
-    "siteConfig": "../astro/wrangler.migration.jsonc",
+    "siteConfig": "../site/wrangler.migration.jsonc",
     "outputDirectory": ".wrangler/deploy/migration-site"
   }
 }

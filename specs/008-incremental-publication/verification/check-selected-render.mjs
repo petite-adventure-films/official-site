@@ -15,7 +15,7 @@ import { tmpdir } from 'node:os';
 import { join, relative } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 const root = fileURLToPath(new URL('../../../', import.meta.url));
-const astro = join(root, 'astro');
+const astro = join(root, 'site');
 const scratch = await mkdtemp(join(tmpdir(), 'paf-413-render-'));
 const config = join(scratch, 'probe.config.mjs');
 const input = join(scratch, 'events.json');

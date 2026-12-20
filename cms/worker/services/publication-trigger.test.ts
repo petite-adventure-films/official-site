@@ -7,7 +7,7 @@ test('migration dispatch is fixed to the repository, workflow and integration br
   expect(request.method).toBe('POST');
   expect(request.redirect).toBe('manual');
   expect(request.headers.get('Authorization')).toBe('Bearer dedicated');
-  expect(await request.json()).toEqual({ ref: 'version-4' });
+  expect(await request.json()).toEqual({ ref: 'main' });
 });
 test('missing migration credential cannot fall back to the staging hook', () => {
   expect(publicationTrigger({ PUBLICATION_TARGET: 'migration', STAGING_DEPLOY_HOOK: 'https://api.cloudflare.com/client/v4/workers/builds/deploy_hooks/staging' })).toBeNull();

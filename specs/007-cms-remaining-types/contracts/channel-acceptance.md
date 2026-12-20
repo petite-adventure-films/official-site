@@ -14,7 +14,7 @@
 
 ## データ対応（2026-08-10取得の21件）
 
-母集団は `astro/data/wordpress-export.json` のchannels。サンプルは `packages/content-schema/samples/content/video.json`（17837）。v1と現行draftは異なる形式であり、直接互換とは扱わない。
+母集団は `site/data/wordpress-export.json` のchannels。サンプルは `packages/content-schema/samples/content/video.json`（17837）。v1と現行draftは異なる形式であり、直接互換とは扱わない。
 
 | 旧項目 / v1 | 現行編集 | 対応・欠損 |
 | --- | --- | --- |
