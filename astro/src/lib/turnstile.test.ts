@@ -4,6 +4,11 @@ afterEach(() => {
   vi.unstubAllEnvs();
   vi.unstubAllGlobals();
 });
+it.each(['contact', 'checkout'] as const)('blocks %s without a site key', async (action) => {
+  vi.stubEnv('PUBLIC_TURNSTILE_SITE_KEY', '');
+  await expect(challenge(action)).rejects.toThrow('Turnstile site key unavailable');
+  expect(document.querySelector('script[src*="challenges.cloudflare.com"]')).toBeNull();
+});
 it('requests a fresh token for every submission and removes each widget', async () => {
   vi.stubEnv('PUBLIC_TURNSTILE_SITE_KEY', 'test-key');
   const remove = vi.fn();

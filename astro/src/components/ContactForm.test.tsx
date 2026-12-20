@@ -4,6 +4,10 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import ContactForm, { validateContactForm } from './ContactForm';
 
+vi.mock('@/lib/turnstile', () => ({
+  challenge: () => Promise.resolve({ 'X-Turnstile-Token': 'fixture' }),
+}));
+
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();

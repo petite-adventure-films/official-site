@@ -1,14 +1,6 @@
 import { expect, test } from '@playwright/test';
 
 test('contact failure keeps values and allows an edited retry', async ({ page }, info) => {
-  // The static CI preview has no hosted BotID challenge endpoint. Stub only
-  // its client challenge; contact responses below remain controlled by the test.
-  await page.route('**/149e9513-01fa-4fb0-aad4-566afd725d1b/**/c.js*', (route) =>
-    route.fulfill({
-      contentType: 'application/javascript',
-      body: 'window.V_C.push({b: 1, d: 0});',
-    }),
-  );
   const requests: unknown[] = [];
   const ids: string[] = [];
   await page.route('https://challenges.cloudflare.com/turnstile/**', (route) =>
@@ -18,6 +10,7 @@ test('contact failure keeps values and allows an edited retry', async ({ page },
     }),
   );
   await page.route('**/api/contact', async (route) => {
+    expect(route.request().headers()['x-turnstile-token']).toBe('fixture');
     ids.push(route.request().headers()['x-submission-id']);
     requests.push(route.request().postDataJSON());
     if (requests.length === 2)
@@ -126,12 +119,6 @@ test('stored retired support price cannot proceed to checkout', async ({ page },
 });
 
 test('only a matching checkout return clears the basket, once', async ({ page }) => {
-  await page.route('**/149e9513-01fa-4fb0-aad4-566afd725d1b/**/c.js*', (route) =>
-    route.fulfill({
-      contentType: 'application/javascript',
-      body: 'window.V_C.push({b: 1, d: 0});',
-    }),
-  );
   await page.route('https://challenges.cloudflare.com/turnstile/**', (route) =>
     route.fulfill({
       contentType: 'application/javascript',
@@ -140,14 +127,23 @@ test('only a matching checkout return clears the basket, once', async ({ page })
   );
   let cancel = true;
   await page.route('**/api/stripe/checkout', async (route) => {
-    const { requestId } = route.request().postDataJSON();
+    expect(route.request().headers()['x-turnstile-token']).toBe('fixture');
+    const body: unknown = route.request().postDataJSON();
+    if (
+      !body ||
+      typeof body !== 'object' ||
+      !('requestId' in body) ||
+      typeof body.requestId !== 'string'
+    )
+      throw new Error('Missing checkout request ID');
+    const { requestId } = body;
     await route.fulfill({
       json: { url: `/pafshop/${cancel ? 'cancel' : 'thanks'}/#checkout=${requestId}` },
     });
   });
   await page.goto('/pafshop/cart/');
   const fillCart = () =>
-    page.evaluate(() =>
+    page.evaluate(() => {
       sessionStorage.setItem(
         'basket',
         JSON.stringify([
@@ -160,8 +156,8 @@ test('only a matching checkout return clears the basket, once', async ({ page })
             unit: 1,
           },
         ]),
-      ),
-    );
+      );
+    });
   const basket = () => page.evaluate(() => sessionStorage.getItem('basket'));
   await fillCart();
   await page.goto('/pafshop/thanks/');
