@@ -7,19 +7,5 @@ import ContactForm from '@components/ContactForm';
   title="お問い合わせ"
   description="プチ・アドベンチャー・フィルムズへのお問い合わせフォームです。"
 >
-  <script>
-    import { initBotId } from 'botid/client/core';
-
-    if (!import.meta.env.PUBLIC_TURNSTILE_SITE_KEY)
-      initBotId({
-        protect: [
-          {
-            path: '/api/contact',
-            method: 'POST',
-            advancedOptions: { checkLevel: 'basic' },
-          },
-        ],
-      });
-  </script>
   <ContactForm client:load />
 </PostLayout>

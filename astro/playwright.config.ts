@@ -24,6 +24,6 @@ export default defineConfig({
     url: 'http://127.0.0.1:4325/events/',
     reuseExistingServer: false,
     timeout: 120_000,
-    env: { TZ: 'Asia/Tokyo' },
+    env: { TZ: 'Asia/Tokyo', PUBLIC_TURNSTILE_SITE_KEY: 'fixture' },
   },
 });

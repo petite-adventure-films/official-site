@@ -28,10 +28,9 @@ function loadWidget() {
   }
   return loading;
 }
-// Use an invisible widget. The existing Vercel deployment keeps its own BotID protection.
 export async function challenge(action: 'contact' | 'checkout'): Promise<Record<string, string>> {
   const key: unknown = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
-  if (typeof key !== 'string' || !key) return {};
+  if (typeof key !== 'string' || !key.trim()) throw new Error('Turnstile site key unavailable');
   const widget = await loadWidget();
   const element = document.createElement('div');
   document.body.append(element);
