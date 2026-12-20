@@ -34,6 +34,7 @@ test('幅320pxで文字を拡大しても映画の情報がはみ出さない', 
   await page.addStyleTag({ content: 'html { font-size: 200% !important }' });
   const cards = page.locator('a.film-card');
   await expect(cards).toHaveCount(FILMS.length);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
   expect(
     await cards.evaluateAll((nodes) =>
       nodes.every(

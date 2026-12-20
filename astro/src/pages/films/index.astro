@@ -55,7 +55,7 @@ const movieList = {
   description="ドキュメンタリー監督、早川由美子がこれまでに制作した映画の、あらすじや予告編が掲載されています。"
 >
   <JsonLd data={movieList} />
-  <ul class="gap-paf-16 grid">
+  <ul class="film-list gap-paf-16 grid">
     {
       filmCards.map((card) => (
         <li class="min-w-0">
@@ -65,3 +65,10 @@ const movieList = {
     }
   </ul>
 </PostLayout>
+
+<style>
+  /* 文字拡大時に共通の最小幅（20rem）が画面幅を超えるのを防ぐ。 */
+  :global(.wrapper):has(.film-list) {
+    min-width: 0;
+  }
+</style>
