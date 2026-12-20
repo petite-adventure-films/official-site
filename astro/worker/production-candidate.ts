@@ -3,6 +3,7 @@ import { legacyMediaRedirect } from '../../cms/worker/legacy-media-redirect';
 import wordpressMedia from '../../cms/worker/migration-media';
 
 type Bindings = Parameters<typeof wordpressMedia.fetch>[1] & {
+  FORMS?: { fetch(req: Request): Promise<Response> };
   ASSETS: { fetch(req: Request): Promise<Response> };
 };
 const reject = (status: number) =>
@@ -17,8 +18,28 @@ export function productionCandidate(
     async fetch(request: Request, env: Bindings): Promise<Response> {
       const url = new URL(request.url);
       if (url.origin !== 'https://www.petiteadventurefilms.com') return reject(403);
-      if (!['GET', 'HEAD'].includes(request.method)) return reject(405);
       const path = url.pathname;
+      if (request.method === 'POST') {
+        const webhook = path === '/stripe/notify_payment_succeeded.php';
+        if (!webhook && path !== '/api/contact' && path !== '/api/stripe/checkout')
+          return reject(405);
+        if (!env.FORMS) return reject(503);
+        // Keep the signed body intact. Never forward cookies or caller credentials.
+        const headers = new Headers();
+        const allowed = webhook
+          ? ['content-type', 'stripe-signature']
+          : ['content-type', 'origin', 'x-submission-id', 'x-turnstile-token'];
+        for (const name of allowed) {
+          const value = request.headers.get(name);
+          if (value !== null) headers.set(name, value);
+        }
+        try {
+          return await env.FORMS.fetch(new Request(request, { headers, redirect: 'manual' }));
+        } catch {
+          return reject(503);
+        }
+      }
+      if (!['GET', 'HEAD'].includes(request.method)) return reject(405);
       // Static asset lookup may decode URL escapes before resolving a filename.
       try {
         const decoded = decodeURIComponent(path);

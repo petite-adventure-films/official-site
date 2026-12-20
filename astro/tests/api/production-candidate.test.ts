@@ -77,3 +77,51 @@ test('unpublished IDs, wrong types, unknown renditions and API requests cannot f
   expect(assets).not.toHaveBeenCalled();
   expect((await request('/blog/')).status).toBe(200);
 });
+
+test('only the three www POST endpoints reach FORMS with the required headers and raw body', async () => {
+  const worker = productionCandidate({});
+  const forward = vi.fn(async (_request: Request) => new Response(null, { status: 202 }));
+  const env = { FORMS: { fetch: forward } } as unknown as Parameters<typeof worker.fetch>[1];
+  const post = (url: string) =>
+    new Request(new URL(url, origin), {
+      method: 'POST',
+      headers: {
+        Cookie: 'private',
+        Authorization: 'private',
+        Origin: origin,
+        'Content-Type': 'application/json',
+        'Stripe-Signature': 'signature',
+        'X-Submission-Id': 'id',
+        'X-Turnstile-Token': 'token',
+      },
+      body: ' { "test": "本文" }\n',
+    });
+  for (const route of [
+    '/api/contact',
+    '/api/stripe/checkout',
+    '/stripe/notify_payment_succeeded.php',
+  ]) {
+    expect((await worker.fetch(post(route), env)).status).toBe(202);
+    const sent = forward.mock.calls.at(-1)![0];
+    expect(sent.url).toBe(origin + route);
+    expect(sent.method).toBe('POST');
+    expect(sent.redirect).toBe('manual');
+    expect(await sent.text()).toBe(' { "test": "本文" }\n');
+    expect(Object.fromEntries(sent.headers)).toEqual(
+      route.startsWith('/stripe/')
+        ? { 'content-type': 'application/json', 'stripe-signature': 'signature' }
+        : {
+            'content-type': 'application/json',
+            origin,
+            'x-submission-id': 'id',
+            'x-turnstile-token': 'token',
+          },
+    );
+  }
+  expect((await worker.fetch(post('https://example.org/api/contact'), env)).status).toBe(403);
+  expect((await worker.fetch(post('/api/contact/'), env)).status).toBe(405);
+  expect(forward).toHaveBeenCalledTimes(3);
+  forward.mockRejectedValueOnce(new Error('offline'));
+  expect((await worker.fetch(post('/api/contact'), env)).status).toBe(503);
+  expect((await fixture().request('/api/contact', 'POST')).status).toBe(503);
+});

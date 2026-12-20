@@ -6,7 +6,7 @@
 
 ## 本番フォームの配備
 
-astro/wrangler.forms.production.jsonc で paf-forms-production と専用D1 paf-forms-production-db を使用する。workers.dev とプレビューは無効にし、配備設定に公開ルートを含めない。本番サイトのWorkerは閲覧専用のため、切替時にフォームの3経路を別途割り当てる。
+astro/wrangler.forms.production.jsonc で paf-forms-production と専用D1 paf-forms-production-db を使用する。workers.dev とプレビューは無効にし、配備設定に公開ルートを含めない。本番サイトのWorkerから FORMS で同Workerに接続する。www の /api/contact、/api/stripe/checkout、/stripe/notify_payment_succeeded.php へのPOSTだけを転送する。Webhookは署名と未加工の本文を渡す。接続できない場合は503を返す。
 
 - 送信元は開発用Gmailの認証と一致する MAIL_FROM を本番WorkerのSecretに登録する。管理者通知と銀行振込通知は info@petiteadventurefilms.com に送る。管理者通知への返信先は問い合わせた人、自動返信への返信先は info@petiteadventurefilms.com とする。
 - TEST_RECIPIENT と TEST_WEBHOOK_ORIGIN は検証専用。本番に設定すると処理を拒否する。Stripeの本番と検証の鍵を共用しない。
@@ -18,7 +18,7 @@ astro/wrangler.forms.production.jsonc で paf-forms-production と専用D1 paf-f
 - astro/wrangler.forms.jsonc は検証サイト専用。paf-forms-test-db を指定済み。本番には別DBを使う。環境別にWorker名、D1の DELIVERY_DB、SITE_ORIGIN（末尾スラッシュなし）、MAIL_FROM、テスト専用 TEST_RECIPIENT を設定。各DBに worker/forms/schema.sql を適用する。CMSのDBと共用しない。
 - 各環境で TURNSTILE_SECRET、STRIPE_SECRET_KEY、STRIPE_WEBHOOK_SECRET、GOOGLE_CLIENT_ID、GOOGLE_CLIENT_SECRET、GOOGLE_REFRESH_TOKEN を Workers Secrets に登録。Google は送信専用 gmail.send 権限を使う。失効時は送信者が再認可し、該当環境のみトークンを入れ替えて確認する。
 - テストは承認された宛先だけを使う。実運用の SITE_ORIGIN は https://www.petiteadventurefilms.com 。テストと本番でキー・Webhook・DBを分離。ブラウザには公開用 PUBLIC_TURNSTILE_SITE_KEY のみをビルド時に渡す。Invisible設定とプライバシー表示を確認。未設定ビルドは従来のBotID経路に残る。
-- 本番切替時は同一オリジンの /api/contact、/api/stripe/checkout、/stripe/notify_payment_succeeded.php をこのWorkerへ割り当て、静的サイトに吸収されないことを確認。最後の経路は既存Stripe通知URLを保持。Stripeからの到達にブラウザ認証を要求しない。共有用サイト全体のAccessは解除しない。
+- 本番切替時は同一オリジンの /api/contact、/api/stripe/checkout、/stripe/notify_payment_succeeded.php がサイトのWorkerから FORMS 経由で届き、静的サイトに吸収されないことを確認。最後の経路は既存Stripe通知URLを保持。Stripeからの到達にブラウザ認証を要求しない。共有用サイト全体のAccessは解除しない。
 
 ## 確認と復旧
 
@@ -46,3 +46,5 @@ out=$(mktemp -d)
 pnpm exec wrangler deploy --dry-run -c wrangler.forms.production.jsonc --outdir "$out" &&
   node scripts/check-forms-runtime.mjs "$out/index.js" --production-fixture
 ```
+
+本番想定の検証で `--production-fixture` の後に予行で生成した `site.worker.mjs` のパスを渡すと、サイトとフォームの両Workerをローカルで接続し、同じ試験を実行する。外部APIは模擬する。
