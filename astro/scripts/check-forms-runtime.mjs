@@ -29,7 +29,8 @@ if (production) {
   assert.equal(config.d1_databases[0].binding, 'DELIVERY_DB');
   assert(!config.vars.TEST_WEBHOOK_ORIGIN && !config.vars.TEST_RECIPIENT);
 }
-const mf = new Miniflare({
+const forms = {
+  name: config.name,
   modules: true,
   script: readFileSync(process.argv[2], 'utf8'),
   compatibilityDate: config.compatibility_date,
@@ -70,9 +71,27 @@ const mf = new Miniflare({
         return new Response(null, { status: 400 });
     }
   },
+};
+const siteBundle = production && process.argv[4];
+const mf = new Miniflare({
+  workers: [
+    ...(siteBundle
+      ? [
+          {
+            name: 'paf-site-production',
+            modules: true,
+            script: readFileSync(siteBundle, 'utf8'),
+            compatibilityDate: config.compatibility_date,
+            serviceBindings: { FORMS: config.name },
+            outboundService: () => new Response(null, { status: 502 }),
+          },
+        ]
+      : []),
+    forms,
+  ],
 });
 try {
-  const db = await mf.getD1Database('DELIVERY_DB');
+  const db = await mf.getD1Database('DELIVERY_DB', config.name);
   await db
     .prepare(readFileSync(new URL('../worker/forms/schema.sql', import.meta.url), 'utf8'))
     .run();

@@ -141,6 +141,7 @@ export function siteConfig(output) {
       run_worker_first: true,
       not_found_handling: '404-page',
     },
+    services: [{ binding: 'FORMS', service: 'paf-forms-production' }],
     d1_databases: [
       {
         binding: 'DB',
