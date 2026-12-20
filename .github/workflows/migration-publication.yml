@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   # Register the workflow without accessing secrets or deploying on push.
   push:
-    branches: [version-4]
+    branches: [main]
     paths: [.github/workflows/migration-publication.yml]
 
 permissions:
@@ -21,7 +21,7 @@ jobs:
     steps:
       - run: echo 'Migration publication registered; no deployment on push.'
   publish:
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/version-4'
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 25
     environment: paf-migration-publication

@@ -1,6 +1,6 @@
 # Petite Adventure Films
 
-[公式サイト・SHOP](https://www.petiteadventurefilms.com/) と記事管理用CMSのリポジトリです。開発と公開の基準ブランチは `version-4` です。
+[公式サイト・SHOP](https://www.petiteadventurefilms.com/) と記事管理用CMSのリポジトリです。開発と公開の基準ブランチは `main` です。
 
 ## 新サイトとCMSをローカルで動かす
 
@@ -42,4 +42,4 @@ pnpm --dir cms build
 
 日本語サイトはAstroで生成し、Cloudflare Workersで配信します。記事の公開にはCMSと本番環境の記事公開ワークフローを使います。PRのマージだけでは記事は公開されません。
 
-旧Nuxtのソースと配備履歴は `main` と `develop` に残しています。旧配備は停止しています。`html/wp` と `html/stripe` は旧環境の参照用です。英語版と旧サーバーは別途管理します。
+旧Nuxtのソースと配備履歴は `legacy/nuxt` と `develop` に残しています。旧配備は停止しています。`html/wp` と `html/stripe` は旧環境の参照用です。英語版と旧サーバーは別途管理します。

@@ -2,7 +2,7 @@ name: Astro dependency checks
 
 on:
   pull_request:
-    branches: [version-4]
+    branches: [main]
     paths:
       - 'astro/package.json'
       - 'astro/pnpm-lock.yaml'

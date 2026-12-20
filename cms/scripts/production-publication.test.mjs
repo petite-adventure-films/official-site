@@ -14,7 +14,7 @@ import {
 
 const env = {
   GITHUB_REPOSITORY: 'petite-adventure-films/official-site',
-  GITHUB_REF: 'refs/heads/version-4',
+  GITHUB_REF: 'refs/heads/main',
   GITHUB_ACTIONS: 'true',
   GITHUB_EVENT_NAME: 'workflow_dispatch',
   PRODUCTION_PUBLICATION: 'enabled',
@@ -41,7 +41,7 @@ test('production dispatch requires all gates before acquiring or sending any cre
   let calls = 0;
   for (const patch of [
     ...Object.keys(env).map((k) => ({ [k]: undefined })),
-    { GITHUB_REF: 'refs/heads/main' },
+    { GITHUB_REF: 'refs/heads/version-4' },
     { GITHUB_EVENT_NAME: 'push' },
     { PUBLICATION_TARGET: 'migration' },
     { WRANGLER_CI_OVERRIDE_NAME: 'another' },
