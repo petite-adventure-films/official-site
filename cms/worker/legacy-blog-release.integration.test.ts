@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { linkLegacyBlog } from './services/legacy-blog';
-import sources from '../../astro/data/wordpress-export.json';
+import sources from '../../site/data/wordpress-export.json';
 import copies from './fixtures/legacy-blogs.json';
 import { mkdtemp, readFile, readdir, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';

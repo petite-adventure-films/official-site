@@ -2,7 +2,7 @@ import { displayMedia } from './display-media';
 import { DatabaseSync } from 'node:sqlite';
 import { readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
-import site from '../../../astro/worker/migration-site';
+import site from '../../../site/worker/migration-site';
 import type { Database } from '../repositories/content-drafts';
 import { mediaIndex, publicationMediaIndexPath, publicationMediaVersion } from '../../../packages/content-schema/publication-media';
 import { HostedStaging } from './hosted-staging';

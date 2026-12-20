@@ -15,7 +15,7 @@ import { PublicationService, type Delivery } from './publication';
 import { buildPublicationManifest } from './publication-manifest';
 import { importedPublicationDates } from './imported-publication-dates';
 import { exportPublishedEvents } from './publication-export';
-import { parseCmsEvents } from '../../../astro/src/lib/cms-events';
+import { parseCmsEvents } from '../../../site/src/lib/cms-events';
 import { publication } from '../routes/publication';
 
 let fixture: Awaited<ReturnType<typeof createWorkerFixture>>;

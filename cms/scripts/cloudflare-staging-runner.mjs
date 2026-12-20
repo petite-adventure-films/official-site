@@ -19,7 +19,7 @@ const exec = promisify(execFile);
 const buildEnv = { ...process.env };
 for (const name of ['CLOUDFLARE_API_TOKEN', 'STAGING_RUNNER_SECRET', 'STAGING_SITE_ACCESS_ID', 'STAGING_SITE_ACCESS_SECRET']) delete buildEnv[name];
 const access = { 'CF-Access-Client-Id': STAGING_SITE_ACCESS_ID, 'CF-Access-Client-Secret': STAGING_SITE_ACCESS_SECRET };
-const wrangler = (...args) => exec('pnpm', ['--dir', 'cms', 'exec', 'wrangler', ...args, '--config', '../astro/wrangler.staging.jsonc'], {
+const wrangler = (...args) => exec('pnpm', ['--dir', 'cms', 'exec', 'wrangler', ...args, '--config', '../site/wrangler.staging.jsonc'], {
   cwd: root, timeout: 300_000, maxBuffer: 4 * 1024 * 1024, env: { ...process.env, CI: '1' },
 });
 const digest = input => createHash('sha256').update(input).digest('hex');

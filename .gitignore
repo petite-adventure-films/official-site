@@ -1,4 +1,4 @@
-# Nuxt dev/build outputs
+# Build outputs and local caches
 .output
 .data
 .nuxt
@@ -24,21 +24,8 @@ logs
 .env.*
 !.env.example
 
-# ignore everything in the root except the "wp-content" directory.
-html/wp/*
-!html/wp/wp-content/
-
-# ignore everything in the "wp-content" directory, except:
-# "mu-plugins", "plugins", "themes" directory
-html/wp/wp-content/*
-!html/wp/wp-content/themes/
-html/wp/wp-config-sample.php
-
-# ignore these plugins
-html/wp/wp-content/plugins/hello.php
-
-# ignore specific themes
-html/wp/wp-content/themes/twenty*/
+# Exclude local copies of the retired WordPress tree
+/html/
 
 # Personal notes and local working files
 /.local/

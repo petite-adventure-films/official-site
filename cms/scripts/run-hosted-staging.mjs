@@ -102,7 +102,7 @@ try {
       if (artifactMode === 'incremental') env.PAF_VERIFIED_DELTA = '1';
       // Rollback must already understand the immutable display URL before we emit it.
       if (baseMarker?.displayVersion === 1 && c.manifest.publicationMedia?.length) {
-        const { displayImages } = await import('../../astro/scripts/display-images.mjs');
+        const { displayImages } = await import('../../site/scripts/display-images.mjs');
         const generated = await displayImages(c.manifest.publicationMedia, (id, body) =>
           fetch(`${coordinator}/display/${id}`, {
             method: body ? 'PUT' : 'GET', body, redirect: 'manual',

@@ -6,12 +6,12 @@ import { createHash } from 'node:crypto';
 import { mkdir, mkdtemp, readFile, rm, writeFile, rename } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { writeNumberedListRedirects } from '../../astro/scripts/write-numbered-list-redirects.mjs';
+import { writeNumberedListRedirects } from '../../site/scripts/write-numbered-list-redirects.mjs';
 import { checkBlogPaths, checkArticlePaths, writeBlogAssets, checkWithdrawnPaths } from './publication-runner.mjs';
 import { combinePublicationArtifacts, readPublicationBase, verifyRebuiltAssets, writePublicationState } from './publication-artifacts.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
-const astro = join(root, 'astro');
+const astro = join(root, 'site');
 const target = buildTarget(process.env.PUBLICATION_TARGET);
 const production = process.env.PUBLICATION_TARGET === 'production-bundle';
 const packaged = production || process.env.PUBLICATION_TARGET === 'production-rehearsal';
@@ -43,8 +43,8 @@ if (!/^\d{4}-\d{2}-\d{2}$/.test(publicationDate) || !Number.isFinite(Date.parse(
   throw Error('invalid_publication_input');
 
 async function codeIdentity() {
-  const paths = ['astro/worker', 'astro/src', 'astro/data', 'astro/public', 'astro/scripts', 'astro/astro.config.mjs',
-    'astro/package.json', 'astro/pnpm-lock.yaml', 'packages/content-schema', 'cms/scripts'];
+  const paths = ['site/worker', 'site/src', 'site/data', 'site/public', 'site/scripts', 'site/astro.config.mjs',
+    'site/package.json', 'site/pnpm-lock.yaml', 'packages/content-schema', 'cms/scripts'];
   const output = execFileSync('git', ['ls-files', '-z', '--cached', '--others', '--exclude-standard', '--', ...paths], { cwd: root });
   const hash = createHash('sha256').update(siteOrigin);
   const sourceFiles = output.toString().split('\0').filter(file => file && !/\.(?:test|spec)\.[cm]?[jt]sx?$/.test(file));

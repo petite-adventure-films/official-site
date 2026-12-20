@@ -5,15 +5,15 @@ import { pathToFileURL } from 'node:url';
 export function e2eTargets(files) {
   const targets = new Set();
   for (const file of files) {
-    if (/^astro\/(src|public)\//.test(file)) targets.add('astro');
-    if (/^(astro|cms)\//.test(file) && !/\.md$/.test(file)) targets.add(file.split('/')[0]);
+    if (/^site\/(src|public)\//.test(file)) targets.add('site');
+    if (/^(site|cms)\//.test(file) && !/\.md$/.test(file)) targets.add(file.split('/')[0]);
     if ((file.startsWith('packages/') && !/\.md$/.test(file)) ||
       /^(scripts\/e2e-scope(?:\.test)?\.mjs|lefthook\.yml|\.github\/workflows\/astro-e2e\.yml|package\.json|pnpm-lock\.yaml|pnpm-workspace\.yaml|\.npmrc|\.node-version|\.nvmrc)$/.test(file)) {
-      targets.add('astro');
+      targets.add('site');
       targets.add('cms');
     }
   }
-  return ['astro', 'cms'].filter((target) => targets.has(target));
+  return ['site', 'cms'].filter((target) => targets.has(target));
 }
 
 export function needsE2E(files) {
@@ -35,7 +35,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   console.log(required ? 'E2E: application or test configuration changed' : 'E2E: skipped (no relevant changes)');
   if (mode === '--diff') {
     if (!process.env.GITHUB_OUTPUT) throw new Error('GITHUB_OUTPUT is required');
-    appendFileSync(process.env.GITHUB_OUTPUT, `required=${required}\nastro=${targets.includes('astro')}\ncms=${targets.includes('cms')}\n`);
+    appendFileSync(process.env.GITHUB_OUTPUT, `required=${required}\nsite=${targets.includes('site')}\ncms=${targets.includes('cms')}\n`);
   } else if (required) {
     for (const target of targets) {
       const result = spawnSync('pnpm', ['--dir', target, 'run', 'test:e2e'], { stdio: 'inherit' });

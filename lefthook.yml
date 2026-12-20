@@ -1,7 +1,7 @@
-lefthook: ./astro/node_modules/.bin/lefthook
+lefthook: ./site/node_modules/.bin/lefthook
 
 pre-commit:
   parallel: true
   jobs:
     - name: lint-staged
-      run: cd astro && npx lint-staged
+      run: cd site && npx lint-staged

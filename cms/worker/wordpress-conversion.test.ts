@@ -18,12 +18,12 @@ describe('WordPress conversion candidates', () => {
       execFileSync(process.execPath, [
         fileURLToPath(
           new URL(
-            '../../astro/scripts/prepare-wordpress-conversion.mjs',
+            '../../site/scripts/prepare-wordpress-conversion.mjs',
             import.meta.url,
           ),
         ),
         process.env.WP_CONVERSION_SNAPSHOT ?? fileURLToPath(
-          new URL('../../astro/data/wordpress-export.json', import.meta.url),
+          new URL('../../site/data/wordpress-export.json', import.meta.url),
         ),
         output,
       ]);
@@ -33,7 +33,7 @@ describe('WordPress conversion candidates', () => {
     }
     const source = JSON.parse(
       readFileSync(
-        process.env.WP_CONVERSION_SNAPSHOT ?? new URL('../../astro/data/wordpress-export.json', import.meta.url),
+        process.env.WP_CONVERSION_SNAPSHOT ?? new URL('../../site/data/wordpress-export.json', import.meta.url),
         'utf8',
       ),
     );

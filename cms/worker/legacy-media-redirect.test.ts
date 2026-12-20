@@ -4,7 +4,7 @@ import {
   migrationMediaOrigin,
 } from './legacy-media-redirect';
 import { legacyMediaPath } from '../../packages/content-schema/legacy-media-path';
-import site from '../../astro/worker/migration-site';
+import site from '../../site/worker/migration-site';
 const prefix = '/wp/wp-content/uploads/2020/01/';
 const id = 'asset_' + 'a'.repeat(32),
   sha = 'b'.repeat(64);
