@@ -1,0 +1,43 @@
+---
+// Figma: https://www.figma.com/design/KOXqODf4v4aBYzNOyFipMO?node-id=14-51
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import AttachedInfo from './AttachedInfo.astro';
+
+interface Props {
+  film: { film_id: string; title: string; excerpt: string };
+  thumbnail?: ImageMetadata;
+  attachedInfo: string[];
+}
+
+const { film, thumbnail, attachedInfo } = Astro.props;
+---
+
+<a
+  href={`/films/${film.film_id}/`}
+  class="film-card text-paf-text-primary border-paf-border-default hover:bg-paf-bg-subtle focus-visible:bg-paf-bg-subtle gap-paf-8 p-paf-8 sm:gap-paf-16 sm:p-paf-16 flex items-start border wrap-anywhere"
+>
+  {
+    thumbnail && (
+      <Image
+        src={thumbnail}
+        alt=""
+        widths={[96, 144, 240, 384]}
+        sizes="(min-width: 640px) 120px, 25vw"
+        class="h-auto w-1/4 shrink-0"
+      />
+    )
+  }
+  <div class="min-w-0">
+    <h3 class="text-paf-card-title text-balance">{film.title}</h3>
+    <p class="mt-paf-8" set:html={film.excerpt} />
+    <AttachedInfo info={attachedInfo} />
+  </div>
+</a>
+
+<style>
+  .film-card:focus-visible {
+    outline: var(--paf-focus-width) solid var(--paf-color-focus-ring);
+    outline-offset: var(--paf-spacing-2);
+  }
+</style>

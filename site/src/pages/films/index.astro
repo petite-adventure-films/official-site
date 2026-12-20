@@ -1,5 +1,5 @@
 ---
-import { Image } from 'astro:assets';
+import FilmCard from '@components/FilmCard.astro';
 import type { ImageMetadata } from 'astro';
 import PostLayout from '@layouts/PostLayout.astro';
 import JsonLd from '@components/JsonLd.astro';
@@ -55,29 +55,20 @@ const movieList = {
   description="ドキュメンタリー監督、早川由美子がこれまでに制作した映画の、あらすじや予告編が掲載されています。"
 >
   <JsonLd data={movieList} />
-  <ul>
+  <ul class="film-list gap-paf-16 grid">
     {
-      filmCards.map(({ film, thumbnail, attachedInfo }, i) => (
-        <li class={i > 0 ? 'mt-8' : undefined}>
-          <a
-            href={`/films/${film.film_id}/`}
-            class="relative block border border-black sm:hover:bg-gray-100"
-          >
-            {thumbnail && <Image src={thumbnail} alt="" class="w-full" />}
-            <div class="p-4">
-              <p class="font-bold">{film.title}</p>
-              <p class="mt-2" set:html={film.excerpt} />
-              {attachedInfo.length > 0 && (
-                <div class="mt-2 flex flex-wrap gap-x-2 text-xs">
-                  {attachedInfo.map((info) => (
-                    <span class="before:pr-px before:content-['#']">{info}</span>
-                  ))}
-                </div>
-              )}
-            </div>
-          </a>
+      filmCards.map((card) => (
+        <li class="min-w-0">
+          <FilmCard {...card} />
         </li>
       ))
     }
   </ul>
 </PostLayout>
+
+<style>
+  /* 文字拡大時に共通の最小幅（20rem）が画面幅を超えるのを防ぐ。 */
+  :global(.wrapper):has(.film-list) {
+    min-width: 0;
+  }
+</style>
