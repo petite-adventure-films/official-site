@@ -45,6 +45,7 @@ jobs:
         id: process
         env:
           PUBLICATION_TARGET: migration
+          PUBLIC_TURNSTILE_SITE_KEY: ${{ vars.MIGRATION_TURNSTILE_SITE_KEY }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           STAGING_BUILD_SECRET: ${{ secrets.STAGING_BUILD_SECRET }}
           STAGING_SITE_ACCESS_ID: ${{ secrets.STAGING_SITE_ACCESS_ID }}

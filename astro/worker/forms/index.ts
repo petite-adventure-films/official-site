@@ -8,6 +8,7 @@ export interface Env extends MailEnv {
   STRIPE_SECRET_KEY: string;
   STRIPE_WEBHOOK_SECRET: string;
   TURNSTILE_SECRET: string;
+  TEST_WEBHOOK_ORIGIN?: string;
   TEST_RECIPIENT?: string;
 }
 const reply = (status: number) =>
@@ -52,9 +53,13 @@ async function handle(req: Request, env: Env) {
   const url = new URL(req.url);
   const live = env.SITE_ORIGIN === 'https://www.petiteadventurefilms.com';
   const to = live ? info : env.TEST_RECIPIENT;
-  if (url.origin !== env.SITE_ORIGIN || !to || !address(to) || (live && env.MAIL_FROM !== info))
-    return reply(503);
   const hook = url.pathname === '/stripe/notify_payment_succeeded.php';
+  // Only Stripe may use the separate test endpoint. The site sends forms via a service binding.
+  const expectedOrigin = hook && !live && env.TEST_WEBHOOK_ORIGIN
+    ? env.TEST_WEBHOOK_ORIGIN
+    : env.SITE_ORIGIN;
+  if (url.origin !== expectedOrigin || !to || !address(to) || (live && env.MAIL_FROM !== info))
+    return reply(503);
   const cart = url.pathname === '/api/stripe/checkout';
   if (!hook && !cart && url.pathname !== '/api/contact') return reply(404);
   if (req.method !== 'POST') return reply(405);
