@@ -65,8 +65,11 @@ async function handle(req: Request, env: Env) {
   const cart = url.pathname === '/api/stripe/checkout';
   if (!hook && !cart && url.pathname !== '/api/contact') return reply(404);
   if (req.method !== 'POST') return reply(405);
-  if ((cart || hook) && !env.STRIPE_SECRET_KEY.startsWith(live ? 'sk_live_' : 'sk_test_'))
-    return reply(503);
+  if (cart || hook) {
+    const key = env.STRIPE_SECRET_KEY;
+    const valid = live ? /^(?:rk|sk)_live_.+$/.test(key) : /^sk_test_.+$/.test(key);
+    if (!valid) return reply(503);
+  }
   if (hook) return webhook(req, env, live, to);
   if (
     req.headers.get('Origin') !== url.origin ||

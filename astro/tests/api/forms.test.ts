@@ -166,8 +166,10 @@ it('validates checkout items after a matching challenge and blocks live keys in 
       env,
     );
   expect((await request()).status).toBe(400);
-  env.STRIPE_SECRET_KEY = 'sk_live_fixture';
-  expect((await request()).status).toBe(503);
+  for (const liveKey of ['sk_live_fixture', 'rk_live_fixture']) {
+    env.STRIPE_SECRET_KEY = liveKey;
+    expect((await request()).status).toBe(503);
+  }
 });
 it('uses the visitor for admin replies and the site mailbox for auto replies', async () => {
   env.SITE_ORIGIN = 'https://www.petiteadventurefilms.com';
@@ -213,25 +215,32 @@ it('accepts only signed Stripe callbacks on the separate test origin', async () 
   expect(messages).toHaveLength(1);
 });
 
-it('refuses mixed test settings and accepts only signed live bank notifications in production', async () => {
-  const origin = 'https://www.petiteadventurefilms.com';
-  env.SITE_ORIGIN = origin;
-  const notify = (live = true) => hook(paid, 'paid', key, live, origin);
-  delete env.TEST_RECIPIENT;
-  expect((await notify()).status).toBe(503);
-  env.STRIPE_SECRET_KEY = 'sk_live_fixture';
-  env.TEST_RECIPIENT = email;
-  expect((await notify()).status).toBe(503);
-  delete env.TEST_RECIPIENT;
-  env.TEST_WEBHOOK_ORIGIN = site;
-  expect((await notify()).status).toBe(503);
-  delete env.TEST_WEBHOOK_ORIGIN;
-  expect((await notify(false)).status).toBe(400);
-  expect((await hook(paid, 'paid', 'wrong', true, origin)).status).toBe(400);
-  expect(messages).toHaveLength(0);
-  expect((await notify()).status).toBe(200);
-  expect((await notify()).status).toBe(200);
-  expect(messages).toHaveLength(1);
-  expect(messages[0]).toContain('To: info@petiteadventurefilms.com\r\n');
-  expect(messages[0]).toContain('Reply-To: info@petiteadventurefilms.com\r\n');
-});
+it.each(['sk_live_fixture', 'rk_live_fixture'])(
+  'enforces production webhook checks for %s',
+  async (apiKey) => {
+    const origin = 'https://www.petiteadventurefilms.com';
+    env.SITE_ORIGIN = origin;
+    const notify = (live = true) => hook(paid, 'paid', key, live, origin);
+    delete env.TEST_RECIPIENT;
+    expect((await notify()).status).toBe(503);
+    for (const invalid of ['rk_test_fixture', 'pk_live_fixture', 'rk_live_', '']) {
+      env.STRIPE_SECRET_KEY = invalid;
+      expect((await notify()).status).toBe(503);
+    }
+    env.STRIPE_SECRET_KEY = apiKey;
+    env.TEST_RECIPIENT = email;
+    expect((await notify()).status).toBe(503);
+    delete env.TEST_RECIPIENT;
+    env.TEST_WEBHOOK_ORIGIN = site;
+    expect((await notify()).status).toBe(503);
+    delete env.TEST_WEBHOOK_ORIGIN;
+    expect((await notify(false)).status).toBe(400);
+    expect((await hook(paid, 'paid', 'wrong', true, origin)).status).toBe(400);
+    expect(messages).toHaveLength(0);
+    expect((await notify()).status).toBe(200);
+    expect((await notify()).status).toBe(200);
+    expect(messages).toHaveLength(1);
+    expect(messages[0]).toContain('To: info@petiteadventurefilms.com\r\n');
+    expect(messages[0]).toContain('Reply-To: info@petiteadventurefilms.com\r\n');
+  },
+);
