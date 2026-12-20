@@ -6,10 +6,10 @@ from pathlib import Path
 root = Path(__file__).resolve().parent
 raw = (root / 'inventory-result.json').read_bytes()
 mapping = json.loads(raw)
-source = json.loads(Path('astro/data/wordpress-export.json').read_bytes())
-media_raw = Path('astro/data/wordpress-media-inventory.json').read_bytes()
+source = json.loads(Path('site/data/wordpress-export.json').read_bytes())
+media_raw = Path('site/data/wordpress-media-inventory.json').read_bytes()
 assert hashlib.sha256(media_raw).hexdigest() == mapping['inventoryHash']
-assert hashlib.sha256(Path('astro/data/wordpress-export.json').read_bytes()).hexdigest() == mapping['sourceHash']
+assert hashlib.sha256(Path('site/data/wordpress-export.json').read_bytes()).hexdigest() == mapping['sourceHash']
 media = {e['relativePath']: e for e in json.loads(media_raw)['entries']}
 owned = [r for r in mapping['records'] if r['ownership'] == 'owned-upload']
 paths = {r['inventory']['relativePath'] for r in owned}

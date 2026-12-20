@@ -3,7 +3,7 @@ import {mkdtemp,readFile,writeFile} from 'node:fs/promises';
 import {createRequire} from 'node:module';
 import {resolve,join} from 'node:path';
 import {runBatch,sha,atomic} from './download-core.mjs';
-const sharp=createRequire(resolve('astro/package.json'))('sharp');
+const sharp=createRequire(resolve('site/package.json'))('sharp');
 const png=await sharp({create:{width:8,height:6,channels:3,background:'#246'}}).png().toBuffer();
 const url='https://www.petiteadventurefilms.com/wp/wp-content/uploads/test.png';
 const base={inputHash:'fixture',interval:0,pause:async()=>{}};

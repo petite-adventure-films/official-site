@@ -6,7 +6,7 @@
 
 Node 24、pnpm 10.28.2、Chromium。`cms/.env.example` を参照する。ローカル開発はクラウドの認証情報を必要としない。テスト用データのみを用い、公開サイト・本番DBを変更しない。
 
-実行コマンド: `pnpm --dir cms install --frozen-lockfile`、`pnpm --dir cms run db:migrate:local`、`pnpm --dir cms run dev`、`pnpm --dir cms test`、`pnpm --dir cms run test:e2e`。共有表示の変更時は `pnpm --dir astro run test:e2e` も実行する。
+実行コマンド: `pnpm --dir cms install --frozen-lockfile`、`pnpm --dir cms run db:migrate:local`、`pnpm --dir cms run dev`、`pnpm --dir cms test`、`pnpm --dir cms run test:e2e`。共有表示の変更時は `pnpm --dir site run test:e2e` も実行する。
 
 `dev` はUIを `http://127.0.0.1:5174`、APIを `http://127.0.0.1:8787` で起動する。UIからは同一オリジンの `/api` をプロキシする。`/cms/events` で一覧、`/cms/events/new` で新規作成を開ける。ローカル専用エントリーは開発用ユーザーを使う。本番エントリーはJWT認証を必須とし、開発用エントリーをimportしない。ローカルDBは `cms/.wrangler/`。Vitestはテストごとのメモリー内DB、Playwrightは実行ごとの一時ディレクトリへDBを分離する。`dev` は起動前にローカルマイグレーションを適用する。本番設定にはローカルDBのIDや認証バイパスを含めない。
 
@@ -55,18 +55,18 @@ slugはタイトル直下で編集する。初回保存後に記事IDが初期�
 
 ## 公開ページのローカル表示
 
-`pnpm --dir astro dev:cms` で公開形式の検証データを表示する。
+`pnpm --dir site dev:cms` で公開形式の検証データを表示する。
 
 - 会場＋オンライン: http://127.0.0.1:4326/events/cms-sample-screening/
 - オンラインのみ: http://127.0.0.1:4326/events/cms-sample-online/
 
-通常のCMS下書き・公開履歴を読む機能ではなく、`astro/fixtures/cms-events.json` を使う表示検証。終了はCtrl+C。既存の公開サイト開発サーバーとは独立して起動する。`pnpm --dir astro test:e2e` は既存サイトに続いてこの表示検証も実行し、専用結果を `astro/playwright-report-cms/` と `astro/test-results-cms/` に保存する。
+通常のCMS下書き・公開履歴を読む機能ではなく、`site/fixtures/cms-events.json` を使う表示検証。終了はCtrl+C。既存の公開サイト開発サーバーとは独立して起動する。`pnpm --dir site test:e2e` は既存サイトに続いてこの表示検証も実行し、専用結果を `site/playwright-report-cms/` と `site/test-results-cms/` に保存する。
 
 
 ### CMSの公開確定データを使う
 
-通常のCMSローカルサーバーを起動した状態で、`pnpm --dir astro export:cms` を実行する。現在公開中として確定した版の全件が `.local/cms-published-events.json` に保存される。公開確定記録がなければ0件であり、下書きを代わりに出力しない。
+通常のCMSローカルサーバーを起動した状態で、`pnpm --dir site export:cms` を実行する。現在公開中として確定した版の全件が `.local/cms-published-events.json` に保存される。公開確定記録がなければ0件であり、下書きを代わりに出力しない。
 
-4326の検証サーバーを停止してから `pnpm --dir astro dev:cms ../.local/cms-published-events.json` で起動する。確認先は各記事の `/events/{slug}/`。公開確定内容が変わったら再度書き出し、表示サーバーも再起動する。このコマンドは公開処理・履歴追加・配信を行わず、本番ビルドへの入力も引き続き禁止する。実際の公開操作はまだ未接続なので、通常DBに公開記録を作るための仮の成功処理は行わない。
+4326の検証サーバーを停止してから `pnpm --dir site dev:cms ../.local/cms-published-events.json` で起動する。確認先は各記事の `/events/{slug}/`。公開確定内容が変わったら再度書き出し、表示サーバーも再起動する。このコマンドは公開処理・履歴追加・配信を行わず、本番ビルドへの入力も引き続き禁止する。実際の公開操作はまだ未接続なので、通常DBに公開記録を作るための仮の成功処理は行わない。
 
 公開成果物と結果はGit管理外の `.local/cms-publications/` に保存する。テストでは一時ディレクトリを使用する。初回公開前の配信先は404。CMSを終了するとローカル配信も停止するが、通常環境の公開済み成果物は再起動で復帰する。4327・8789はこの起動処理が使用する。

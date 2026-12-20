@@ -4,7 +4,7 @@ import {createHash} from 'node:crypto';
 import {dirname,resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 const require=createRequire(resolve(process.env.TIPTAP_AUDIT_DEPS??'/tmp/paf-tiptap-audit','package.json'));const {JSDOM}=require('jsdom');
-const root=dirname(fileURLToPath(import.meta.url));const raw=readFileSync('astro/data/wordpress-export.json');const source=JSON.parse(raw);const inventoryRaw=readFileSync('astro/data/wordpress-media-inventory.json');const inventory=JSON.parse(inventoryRaw);
+const root=dirname(fileURLToPath(import.meta.url));const raw=readFileSync('site/data/wordpress-export.json');const source=JSON.parse(raw);const inventoryRaw=readFileSync('site/data/wordpress-media-inventory.json');const inventory=JSON.parse(inventoryRaw);
 const hosts=new Set(['www.petiteadventurefilms.com','petiteadventurefilms.com']);
 import {classify} from './ownership.mjs';
 const paths=new Map(inventory.entries.filter(e=>hosts.has(e.host)).map(e=>[e.pathname,e]));const records=new Map();

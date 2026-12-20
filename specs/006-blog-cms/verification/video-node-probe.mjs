@@ -57,7 +57,7 @@ const ExternalVideo = Node.create({
   },
 });
 const extensions = [StarterKit, ExternalVideo];
-const posts = JSON.parse(readFileSync('astro/data/wordpress-export.json')).content.blogs;
+const posts = JSON.parse(readFileSync('site/data/wordpress-export.json')).content.blogs;
 const videos = [];
 for (const post of posts) {
   const original = [...body(post.content).querySelectorAll('iframe')];

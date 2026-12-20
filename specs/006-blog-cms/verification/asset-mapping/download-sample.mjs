@@ -4,7 +4,7 @@ import {resolve} from 'node:path';
 import {runBatch,sha} from './download-core.mjs';
 const root=new URL('./',import.meta.url);
 const raw=await readFile(new URL('inventory-result.json',root));const inv=JSON.parse(raw);
-const sourceRaw=await readFile('astro/data/wordpress-export.json');if(sha(sourceRaw)!==inv.sourceHash)throw Error('source_changed');
+const sourceRaw=await readFile('site/data/wordpress-export.json');if(sha(sourceRaw)!==inv.sourceHash)throw Error('source_changed');
 const blogs=JSON.parse(sourceRaw).content.blogs;
 const {JSDOM}=createRequire(resolve(process.env.TIPTAP_AUDIT_DEPS??'/tmp/paf-tiptap-audit','package.json'))('jsdom');
 const jobs=inv.historicalMissing.map(r=>({url:r.url,role:'missing-original',articleIds:r.articleIds}));

@@ -4,7 +4,7 @@
 
 ## 現在の接続点
 
-- `astro/astro.config.mjs` は `output: 'static'`。`astro/src/lib/wp-api.ts` が `astro/data/wordpress-export.json` を読み、`astro/src/pages/events/[id].astro` が詳細ページを生成する。
+- `site/astro.config.mjs` は `output: 'static'`。`site/src/lib/wp-api.ts` が `site/data/wordpress-export.json` を読み、`site/src/pages/events/[id].astro` が詳細ページを生成する。
 - `astro/wrangler.jsonc` は `official-site` の `dist` 配信設定。リポジトリの設定だけで本番ドメインへの配備済みとは判断しない。
 - `.github/workflows/deploy_from_wordpress.yml` は旧 `html/` のNuxt生成とFTP配信用。CMS公開には転用しない。既存のAstro E2Eは検証用で、公開ワークフローではない。
 - 下書きはCMSのD1にあり、現在は公開データとの接続がない。公開用event/v1スキーマは会場必須・rich text前提で、オンラインのみ・プレーンテキストの新規CMS入力と一致しない。既存データの型を緩めず、新規CMSの公開用形式を別バージョンとして設計する。
@@ -92,7 +92,7 @@ CDNの反映は全拠点同時とは限らないため、「公開済み」は�
 - URL用 `id`: `html/wp/wp-content/themes/petiteadventurefilms/api/events.php` の一覧・詳細が `get_the_ID()` を返す。Astroの `src/pages/events/[id].astro` は `event.id` で静的パスを生成し、`src/components/EventCard.astro` も同じIDでリンクする。
 - 表示用 `no`: 同PHPの `get_post_number()` が、同じ投稿種別・公開状態・対象記事の投稿日時以前という条件の件数を数えて返す。カードと詳細のArticleHeaderTagsに `#番号` として渡す。固定の採番値ではなく、公開状態や投稿日時の変更で再計算され得る。
 
-リポジトリ内の `astro/data/wordpress-export.json` の例では、`id: 18010` と `no: 230` が同じイベントに記録されている。したがってURLは `/events/18010/`、表示用番号は `#230` となる。これはローカルの実装・保存済みデータから確認した事実であり、現在稼働中の本番DBを直接照合したものではない。
+リポジトリ内の `site/data/wordpress-export.json` の例では、`id: 18010` と `no: 230` が同じイベントに記録されている。したがってURLは `/events/18010/`、表示用番号は `#230` となる。これはローカルの実装・保存済みデータから確認した事実であり、現在稼働中の本番DBを直接照合したものではない。
 
 既存記事のURLは移行時に変更しない。記事種別により既存URLは異なり、イベントはID、ブログはslugを使う。表示用イベント番号をURLへ流用しない。表示用番号は公開中のイベント全件を公開日時順に並べた連番とし、公開停止・削除で繰り上がってよい。同日時の場合は不変IDで順序を固定する。SSGで全件を取得して計算し、APIがページ分割する場合は最後まで取得する。タイプ別総件数APIは今後の公開データ接続で扱う。
 
@@ -122,7 +122,7 @@ CDNの反映は全拠点同時とは限らないため、「公開済み」は�
 
 ## イベントURLの所有権と転送計画（内部実装）
 
-`0007_publication_urls.sql` でイベントslugの所有権と現行slugを別に保持する。既知のWordPressイベント234件は `astro/data/wordpress-export.json`（2026-08-10取得）のIDから予約し、本文は取り込まない。`archive` も予約する。これは現在の本番全URLを調査したものではなく、移行前に最新のURL一覧との差分を追加予約する必要がある。ブログなど別種別はこの処理の対象外。
+`0007_publication_urls.sql` でイベントslugの所有権と現行slugを別に保持する。既知のWordPressイベント234件は `site/data/wordpress-export.json`（2026-08-10取得）のIDから予約し、本文は取り込まない。`archive` も予約する。これは現在の本番全URLを調査したものではなく、移行前に最新のURL一覧との差分を追加予約する必要がある。ブログなど別種別はこの処理の対象外。
 
 `PublicationUrls.plan` は既存所有者との重複を拒否し、正規パスと過去パスからの直接転送一覧を作る。公開受付時にこの計画を下書き候補とともに固定し、配信アダプターへ渡す。下書き保存・復元・受付だけでは現行URLを変更しない。公開成功確認後に、URL所有権の追加・現行URLの置換・公開ポインタ・履歴を同じDBトランザクションで確定する。配信先は未接続なので、ここでの転送一覧はHTTP転送が有効になった意味ではない。
 
@@ -138,7 +138,7 @@ migrationは保持中の既存公開履歴と現行公開ポインタからURL�
 
 Astro側の `cms-events/v1` は表示検証用の入力形式で、配信用release manifestではない。ルートに `schemaVersion`、`events`、`filmTags`、`eventTags` を持つ。イベントは `id`、UTCの `publishedAt`、`event-publication/v1` の `payload`、タグは `id` と `name`。許可しないフィールド・不正日付・タグ参照切れ・予約slug・既存WordPressイベントURLとの重複は拒否する。D1の公開確定版からのローカル書き出しは下記のとおり接続済み。公開操作・実配信との接続は未完了。
 
-`pnpm --dir astro dev:cms` は明示的に検証fixtureを読み、127.0.0.1:4326で既存の公開レイアウトを使って表示する。独自入力は `pnpm --dir astro dev:cms /absolute/path/events.json`。開発中の表示はnoindexで、通常ビルドへの `CMS_EVENT_SNAPSHOT` 指定はエラーにする。既存WordPressデータの生成は変えない。CMS詳細の記事番号は検証入力と既存イベント全件の公開日時順から算出する。既存記事の番号はこの段階では変更しない。
+`pnpm --dir site dev:cms` は明示的に検証fixtureを読み、127.0.0.1:4326で既存の公開レイアウトを使って表示する。独自入力は `pnpm --dir site dev:cms /absolute/path/events.json`。開発中の表示はnoindexで、通常ビルドへの `CMS_EVENT_SNAPSHOT` 指定はエラーにする。既存WordPressデータの生成は変えない。CMS詳細の記事番号は検証入力と既存イベント全件の公開日時順から算出する。既存記事の番号はこの段階では変更しない。
 
 この入力を本番配信や下書きプレビューへ流用する際は、公開確定データの抽出・全公開集合・認証・URL転送・一覧と番号の整合性・release検証を別途接続する必要がある。
 
@@ -149,7 +149,7 @@ Astro側の `cms-events/v1` は表示検証用の入力形式で、配信用rele
 
 公開ポインタ・本文・タグは1つのSQLで同じDB時点から読む。下書き、公開処理中・失敗・結果不明の候補、過去の履歴は出力しない。操作者・内部処理情報・内容hashを出力せず、参照中のタグだけをid/nameで渡す。公開日時は現在の確定版のpublished_at。既存の表示番号・並び順方針の全画面適用は別途必要。
 
-`GET /api/local/published-events` はloopback限定の `worker/local.ts` にだけ存在し、no-store/noindexを返す。本番Workerの認証済み経路にも追加しない。`pnpm --dir astro export:cms` は127.0.0.1:8787のこの経路だけを読み、リダイレクトを拒否する。`.local/cms-published-events.json` に一時ファイルから原子的に置換し、取得失敗時は以前のファイルを保持する。出力はGit管理外で、読み書き権限を所有者に限定する。
+`GET /api/local/published-events` はloopback限定の `worker/local.ts` にだけ存在し、no-store/noindexを返す。本番Workerの認証済み経路にも追加しない。`pnpm --dir site export:cms` は127.0.0.1:8787のこの経路だけを読み、リダイレクトを拒否する。`.local/cms-published-events.json` に一時ファイルから原子的に置換し、取得失敗時は以前のファイルを保持する。出力はGit管理外で、読み書き権限を所有者に限定する。
 
 これは現在の確定データの読み取りであり、新しい公開候補のrelease manifestや配信処理ではない。公開状態・履歴・下書きは変更しない。タグ名は取得時点の名称を使う。将来のタグ編集と配信の関係、転送・公開停止・配信アダプター・機械認証は引き続き未接続。
 

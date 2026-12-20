@@ -5,7 +5,7 @@ import {readFileSync,writeFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import assert from 'node:assert/strict';
 const root=dirname(fileURLToPath(import.meta.url));const require=createRequire(resolve('cms/package.json'));
-const {chromium}=require('@playwright/test');const raw=readFileSync('astro/data/wordpress-export.json');const prior=JSON.parse(readFileSync(resolve(root,'all-articles-result.json')));const source=JSON.parse(raw);const posts=source.content.blogs;
+const {chromium}=require('@playwright/test');const raw=readFileSync('site/data/wordpress-export.json');const prior=JSON.parse(readFileSync(resolve(root,'all-articles-result.json')));const source=JSON.parse(raw);const posts=source.content.blogs;
 assert.equal(posts.length,310);assert.equal(new Set(posts.map(p=>p.id)).size,310);
 const browser=await chromium.launch();const page=await browser.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
 try{
