@@ -7,6 +7,8 @@
 - 開発・実装ルール: `docs/development-rules.md`
 - CMSの画面設計・実装・レビューでは、`docs/cms-ui-rules.md` とそこから参照するFigma共通定義も読む。
 
+Figmaに定義のないUIは独自に実装しない。Figmaへの追加前に必ず李さんに確認し、明示的な承認を得る。[事前確認手順](docs/development-rules.md#figmaに定義がない場合の事前確認)に従う。
+
 ファイルの変更前に、`docs/development-rules.md` のブランチ運用に従って作業ブランチと統合先を確認する。
 
 ローカルに残る過去の計画・試行資料を、現在の採用方針や実装開始の指示として扱わない。
