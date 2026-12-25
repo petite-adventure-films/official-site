@@ -141,3 +141,122 @@ test('legacy text styles allow only observed structured values', () => {
     expect(validateBlogDraft(payload)).toBe('color' in attrs ? attrs.color === '#0000ff' : 'fontFamily' in attrs);
   }
 });
+
+test('English drafts keep Japanese data intact and restore by appending a revision', async () => {
+  const jp = (await (await create('blog', { ...emptyBlogDraft(), title: '原文' })).json()) as any;
+  const path = '/api/contents/' + jp.id + '/english';
+  const read = async () => (await (await request(path)).json()) as any;
+  const send = (expectedVersion: number, fields: object) =>
+    request(path, 'POST', { operationId: crypto.randomUUID(), expectedVersion, ...fields });
+  const save = {
+    action: 'save',
+    payload: { title: 'Original', body: emptyBlogDraft().body },
+    sourceRevision: null,
+  };
+  expect(await read()).toMatchObject({ enabled: false, version: 0, draft: null, history: [] });
+  expect((await send(0, save)).status).toBe(409);
+  expect((await send(0, { action: 'configure', enabled: true })).status).toBe(200);
+  const first = { ...save, expectedVersion: 1, operationId: crypto.randomUUID() };
+  for (const result of await Promise.all([
+    request(path, 'POST', first),
+    request(path, 'POST', first),
+  ]))
+    expect(await result.json()).toEqual({ version: 2 });
+  expect((await request(path, 'POST', { ...first, expectedVersion: 2 })).status).toBe(409);
+  expect((await send(1, save)).status).toBe(409);
+  expect(
+    (await send(2, { ...save, payload: { ...save.payload, title: 'Correction' } })).status,
+  ).toBe(200);
+  expect((await send(3, { action: 'configure', enabled: false })).status).toBe(200);
+  expect(await read()).toMatchObject({ enabled: false, draft: { title: 'Correction' } });
+  expect((await send(4, { action: 'restore', from: 2 })).status).toBe(409);
+  expect((await send(4, { action: 'configure', enabled: true })).status).toBe(200);
+  expect((await send(5, { action: 'restore', from: 2 })).status).toBe(200);
+  expect(await read()).toMatchObject({
+    version: 6,
+    draft: save.payload,
+    history: [{ version: 6, restoredFrom: 2 }, { version: 3 }, { version: 2 }],
+  });
+  expect(await (await request(path + '?version=3')).json()).toMatchObject({ title: 'Correction' });
+  expect(await (await request('/api/contents/' + jp.id)).json()).toMatchObject({
+    version: jp.version,
+    payload: jp.payload,
+  });
+  expect((await request(path + '?version=1')).status).toBe(404);
+});
+test('English editing rejects unrelated articles, malformed bodies and stale sources', async () => {
+  const id = async (type: string, payload: unknown) =>
+    ((await (await create(type, payload)).json()) as any).id;
+  const path = '/api/contents/' + (await id('blog', emptyBlogDraft())) + '/english';
+  expect(
+    (await request('/api/contents/' + (await id('event', emptyDraft())) + '/english')).status,
+  ).toBe(404);
+  const post = (fields: object) =>
+    request(path, 'POST', { operationId: crypto.randomUUID(), expectedVersion: 0, ...fields });
+  expect((await post({ action: 'configure', enabled: 'true' })).status).toBe(422);
+  expect(
+    (await post({ action: 'save', payload: { title: 'Test', body: {} }, sourceRevision: null }))
+      .status,
+  ).toBe(422);
+  expect(
+    (await post({ action: 'save', payload: emptyBlogDraft(), sourceRevision: null })).status,
+  ).toBe(422);
+  expect((await post({ action: 'restore', from: 1 })).status).toBe(404);
+  expect((await post({ action: 'configure', enabled: true })).status).toBe(200);
+  expect(
+    (
+      await post({
+        expectedVersion: 1,
+        action: 'save',
+        payload: { title: 'Test', body: emptyBlogDraft().body },
+        sourceRevision: 'obsolete',
+      })
+    ).status,
+  ).toBe(409);
+});
+test('English saves pin the confirmed original even after Japanese history rotates', async () => {
+  const { id } = (await (
+    await create('blog', { ...emptyBlogDraft(), title: '未公開の修正' })
+  ).json()) as { id: string };
+  const path = '/api/contents/' + id + '/english';
+  const db = fixture.db;
+  const publish = async (version: number, title: string) => {
+    const data = JSON.stringify({
+      type: 'blog',
+      payloadSchemaVersion: 'blog-publication/v1',
+      content: { ...emptyBlogDraft(), title },
+    });
+    await db
+      .prepare(
+        'INSERT INTO publication_revisions (id,content_id,version,payload,content_hash,published_at,published_by) VALUES (?,?,?,?,?,?,?)',
+      )
+      .bind('rev' + version, id, version, data, 'hash', new Date().toISOString(), 'editor')
+      .run();
+    await db
+      .prepare(
+        'INSERT OR REPLACE INTO publication_state (content_id,version,revision_id,content_hash) VALUES (?,?,?,?)',
+      )
+      .bind(id, version, 'rev' + version, 'hash')
+      .run();
+  };
+  await publish(1, '公開中の原文');
+  const send = (expectedVersion: number, fields: object) =>
+    request(path, 'POST', { operationId: crypto.randomUUID(), expectedVersion, ...fields });
+  await send(0, { action: 'configure', enabled: true });
+  const save = {
+    action: 'save',
+    sourceRevision: 'rev1',
+    payload: { title: 'First', body: emptyBlogDraft().body },
+  };
+  expect((await send(1, save)).status).toBe(200);
+  await publish(2, '改訂後');
+  await db.prepare("DELETE FROM publication_revisions WHERE id='rev1'").run();
+  expect((await send(2, save)).status).toBe(409);
+  expect(await (await request(path)).json()).toMatchObject({
+    version: 2,
+    source: { title: '公開中の原文' },
+    publishedSource: { title: '改訂後' },
+    sourceRevision: 'rev1',
+    publishedRevision: 'rev2',
+  });
+});

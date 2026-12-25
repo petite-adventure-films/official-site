@@ -1,5 +1,5 @@
 // Figma: https://www.figma.com/design/hk5yiH5HW5Es7RMSzzJIIa?node-id=155-1483
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useState, type ComponentType, type ReactNode } from 'react';
 import { DuplicateAction } from '../components/DuplicateAction';
 import { Alert, Button, Link, TextField, Typography } from '@mui/material';
 import ChevronLeft from '@mui/icons-material/ChevronLeft';
@@ -13,8 +13,9 @@ import { PublicationControls } from './PublicationControls';
 import { HistoryEntry } from '../components/HistoryEntry';
 import { usePublication } from '../hooks/usePublication';
 import { BodyEditor } from '../../blog/components/BodyEditor';
-export function ContentEditor<T extends { title: string; slug?: string; body: { schemaVersion: 2; doc: BodyNode } }>({ existing, initial, type, settings, fields, prefix = '', hideSlug = false }: {
+export function ContentEditor<T extends { title: string; slug?: string; body: { schemaVersion: 2; doc: BodyNode } }>({ existing, initial, type, settings, fields, layout: Layout = EditorLayout, prefix = '', hideSlug = false }: {
   existing: SavedDraft<T> | null; initial: T; type: Exclude<ContentType, 'event'>; prefix?: string; hideSlug?: boolean;
+  layout?: ComponentType<{ children: ReactNode; aside: ReactNode; contentId?: string }>;
   settings(value: T, change: (value: T) => void): ReactNode;
   fields?(value: T, change: (value: T) => void): ReactNode;
 }) {
@@ -28,7 +29,7 @@ export function ContentEditor<T extends { title: string; slug?: string; body: { 
   useEffect(() => { if (restored) { try { sessionStorage.removeItem('cms-restored'); } catch { /* Optional notification. */ } } }, [restored]);
   const [duplicating, setDuplicating] = useState(false);
   const busy = duplicating || openingHistory || publication.busy;
-  return <>{busy && <Typography role="status" variant="body2">{openingHistory ? '公開履歴を開いています…' : publication.busy ? '公開状態を更新しています…' : '複製中…'}</Typography>}<div inert={busy || undefined} aria-busy={busy}><EditorLayout aside={<>
+  return <>{busy && <Typography role="status" variant="body2">{openingHistory ? '公開履歴を開いています…' : publication.busy ? '公開状態を更新しています…' : '複製中…'}</Typography>}<div inert={busy || undefined} aria-busy={busy}><Layout contentId={draft.saved?.id} aside={<>
     <Section label="公開管理"><PublicationControls publication={publication} title={value.title} blocked={draft.blocked} />
       {publication.processing && <Typography variant="body2" role="status">反映中…</Typography>}
       {publication.state?.url && <Link href={publication.state.url} target="_blank" rel="noopener">公開ページを見る</Link>}
@@ -46,6 +47,6 @@ export function ContentEditor<T extends { title: string; slug?: string; body: { 
     <Section label="記事情報"><TextField label="タイトル" required fullWidth value={value.title} onChange={e => draft.change({ ...value, title: e.target.value })} helperText="* は公開時に必要な項目です。未入力でも下書き保存できます。" slotProps={{ inputLabel: { shrink: true }, htmlInput: { required: false, 'aria-required': true } }} />{!hideSlug && <SlugField prefix={prefix} value={value.slug} contentId={draft.saved?.id} onChange={slug => draft.change({ ...value, slug })} />}</Section>
     {fields?.(value, draft.change)}
     <Section label="本文"><div className="flex flex-col gap-cms-heading"><Typography variant="body2">本文</Typography><BodyEditor value={value.body.doc} change={doc => draft.change({ ...draft.value, body: { schemaVersion: 2, doc } })} /></div></Section>
-  </EditorLayout></div>
+  </Layout></div>
   </>;
 }

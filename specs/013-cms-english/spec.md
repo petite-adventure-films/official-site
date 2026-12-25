@@ -1,8 +1,10 @@
 # #345 記事ごとの英語版管理
 
-**設計案・未実装** ｜ [管理画面 #345](https://github.com/petite-adventure-films/official-site/issues/345) ｜ [翻訳 #302](https://github.com/petite-adventure-films/official-site/issues/302) ｜ [公開サイト #344](https://github.com/petite-adventure-films/official-site/issues/344)
+**ブログの手入力と履歴をローカル実装済み。自動翻訳・公開は設計案** ｜ [管理画面 #345](https://github.com/petite-adventure-films/official-site/issues/345) ｜ [翻訳 #302](https://github.com/petite-adventure-films/official-site/issues/302) ｜ [公開サイト #344](https://github.com/petite-adventure-films/official-site/issues/344)
 
-## 監督が記事を公開するとき
+[現在の実装範囲と動作確認](quickstart.md)
+
+## 監督が記事を公開するとき（公開機能の提案）
 
 1. いつもの編集画面で「英語版」を選ぶ。新規・複製・移行済み記事は初期値「なし」。既存記事を自動で一括翻訳しない。
 2. 「あり」で日本語の公開に成功すると、公開した原文から英訳を作る。日本語の下書き保存、プレビュー、閲覧では翻訳しない。英訳が失敗しても日本語は公開済みのまま。
