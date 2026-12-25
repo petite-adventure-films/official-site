@@ -4,6 +4,7 @@ Spec Kitの `specs/<番号>-<機能名>/` に要件・設計・タスクをGit�
 
 ## CMS
 
+- [記事ごとの英語版管理（#345 設計案）](013-cms-english/spec.md)
 - [共通基盤・共通操作](002-cms-foundation/spec.md)：認証、新規作成、保存、複製、履歴・復元、画面共通操作
 - [イベント編集](001-event-draft/spec.md)：開催情報・タグ・イベント固有の表示
   - [実装計画](001-event-draft/plan.md)
