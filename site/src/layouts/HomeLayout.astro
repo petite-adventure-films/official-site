@@ -1,0 +1,68 @@
+---
+import Layout from '@layouts/Layout.astro';
+import ButtonLink from '@components/ButtonLink.astro';
+import HomeHero from '@components/HomeHero.astro';
+import HomeOpening from '@components/HomeOpening.astro';
+import HomeVideoModal from '@components/HomeVideoModal';
+import { page } from '@/i18n/site';
+const { t, nav } = page(Astro.url);
+interface Props {
+  description: string;
+}
+const { description } = Astro.props;
+const buttons = [
+  ['events', '📢', 'primary'],
+  ['films', '🎬', 'primary'],
+  ['director', '😀', 'secondary'],
+  ['channel', '📺', 'secondary'],
+  ['media', '⭐', 'secondary'],
+  ['four-walling', '🍿', 'secondary'],
+  ['workshop', '📹', 'secondary'],
+  ['blog', '📝', 'secondary'],
+  ['pafshop', '🛍️', 'shop'],
+] as const;
+---
+
+<Layout
+  title=""
+  description={description}
+  ogImage="/assets/images/op.png"
+  wrapperClass="home-content"
+>
+  <Fragment slot="head">
+    <script is:inline>
+      (() => {
+        const key = 'paf:home-opening:v1';
+        let hasSeenOpening = false;
+        try {
+          hasSeenOpening = sessionStorage.getItem(key) === 'seen';
+        } catch {
+          // Storageが使えない場合は、通常どおりOPを再生する。
+        }
+        document.documentElement.dataset.homeOpening = hasSeenOpening ? 'skip' : 'pending';
+      })();
+    </script>
+  </Fragment>
+
+  <Fragment slot="background">
+    <HomeOpening />
+  </Fragment>
+
+  <HomeHero />
+  <HomeVideoModal labels={t.modal} client:load />
+
+  <nav aria-label={t.main} class="mt-8 flex flex-wrap justify-center gap-2">
+    {
+      buttons.map(([key, icon, type]) => {
+        const { href, label } = nav(key);
+        return (
+          <ButtonLink {href} {type}>
+            {icon + ' ' + label}
+          </ButtonLink>
+        );
+      })
+    }
+  </nav>
+
+  <slot />
+</Layout>

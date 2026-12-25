@@ -1,0 +1,51 @@
+---
+import HomeOpeningMask from './HomeOpeningMask.astro';
+import HomeOpeningMessage from './HomeOpeningMessage.astro';
+import { page } from '@/i18n/site';
+const { t } = page(Astro.url);
+const { mask = false } = Astro.props;
+const lines = t.openingLines;
+const OutlinedArtwork = mask ? HomeOpeningMask : HomeOpeningMessage;
+const letters = lines.map((line, i) => ({ line, y: 43 + i * 54 }));
+---
+
+{
+  lines.length === 0 ? (
+    <OutlinedArtwork />
+  ) : (
+    <svg
+      class:list={[mask && 'absolute']}
+      width="320"
+      height="220"
+      viewBox="0 0 320 220"
+      fill="currentColor"
+      role="img"
+      aria-label={lines.join(' ')}
+      font-family="Arial, sans-serif"
+      font-weight="900"
+      font-size="54"
+    >
+      {mask ? (
+        <clipPath id="introCatchPath" clipPathUnits="objectBoundingBox">
+          {letters.map(({ line, y }) => (
+            <text
+              transform="scale(0.003125 0.00454545454)"
+              x="1"
+              y={y}
+              textLength="318"
+              lengthAdjust="spacingAndGlyphs"
+            >
+              {line}
+            </text>
+          ))}
+        </clipPath>
+      ) : (
+        letters.map(({ line, y }) => (
+          <text x="1" y={y} textLength="318" lengthAdjust="spacingAndGlyphs">
+            {line}
+          </text>
+        ))
+      )}
+    </svg>
+  )
+}

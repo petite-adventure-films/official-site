@@ -1,4 +1,5 @@
 ---
+import { page } from '@/i18n/site';
 import JsonLd from '@components/JsonLd.astro';
 import { createBreadcrumbList } from '@/lib/structured-data';
 
@@ -13,8 +14,10 @@ interface Props {
 }
 
 const { crumbs = [], currentName } = Astro.props;
+const { t, nav } = page(Astro.url);
+const home = nav('');
 const breadcrumbItems = [
-  { name: 'HOME', url: new URL('/', Astro.site).href },
+  { name: home.label, url: new URL(home.href, Astro.site).href },
   ...crumbs
     .filter((crumb): crumb is Required<Crumb> => Boolean(crumb.name && crumb.to))
     .map((crumb) => ({ name: crumb.name, url: new URL(crumb.to, Astro.site).href })),
@@ -23,12 +26,12 @@ const breadcrumbItems = [
 ---
 
 <JsonLd data={createBreadcrumbList(breadcrumbItems)} />
-<nav aria-label="Breadcrumb" class="mb-2">
+<nav aria-label={t.breadcrumb} class="mb-2">
   <ul
     class="flex flex-wrap gap-1 text-xs text-gray-500 [&_li]:flex [&_li]:items-center [&_li]:gap-1"
   >
     <li>
-      <a href="/?op=skip" class="link-text">HOME</a>
+      <a href={home.href + '?op=skip'} class="link-text">{home.label}</a>
       <svg
         xmlns="http://www.w3.org/2000/svg"
         fill="none"
