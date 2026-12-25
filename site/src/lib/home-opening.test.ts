@@ -13,7 +13,7 @@ afterEach(() => {
 function setup(reduced = false, seen = false) {
   vi.useFakeTimers();
   document.body.innerHTML = `<video data-home-background-video></video>
-    <video data-home-hero-video></video><button data-home-motion-toggle hidden></button>`;
+    <video data-home-hero-video></video><button data-home-motion-toggle data-play="背景動画を再生" data-pause="背景動画を停止" hidden></button>`;
   document.documentElement.dataset.homeOpening = seen ? 'skip' : 'pending';
   const motion = new EventTarget() as EventTarget & { matches: boolean };
   motion.matches = reduced;
@@ -46,6 +46,16 @@ function setup(reduced = false, seen = false) {
 }
 
 describe('home background motion', () => {
+  it('uses the supplied labels for both playback states', async () => {
+    const { button } = setup(true);
+    button.dataset.play = 'Play';
+    button.dataset.pause = 'Pause';
+    initializeHomeOpening();
+    expect(button.textContent).toBe('Play');
+    button.click();
+    await Promise.resolve();
+    expect(button.textContent).toBe('Pause');
+  });
   it.each([false, true])('does not autoplay with reduced motion (seen: %s)', (seen) => {
     const { play, button } = setup(true, seen);
     initializeHomeOpening();

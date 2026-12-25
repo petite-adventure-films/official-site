@@ -2,7 +2,10 @@ import { useState } from 'react';
 
 import Modal from './Modal';
 
-export default function HomeVideoModal({ english = false }: { english?: boolean }) {
+interface Props {
+  labels: { watch: string; title: string; close: string };
+}
+export default function HomeVideoModal({ labels }: Props) {
   const [open, setOpen] = useState(false);
 
   return (
@@ -14,17 +17,15 @@ export default function HomeVideoModal({ english = false }: { english?: boolean 
           setOpen(true);
         }}
       >
-        {english
-          ? 'Watch the full opening film (1:15) ▶'
-          : 'オープニング映像の全編を見る（1:15）▶️'}
+        {labels.watch}
       </button>
       <Modal
         open={open}
         onClose={() => {
           setOpen(false);
         }}
-        ariaLabel={english ? 'Opening film' : 'オープニング映像'}
-        closeLabel={english ? 'Close' : undefined}
+        ariaLabel={labels.title}
+        closeLabel={labels.close}
       >
         <div className="relative bg-black">
           <img src="/assets/images/op.png" alt="" className="block max-h-[90dvh] w-full" />

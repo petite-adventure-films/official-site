@@ -1,20 +1,30 @@
 import { test, expect } from '@playwright/test';
 
-test('English preview stays out of the normal release', async ({ page, request }) => {
-  test.skip(process.env.PAF_EN_REVIEW === '1');
+const review = process.env.PAF_EN_REVIEW === '1' && !process.env.PAF_PUBLICATION_PLAN;
+
+test('English route availability follows the build mode', async ({ request }) => {
+  const home = await request.get('/en/');
+  expect(home.status()).toBe(review ? 200 : 404);
+  expect((await request.get('/en/events/')).status()).toBe(404);
+  const blog = await (await request.get('/blog/')).text();
+  expect(blog).toContain(
+    review ? 'href="/en/blog/"' : 'href="https://en.petiteadventurefilms.com/"',
+  );
+});
+
+test('English preview stays out of the normal release', async ({ page }) => {
+  test.skip(review);
   await page.goto('/blog/');
   await expect(page.locator('footer a[href="https://en.petiteadventurefilms.com/"]')).toHaveCount(
     1,
   );
   await expect(page.locator('link[hreflang]')).toHaveCount(0);
-  expect((await request.get('/en/')).status()).toBe(404);
 });
 
 test('English review: browse translated posts, return to the original and handle missing translations', async ({
   page,
-  request,
 }) => {
-  test.skip(process.env.PAF_EN_REVIEW !== '1');
+  test.skip(!review);
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/en/');
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
@@ -41,5 +51,4 @@ test('English review: browse translated posts, return to the original and handle
   await page.goto('/events/');
   await expect(page.locator('link[hreflang]')).toHaveCount(0);
   await expect(page.getByRole('link', { name: /英語版トップへ/ })).toHaveAttribute('href', '/en/');
-  expect((await request.get('/en/events/')).status()).toBe(404);
 });

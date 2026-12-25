@@ -1,8 +1,9 @@
 ---
-import { linksFor, review } from '@/i18n/site';
-const { english, pair, target } = linksFor(Astro.url.pathname);
-const currentPath = Astro.url.pathname;
+import { page } from '@/i18n/site';
+const { t, currentPath, nav, languageSwitch, link } = page(Astro.url);
+const footerLinks = Object.entries(t.footer).map(([key, label]) => link('/' + key + '/', label));
 const isShop = currentPath.startsWith('/pafshop/') && currentPath !== '/pafshop/';
+const shortcut = nav(isShop ? '' : 'pafshop');
 const isCart = currentPath.includes('/pafshop/cart/');
 ---
 
@@ -10,19 +11,13 @@ const isCart = currentPath.includes('/pafshop/cart/');
   {
     !isCart && (
       <div class="flex justify-center gap-4">
-        {isShop ? (
-          <a href="/" class="block text-xs hover:text-gray-500">
-            🏠 HOME
-          </a>
-        ) : (
-          <a href="/pafshop/" class="block text-xs hover:text-gray-500">
-            🛍️ SHOP{english ? ' (JP)' : ''}
-          </a>
-        )}
+        <a href={shortcut.href} class="block text-xs hover:text-gray-500">
+          {isShop ? '🏠' : '🛍️'} {shortcut.label}
+        </a>
 
         <a
           href="https://x.com/brianandco"
-          aria-label={english ? 'X (Yumiko Hayakawa)' : 'X（早川由美子）'}
+          aria-label={t.x}
           target="_blank"
           rel="noopener noreferrer"
           class="block h-4"
@@ -44,7 +39,7 @@ const isCart = currentPath.includes('/pafshop/cart/');
 
         <a
           href="https://www.youtube.com/user/petiteadventurefilms"
-          aria-label="YouTube（Petite Adventure Films）"
+          aria-label={t.youtube}
           target="_blank"
           rel="noopener noreferrer"
           class="block h-4"
@@ -102,38 +97,21 @@ const isCart = currentPath.includes('/pafshop/cart/');
           </svg>
         </a>
 
-        <a
-          href={review ? target : 'https://en.petiteadventurefilms.com/'}
-          target={review ? undefined : '_blank'}
-          rel={review ? undefined : 'noopener noreferrer'}
-          class="block text-xs hover:text-gray-500"
-        >
-          🌐 {english ? '日本語' : review && !pair ? '英語版トップへ' : 'EN'}
+        <a {...languageSwitch.attrs} class="block text-xs hover:text-gray-500">
+          🌐 {languageSwitch.label}
         </a>
       </div>
     )
   }
 
   <ul class="mt-8 flex flex-wrap justify-center gap-x-8 gap-y-2">
-    <li>
-      <a href="/specified-commercial-transaction-law/"
-        >{english ? 'Legal notice (JP)' : '特定商取引法に基づく表記'}</a>
-    </li>
-    <li>
-      <a href="/copyrights-disclaimers/"
-        >{english ? 'Terms of use (JP)' : 'サイトのご利用について'}</a>
-    </li>
-    <li>
-      <a href="/gathering-the-personal-information/"
-        >{english ? 'Personal information (JP)' : '個人情報の扱いについて'}</a>
-    </li>
-    <li>
-      <a href="/privacy-policy/">{english ? 'Privacy policy (JP)' : 'プライバシーポリシー'}</a>
-    </li>
-    <li>
-      <a href="/system-requirements/">{english ? 'Browser requirements (JP)' : '推奨環境'}</a>
-    </li>
-    <li><a href="/contact/">{english ? 'Contact us (JP)' : 'お問い合わせ'}</a></li>
+    {
+      footerLinks.map(({ href, label }) => (
+        <li>
+          <a href={href}>{label}</a>
+        </li>
+      ))
+    }
   </ul>
   <p class="mt-8 text-xs">© 2009 Petite Adventure Films. All rights reserved.</p>
 </footer>

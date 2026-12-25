@@ -4,16 +4,23 @@ import ButtonLink from '@components/ButtonLink.astro';
 import HomeHero from '@components/HomeHero.astro';
 import HomeOpening from '@components/HomeOpening.astro';
 import HomeVideoModal from '@components/HomeVideoModal';
-import { navigation } from '@/i18n/en';
-import { paths } from '@/i18n/site';
+import { page } from '@/i18n/site';
+const { t, nav } = page(Astro.url);
 interface Props {
   description: string;
 }
 const { description } = Astro.props;
-const english = Astro.currentLocale === 'en';
-const href = (key: string) => (english && paths.has('/' + key + '/') ? '/en/' : '/') + key + '/';
-const label = (key: keyof typeof navigation, ja: string) =>
-  english ? navigation[key] + (paths.has('/' + key + '/') ? '' : ' (JP)') : ja;
+const buttons = [
+  ['events', '📢', 'primary'],
+  ['films', '🎬', 'primary'],
+  ['director', '😀', 'secondary'],
+  ['channel', '📺', 'secondary'],
+  ['media', '⭐', 'secondary'],
+  ['four-walling', '🍿', 'secondary'],
+  ['workshop', '📹', 'secondary'],
+  ['blog', '📝', 'secondary'],
+  ['pafshop', '🛍️', 'shop'],
+] as const;
 ---
 
 <Layout
@@ -42,31 +49,19 @@ const label = (key: keyof typeof navigation, ja: string) =>
   </Fragment>
 
   <HomeHero />
-  <HomeVideoModal english={english} client:load />
+  <HomeVideoModal labels={t.modal} client:load />
 
-  <nav
-    aria-label={english ? 'Main content' : '主要コンテンツ'}
-    class="mt-8 flex flex-wrap justify-center gap-2"
-  >
-    <ButtonLink href={href('events')}>📢 {label('events', '上映会・イベント')}</ButtonLink>
-    <ButtonLink href={href('films')}>🎬 {label('films', '映画')}</ButtonLink>
-    <ButtonLink href={href('director')} type="secondary"
-      >😀 {label('director', '監督プロフィール')}</ButtonLink
-    >
-    <ButtonLink href={href('channel')} type="secondary"
-      >📺 {label('channel', 'チャンネル')}</ButtonLink
-    >
-    <ButtonLink href={href('media')} type="secondary"
-      >⭐ {label('media', 'メディア紹介')}</ButtonLink
-    >
-    <ButtonLink href={href('four-walling')} type="secondary"
-      >🍿 {label('four-walling', '自主上映について')}</ButtonLink
-    >
-    <ButtonLink href={href('workshop')} type="secondary"
-      >📹 {label('workshop', '映像制作を学びませんか？')}</ButtonLink
-    >
-    <ButtonLink href={href('blog')} type="secondary">📝 {label('blog', 'BLOG')}</ButtonLink>
-    <ButtonLink href={href('pafshop')} type="shop">🛍️ {label('pafshop', 'SHOP')}</ButtonLink>
+  <nav aria-label={t.main} class="mt-8 flex flex-wrap justify-center gap-2">
+    {
+      buttons.map(([key, icon, type]) => {
+        const { href, label } = nav(key);
+        return (
+          <ButtonLink {href} {type}>
+            {icon + ' ' + label}
+          </ButtonLink>
+        );
+      })
+    }
   </nav>
 
   <slot />

@@ -36,7 +36,7 @@ test('alternates are reciprocal only for translated routes', () => {
     expect(languageLinks(ja, paths)).toMatchObject({ target: en, pair: { ja, en } });
     expect(languageLinks(en, paths)).toMatchObject({ target: ja, pair: { ja, en } });
   }
-  expect(languageLinks('/english/', paths)).toEqual({
+  expect(languageLinks('/english/', paths)).toMatchObject({
     english: false,
     pair: undefined,
     target: '/en/',

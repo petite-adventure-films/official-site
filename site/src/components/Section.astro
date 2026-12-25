@@ -1,6 +1,8 @@
 ---
+import { page } from '@/i18n/site';
 import H3 from './H3.astro';
 
+const { t } = page(Astro.url);
 interface Props {
   title: string;
   marginTop?: string;
@@ -17,7 +19,7 @@ const { title, marginTop = 'mt-16', viewMoreTo, class: className } = Astro.props
     {
       viewMoreTo && (
         <a href={viewMoreTo} class="link-text text-xs">
-          VIEW MORE
+          {t.more}
         </a>
       )
     }

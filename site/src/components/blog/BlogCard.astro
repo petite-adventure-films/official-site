@@ -1,4 +1,5 @@
 ---
+import { page } from '@/i18n/site';
 import ArticleHeaderTags from '@components/ArticleHeaderTags.astro';
 import AttachedInfo from '@components/AttachedInfo.astro';
 import PublishedDate from '@components/PublishedDate.astro';
@@ -10,7 +11,8 @@ interface Props {
 }
 
 const { post } = Astro.props;
-const articlePath = `${Astro.currentLocale === 'en' ? '/en' : ''}/${decodeWordPressSlug(post.name)}/`;
+const { link } = page(Astro.url);
+const articlePath = link('/' + decodeWordPressSlug(post.name) + '/', post.title).href;
 ---
 
 <a href={articlePath} class="relative block border border-black sm:hover:bg-gray-100">
