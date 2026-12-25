@@ -1,4 +1,4 @@
-import type { LocalPublicationDelivery } from '../adapters/local-publication';
+import type { EnglishDelivery } from '../services/english-publication';
 import { HttpError, type Actor } from '../auth';
 import type { Database } from '../repositories/content-drafts';
 import { EnglishDrafts } from '../repositories/english-drafts';
@@ -10,7 +10,7 @@ export async function englishPublication(
   db: Database,
   actor: Actor,
   id: string,
-  adapter: LocalPublicationDelivery,
+  adapter: EnglishDelivery,
   preview: boolean,
 ) {
   const repo = new EnglishDrafts(db, id);

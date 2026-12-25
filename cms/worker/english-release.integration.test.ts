@@ -1,3 +1,5 @@
+import { MigrationEnglish } from './adapters/migration-english';
+import { EnglishPublication } from './services/english-publication';
 import { mkdtemp, readdir, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -142,12 +144,27 @@ test('private preview, bilingual release, independent edits, withdrawal and Japa
         })
       ).status,
     ).toBe(409);
+    const migration = new MigrationEnglish(fixture.db, {
+      fetch: async () => new Response('<head></head><h1>PAFEN_TITLE</h1>PAFEN_CONTENT'),
+    });
+    const readEnglish = async (path: string) =>
+      (await migration.page(new Request(migration.localSiteOrigin + path))).text();
     await save('Unreleased revision');
+    expect(await readEnglish('/en/blog/')).toContain('English title');
+    expect(await readEnglish('/en/translation-test/')).toContain('Body English title');
     expect(await page('/en/translation-test/')).not.toContain('Unreleased revision');
     await settle(publish, await issue('publish'));
     expect(await page('/en/translation-test/')).toContain('Unreleased revision');
     await settle(publish, await issue('withdraw'));
     await page('/en/translation-test/', 404);
+    await expect(readEnglish('/en/translation-test/')).rejects.toMatchObject({ status: 404 });
+    expect(await readEnglish('/en/blog/')).not.toContain('Unreleased revision');
+    const service = new EnglishPublication(fixture.db, migration, saved.id);
+    const actor = { id: 'test', name: 'Test', email: 'editor@localhost' };
+    await service.start(actor, await issue('publish'));
+    expect(await readEnglish('/en/translation-test/')).toContain('Unreleased revision');
+    await service.start(actor, await issue('withdraw'));
+    await expect(readEnglish('/en/translation-test/')).rejects.toMatchObject({ status: 404 });
     expect(await page('/en/blog/')).not.toContain('English title');
     expect(await page('/translation-test/')).not.toContain('hreflang="en"');
     expect((await json(jp)).version).toBe(1);

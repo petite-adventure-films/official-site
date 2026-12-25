@@ -8,6 +8,8 @@ import { sha256 } from './media-files';
 import { PublicationUrls, publicationPath } from './publication-urls';
 import type { Delivery, DeliveryResult } from './publication';
 
+export type EnglishDelivery = Pick<LocalPublicationDelivery, 'previewEnglish' | 'deploy' | 'inspectEnglish' | 'localSiteOrigin'>;
+
 type Operation = {
   id: string;
   content_id: string;
@@ -25,7 +27,7 @@ const conflict = () => new HttpError(409, 'english_release_conflict');
 export class EnglishPublication {
   constructor(
     private db: Database,
-    private adapter: LocalPublicationDelivery,
+    private adapter: EnglishDelivery,
     private id: string,
   ) {}
 
@@ -196,7 +198,7 @@ function hasContent(node: import('../../src/features/blog/draft').BodyNode): boo
 }
 
 // The editor may have closed the tab before polling finished.
-export async function reconcileEnglishPublication(db: Database, adapter: LocalPublicationDelivery) {
+export async function reconcileEnglishPublication(db: Database, adapter: EnglishDelivery) {
   if (!(await db.prepare("SELECT 1 FROM sqlite_master WHERE name='blog_english_releases'").first()))
     return;
   const pending = await db

@@ -37,3 +37,11 @@
 | 認証なしのプレビュー、対象外IDの操作、同時配備 | 下書きや候補の漏えいなし。競合する配備は同時に開始しない |
 
 最後に #302 の実翻訳で監督が確認した対象を一巡し、画面、公開URL、処理結果、未確認点を記録する。
+
+## 移行検証CMSで試す（Cloudflare Access 必須）
+
+[検証ブログ一覧](https://paf-cms-migration.petiteadventurefilms2.workers.dev/cms/blog) で公開済み記事を開き、「英語版 あり」→ English → タイトルと本文を入力 → 下書き保存 → プレビュー → 公開の順に操作する。[検証用英語一覧](https://paf-cms-migration.petiteadventurefilms2.workers.dev/en/blog/) は公開済みの版だけを表示する。公開後に英訳だけを更新・非公開にできる。
+
+- 移行検証CMSの認証後に限り、D1の公開版をAstroで生成した記事テンプレートに差し込む。ローカルと本文レンダラーを共有する。外部動画とスクリプトは無効。英語トップは検証用一覧と同じ表示。
+- 検証用日本語サイトへのリンクは英語詳細からの片方向。日本語サイト、従来の監督向けサンプル、本番、main限定の公開ワークフローには変更を加えない。
+- 再配備は cms で `pnpm exec wrangler deploy -c wrangler.migration.jsonc --keep-vars` を実行する。専用設定のビルドでCMSとテンプレートが生成される。検証用D1には0026まで適用する。

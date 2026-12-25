@@ -87,7 +87,7 @@ export function EnglishPublicationControls({
     const prompt =
       action === 'withdraw'
         ? '英語版だけを非公開にします。日本語版と英訳の履歴は残ります。'
-        : '保存済みの英訳をローカルの英語サイトに公開します。';
+        : '保存済みの英訳を検証用の英語サイトに公開します。';
     if (!window.confirm(prompt)) return;
     const input: EnglishReleaseRequest = {
       action,
@@ -116,7 +116,7 @@ export function EnglishPublicationControls({
   }
   return (
     <Section label="英語版の公開管理">
-      <Typography variant="subtitle2">英語版の公開管理（ローカル）</Typography>
+      <Typography variant="subtitle2">英語版の公開管理（検証用）</Typography>
       {unavailable ? (
         <Alert severity="warning" action={<Button onClick={poll}>再確認</Button>}>
           公開状態を確認できません。

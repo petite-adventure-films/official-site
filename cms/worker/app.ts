@@ -1,4 +1,4 @@
-import type { LocalPublicationDelivery } from './adapters/local-publication';
+import type { EnglishDelivery } from './services/english-publication';
 import { reconcileEnglishPublication } from './services/english-publication';
 import { englishPublication } from './routes/english-publication';
 import { englishDrafts } from './routes/english-drafts';
@@ -14,7 +14,7 @@ import { duplicate } from './routes/duplicate';
 import { tags } from './routes/tags';
 import { media, type MediaEnvironment } from './routes/media';
 import { wordpressLink } from './routes/wordpress-links';
-export type AppEnvironment = MediaEnvironment & { ENGLISH_DRAFTS?: boolean; ENGLISH_PUBLICATION?: LocalPublicationDelivery; BACKUPS?: BackupService; DB?: Database; PUBLICATION?: PublicationDelivery; ASSETS?: { fetch(request: Request): Promise<Response> } };
+export type AppEnvironment = MediaEnvironment & { ENGLISH_DRAFTS?: boolean; ENGLISH_PUBLICATION?: EnglishDelivery; BACKUPS?: BackupService; DB?: Database; PUBLICATION?: PublicationDelivery; ASSETS?: { fetch(request: Request): Promise<Response> } };
 export async function handleAuthenticated(request: Request, env: AppEnvironment, actor: Actor, origin: string) {
   enforceMutationRequest(request, origin);
   const path = new URL(request.url).pathname;
