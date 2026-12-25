@@ -1,3 +1,4 @@
+import { englishDrafts } from './routes/english-drafts';
 import { backups, type BackupService } from './routes/backups';
 import { enforceMutationRequest, HttpError, type Actor } from './auth';
 import { ContentDraftRepository, type Database } from './repositories/content-drafts';
@@ -10,7 +11,7 @@ import { duplicate } from './routes/duplicate';
 import { tags } from './routes/tags';
 import { media, type MediaEnvironment } from './routes/media';
 import { wordpressLink } from './routes/wordpress-links';
-export type AppEnvironment = MediaEnvironment & { BACKUPS?: BackupService; DB?: Database; PUBLICATION?: PublicationDelivery; ASSETS?: { fetch(request: Request): Promise<Response> } };
+export type AppEnvironment = MediaEnvironment & { ENGLISH_DRAFTS?: boolean; BACKUPS?: BackupService; DB?: Database; PUBLICATION?: PublicationDelivery; ASSETS?: { fetch(request: Request): Promise<Response> } };
 export async function handleAuthenticated(request: Request, env: AppEnvironment, actor: Actor, origin: string) {
   enforceMutationRequest(request, origin);
   const path = new URL(request.url).pathname;
@@ -24,7 +25,7 @@ export async function handleAuthenticated(request: Request, env: AppEnvironment,
     return media(request, env.DB, env, actor);
   }
   if (path === '/api/publication' && request.method === 'GET') return Response.json({ enabled: ['blog', 'news', 'pressCoverage', 'video'].includes(new URL(request.url).searchParams.get('type') ?? '') ? Boolean(env.PUBLICATION?.supportsLocalBlog) : Boolean(env.PUBLICATION) });
-  if (path === '/api/session' && request.method === 'GET') return Response.json({ user: actor, backups: env.BACKUPS ? true : undefined });
+  if (path === '/api/session' && request.method === 'GET') return Response.json({ user: actor, englishDrafts: env.ENGLISH_DRAFTS || undefined, backups: env.BACKUPS ? true : undefined });
   if (path === '/api/tags' && request.method === 'GET') {
     if (!env.DB) throw new HttpError(503, 'storage_unavailable');
     return Response.json(await tags(env.DB));
@@ -35,6 +36,11 @@ export async function handleAuthenticated(request: Request, env: AppEnvironment,
   }
   if (path.startsWith('/api/contents')) {
     if (!env.DB) throw new HttpError(503, 'storage_unavailable');
+    const english = path.match(/^\/api\/contents\/([0-9a-f-]{36})\/english$/i);
+    if (english) {
+      if (env.ENGLISH_DRAFTS !== true) throw new HttpError(404, 'not_found');
+      return englishDrafts(request, env.DB, actor, english[1]);
+    }
     const action = path.match(/^\/api\/contents\/([0-9a-f-]{36})\/(publication|check-publication)$/i);
     if (action && !env.PUBLICATION?.supportsLocalBlog && ['blog', 'news', 'pressCoverage', 'video'].includes((await new ContentDraftRepository(env.DB).get(action[1]))?.type ?? '')) {
       if (action[2] === 'publication' && request.method === 'GET') return Response.json({ enabled: false, version: 0, published: false, url: null, operation: null });
