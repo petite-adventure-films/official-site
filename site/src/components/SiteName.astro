@@ -1,10 +1,12 @@
 ---
-const { currentPath } = Astro.props;
+const english = Astro.currentLocale === 'en';
 ---
 
-<a href="/" class="hover:text-gray-500">
+<a href={english ? '/en/' : '/'} class="hover:text-gray-500">
   <h1 class="text-center">
     <span class="font-site-name block text-2xl">Petite Adventure Films</span>
-    <span class="block leading-none">プチ・アドベンチャー・フィルムズ</span>
+    <span class="block leading-none"
+      >{english ? 'Independent Documentary Films' : 'プチ・アドベンチャー・フィルムズ'}</span
+    >
   </h1>
 </a>

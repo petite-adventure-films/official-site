@@ -1,4 +1,6 @@
 ---
+import { linksFor, review } from '@/i18n/site';
+const { english, pair, target } = linksFor(Astro.url.pathname);
 const currentPath = Astro.url.pathname;
 const isShop = currentPath.startsWith('/pafshop/') && currentPath !== '/pafshop/';
 const isCart = currentPath.includes('/pafshop/cart/');
@@ -14,13 +16,13 @@ const isCart = currentPath.includes('/pafshop/cart/');
           </a>
         ) : (
           <a href="/pafshop/" class="block text-xs hover:text-gray-500">
-            🛍️ SHOP
+            🛍️ SHOP{english ? ' (JP)' : ''}
           </a>
         )}
 
         <a
           href="https://x.com/brianandco"
-          aria-label="X（早川由美子）"
+          aria-label={english ? 'X (Yumiko Hayakawa)' : 'X（早川由美子）'}
           target="_blank"
           rel="noopener noreferrer"
           class="block h-4"
@@ -101,24 +103,37 @@ const isCart = currentPath.includes('/pafshop/cart/');
         </a>
 
         <a
-          href="https://en.petiteadventurefilms.com/"
-          target="_blank"
-          rel="noopener noreferrer"
+          href={review ? target : 'https://en.petiteadventurefilms.com/'}
+          target={review ? undefined : '_blank'}
+          rel={review ? undefined : 'noopener noreferrer'}
           class="block text-xs hover:text-gray-500"
         >
-          🌐 EN
+          🌐 {english ? '日本語' : review && !pair ? '英語版トップへ' : 'EN'}
         </a>
       </div>
     )
   }
 
   <ul class="mt-8 flex flex-wrap justify-center gap-x-8 gap-y-2">
-    <li><a href="/specified-commercial-transaction-law/">特定商取引法に基づく表記</a></li>
-    <li><a href="/copyrights-disclaimers/">サイトのご利用について</a></li>
-    <li><a href="/gathering-the-personal-information/">個人情報の扱いについて</a></li>
-    <li><a href="/privacy-policy/">プライバシーポリシー</a></li>
-    <li><a href="/system-requirements/">推奨環境</a></li>
-    <li><a href="/contact/">お問い合わせ</a></li>
+    <li>
+      <a href="/specified-commercial-transaction-law/"
+        >{english ? 'Legal notice (JP)' : '特定商取引法に基づく表記'}</a>
+    </li>
+    <li>
+      <a href="/copyrights-disclaimers/"
+        >{english ? 'Terms of use (JP)' : 'サイトのご利用について'}</a>
+    </li>
+    <li>
+      <a href="/gathering-the-personal-information/"
+        >{english ? 'Personal information (JP)' : '個人情報の扱いについて'}</a>
+    </li>
+    <li>
+      <a href="/privacy-policy/">{english ? 'Privacy policy (JP)' : 'プライバシーポリシー'}</a>
+    </li>
+    <li>
+      <a href="/system-requirements/">{english ? 'Browser requirements (JP)' : '推奨環境'}</a>
+    </li>
+    <li><a href="/contact/">{english ? 'Contact us (JP)' : 'お問い合わせ'}</a></li>
   </ul>
   <p class="mt-8 text-xs">© 2009 Petite Adventure Films. All rights reserved.</p>
 </footer>

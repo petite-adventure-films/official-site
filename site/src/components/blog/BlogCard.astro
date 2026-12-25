@@ -10,7 +10,7 @@ interface Props {
 }
 
 const { post } = Astro.props;
-const articlePath = `/${decodeWordPressSlug(post.name)}/`;
+const articlePath = `${Astro.currentLocale === 'en' ? '/en' : ''}/${decodeWordPressSlug(post.name)}/`;
 ---
 
 <a href={articlePath} class="relative block border border-black sm:hover:bg-gray-100">

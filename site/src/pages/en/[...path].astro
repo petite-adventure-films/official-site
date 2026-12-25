@@ -1,0 +1,59 @@
+---
+import { paths, posts } from '@/i18n/site';
+import { description } from '@/i18n/en';
+import { createMetaDescription } from '@/lib/seo';
+import HomeLayout from '@layouts/HomeLayout.astro';
+import PostLayout from '@layouts/PostLayout.astro';
+import BlogCard from '@components/blog/BlogCard.astro';
+import ArchiveList from '@components/ArchiveList.astro';
+import ArticleContents from '@components/ArticleContents.astro';
+import PublishedDate from '@components/PublishedDate.astro';
+import Section from '@components/Section.astro';
+
+export function getStaticPaths() {
+  return Array.from(paths, (path) => ({
+    params: { path: path.slice(1, -1) || undefined },
+  }));
+}
+const slug = Astro.params.path;
+const article = posts.find((p) => p.name === slug);
+const blog = slug === 'blog';
+const archiveDescription = 'Notes on documentary filmmaking by Yumiko Hayakawa.';
+---
+
+{
+  article ? (
+    <PostLayout
+      title={article.title}
+      description={createMetaDescription(article.content ?? '')}
+      ogType="article"
+      ogImage={article.thumbnail || undefined}
+      crumbs={[{ name: 'BLOG', to: '/en/blog/' }]}
+    >
+      <PublishedDate slot="lead" date={article.published} />
+      <ArticleContents contents={article.content} />
+    </PostLayout>
+  ) : blog ? (
+    <PostLayout title="BLOG" description={archiveDescription}>
+      <ArchiveList>
+        {posts.map((post) => (
+          <li>
+            <BlogCard {post} />
+          </li>
+        ))}
+      </ArchiveList>
+    </PostLayout>
+  ) : (
+    <HomeLayout {description}>
+      <Section title="BLOG" viewMoreTo="/en/blog/">
+        <ArchiveList>
+          {posts.map((post) => (
+            <li>
+              <BlogCard {post} />
+            </li>
+          ))}
+        </ArchiveList>
+      </Section>
+    </HomeLayout>
+  )
+}

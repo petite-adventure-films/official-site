@@ -1,5 +1,9 @@
 ---
-const currentPath = Astro.url.pathname;
+import { navigation } from '@/i18n/en';
+import { paths } from '@/i18n/site';
+const english = Astro.currentLocale === 'en';
+const currentPath = english ? Astro.url.pathname.slice(3) : Astro.url.pathname;
+const pathFor = (key: string) => (key ? '/' + key + '/' : '/');
 
 const NAV = {
   '': 'HOME',
@@ -37,17 +41,22 @@ const isActive = (key: string) => {
       class="absolute top-0 left-1/2 w-48 min-w-max -translate-x-1/2 border border-black bg-white px-2 pt-12 pb-2 text-xs"
     >
       {
-        Object.entries(NAV).map(([key, name]) => (
-          <a
-            href={key === '' ? '/' : `/${key}/`}
-            class:list={[
-              'palt block border-t border-black px-4 py-2 text-center hover:bg-gray-100 hover:text-black',
-              isActive(key) ? 'bg-gray-100' : '',
-            ]}
-          >
-            {name}
-          </a>
-        ))
+        Object.entries(english ? navigation : NAV).map(([key, name]) => {
+          const path = pathFor(key);
+          const translated = english && paths.has(path);
+          return (
+            <a
+              href={translated ? '/en' + path : path}
+              class:list={[
+                'palt block border-t border-black px-4 py-2 text-center hover:bg-gray-100 hover:text-black',
+                isActive(key) ? 'bg-gray-100' : '',
+              ]}
+            >
+              {name}
+              {english && !translated ? ' (JP)' : ''}
+            </a>
+          );
+        })
       }
     </nav>
   </div>

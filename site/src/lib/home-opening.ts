@@ -57,8 +57,12 @@ export const initializeHomeOpening = () => {
   const updateToggle = () => {
     if (motionToggle) {
       motionToggle.textContent = videos.some((video) => !video.paused && !video.hidden)
-        ? '背景動画を停止'
-        : '背景動画を再生';
+        ? root.lang === 'en'
+          ? 'Pause background video'
+          : '背景動画を停止'
+        : root.lang === 'en'
+          ? 'Play background video'
+          : '背景動画を再生';
     }
   };
 
