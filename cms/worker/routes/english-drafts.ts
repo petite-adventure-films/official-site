@@ -58,5 +58,9 @@ export async function englishDrafts(request: Request, db: Database, actor: Actor
   if (request.method !== 'POST') throw new HttpError(405, 'method_not_allowed');
   const input: unknown = await readJson(request);
   if (!validRequest(input)) throw new HttpError(422, 'invalid_english_draft');
-  return Response.json(await repo.write(actor, input));
+  try {return Response.json(await repo.write(actor, input));}
+  catch(error){
+    if(String(error).includes('english_withdraw_required'))throw new HttpError(409,'english_withdraw_required');
+    throw error;
+  }
 }

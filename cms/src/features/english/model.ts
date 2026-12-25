@@ -43,7 +43,23 @@ export function englishStatus(state: EnglishState, busy: boolean, dirty: boolean
 export function englishHint(hasArticle: boolean, state?: EnglishState) {
   if (!hasArticle) return '日本語の記事を保存すると選択できます。';
   if (!state) return '英語版の設定を確認中です。';
-  if (state.enabled) return '手入力の下書きのみ。翻訳・公開は行いません。';
+  if (state.enabled) return 'English タブで英訳の編集と公開ができます。';
   if (state.draft) return '保存済みの英訳と履歴は残っています。';
   return '英語版を作成する場合は「あり」にします。';
 }
+
+export type EnglishReleaseState = {
+  live: { id: string; revision: number; source: string; url: string } | null;
+  operation: {
+    id: string;
+    state: 'pending' | 'failed' | 'succeeded';
+    action: 'publish' | 'withdraw';
+  } | null;
+};
+export type EnglishReleaseRequest = {
+  action: 'publish' | 'withdraw';
+  operationId: string;
+  expectedVersion: number;
+  sourceRevision: string;
+  previousId: string | null;
+};

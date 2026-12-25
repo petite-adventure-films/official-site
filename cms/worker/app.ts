@@ -1,3 +1,6 @@
+import type { LocalPublicationDelivery } from './adapters/local-publication';
+import { reconcileEnglishPublication } from './services/english-publication';
+import { englishPublication } from './routes/english-publication';
 import { englishDrafts } from './routes/english-drafts';
 import { backups, type BackupService } from './routes/backups';
 import { enforceMutationRequest, HttpError, type Actor } from './auth';
@@ -11,7 +14,7 @@ import { duplicate } from './routes/duplicate';
 import { tags } from './routes/tags';
 import { media, type MediaEnvironment } from './routes/media';
 import { wordpressLink } from './routes/wordpress-links';
-export type AppEnvironment = MediaEnvironment & { ENGLISH_DRAFTS?: boolean; BACKUPS?: BackupService; DB?: Database; PUBLICATION?: PublicationDelivery; ASSETS?: { fetch(request: Request): Promise<Response> } };
+export type AppEnvironment = MediaEnvironment & { ENGLISH_DRAFTS?: boolean; ENGLISH_PUBLICATION?: LocalPublicationDelivery; BACKUPS?: BackupService; DB?: Database; PUBLICATION?: PublicationDelivery; ASSETS?: { fetch(request: Request): Promise<Response> } };
 export async function handleAuthenticated(request: Request, env: AppEnvironment, actor: Actor, origin: string) {
   enforceMutationRequest(request, origin);
   const path = new URL(request.url).pathname;
@@ -36,6 +39,14 @@ export async function handleAuthenticated(request: Request, env: AppEnvironment,
   }
   if (path.startsWith('/api/contents')) {
     if (!env.DB) throw new HttpError(503, 'storage_unavailable');
+    if (env.ENGLISH_PUBLICATION && request.method === 'POST' && path.endsWith('/publication')) {
+      await reconcileEnglishPublication(env.DB, env.ENGLISH_PUBLICATION);
+    }
+    const englishRelease=path.match(/^\/api\/contents\/([0-9a-f-]{36})\/english\/(publication|preview)$/i);
+    if(englishRelease){
+      if(!env.ENGLISH_PUBLICATION || !env.ENGLISH_DRAFTS)throw new HttpError(404,'not_found');
+      return englishPublication(request,env.DB,actor,englishRelease[1],env.ENGLISH_PUBLICATION,englishRelease[2]==='preview');
+    }
     const english = path.match(/^\/api\/contents\/([0-9a-f-]{36})\/english$/i);
     if (english) {
       if (env.ENGLISH_DRAFTS !== true) throw new HttpError(404, 'not_found');

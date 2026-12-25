@@ -17,6 +17,7 @@ import {
 import { EditorLayout, Section } from '../../components/Layout';
 import { BodyEditor } from '../blog/components/BodyEditor';
 import { englishHistory, englishStatus, englishHint, type EnglishText } from './model';
+import { EnglishPublicationControls } from './EnglishPublicationControls';
 import { useEnglishDraft } from './useEnglishDraft';
 
 function ReadOnlyText({ text }: { text: EnglishText }) {
@@ -37,6 +38,7 @@ export function EnglishEditorLayout({
   aside: ReactNode;
   contentId?: string;
 }) {
+  const [protectRelease, setProtectRelease] = useState(false);
   const [english, setEnglish] = useState(false);
   const draft = useEnglishDraft(contentId);
   const { state, value, locked, history } = draft;
@@ -66,7 +68,7 @@ export function EnglishEditorLayout({
         control={
           <Switch
             checked={enabled}
-            disabled={!state || locked}
+            disabled={!state || locked || protectRelease}
             onChange={(_, checked) => draft.change({ action: 'configure', enabled: checked })}
           />
         }
@@ -76,6 +78,15 @@ export function EnglishEditorLayout({
         <Typography variant="body2">英訳に未保存の変更があります。</Typography>
       )}
       {!showEnglish && error}
+      {showEnglish && enabled && state && contentId && (
+        <EnglishPublicationControls
+          id={contentId}
+          state={state}
+          dirty={draft.dirty}
+          disabled={locked}
+          onBusy={setProtectRelease}
+        />
+      )}
     </Section>
   );
   const entries = englishHistory(state?.history ?? []);
@@ -133,7 +144,7 @@ export function EnglishEditorLayout({
                 {enabled && (
                   <Button
                     variant="contained"
-                    disabled={locked || !draft.dirty}
+                    disabled={locked || (!draft.dirty && !changed)}
                     onClick={() =>
                       draft.change({
                         action: 'save',
@@ -142,7 +153,7 @@ export function EnglishEditorLayout({
                       })
                     }
                   >
-                    英訳を下書き保存
+                    {changed ? '原文を確認して英訳を下書き保存' : '英訳を下書き保存'}
                   </Button>
                 )}
               </div>

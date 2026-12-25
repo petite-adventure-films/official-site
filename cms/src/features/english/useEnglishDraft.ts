@@ -64,9 +64,11 @@ export function useEnglishDraft(id?: string) {
       if (e instanceof ApiError && e.status < 500) {
         setPending(undefined);
         setError(
-          e.status === 409
-            ? '原文または英訳が更新されました。入力内容を控えてから再読み込みしてください。'
-            : '保存できませんでした。入力内容とログイン状態を確認してください。',
+          e.code === 'english_withdraw_required'
+            ? 'English タブで英語版を非公開にしてから「なし」にしてください。'
+            : e.status === 409
+              ? '原文または英訳が更新されました。入力内容を控えてから再読み込みしてください。'
+              : '保存できませんでした。入力内容とログイン状態を確認してください。',
         );
       } else setError('保存結果を確認できませんでした。同じ操作を再試行してください。');
     } finally {

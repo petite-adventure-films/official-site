@@ -1,6 +1,6 @@
 # #345 記事ごとの英語版管理
 
-**ブログの手入力と履歴をローカル実装済み。自動翻訳・公開は設計案** ｜ [管理画面 #345](https://github.com/petite-adventure-films/official-site/issues/345) ｜ [翻訳 #302](https://github.com/petite-adventure-films/official-site/issues/302) ｜ [公開サイト #344](https://github.com/petite-adventure-films/official-site/issues/344)
+**ブログの手入力・履歴・プレビュー・公開・非公開をローカル実装済み。自動翻訳は設計案** ｜ [管理画面 #345](https://github.com/petite-adventure-films/official-site/issues/345) ｜ [翻訳 #302](https://github.com/petite-adventure-films/official-site/issues/302) ｜ [公開サイト #344](https://github.com/petite-adventure-films/official-site/issues/344)
 
 [現在の実装範囲と動作確認](quickstart.md)
 
@@ -34,7 +34,7 @@
 | 操作 | 日本語 | 英語と再開方法 |
 | --- | --- | --- |
 | 英語版のみ非公開 | 変更なし | 翻訳対象のまま公開を停止。再公開は明示操作 |
-| 「なし」に変更 | 変更なし | 公開中なら「英語版の公開も取り下げます。英訳と履歴は残ります」と確認。キャンセル時は元の状態。確定後は新規翻訳も停止 |
+| 「なし」に変更 | 変更なし | 先に英語版を非公開にしてから「なし」に変更する。英訳と履歴は保持 |
 | 日本語を非公開 | 取り下げ | 同じ配備で英語も取り下げる。日本語を再公開しても旧訳は自動復活しない |
 
 配備完了までは「取り下げ中」。失敗・結果不明を「非公開」と表示しない。再開時は保存済み英訳を利用できる。

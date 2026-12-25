@@ -7,7 +7,8 @@ test('blog English draft survives tab changes, restoration, disabling and reload
   const title = page.getByRole('textbox', { name: 'タイトル', exact: true });
   await title.fill('日本語の確認');
   const setting = page.getByRole('switch', { name: /英語版/ });
-  await setting.check();
+  await setting.click();
+  await expect(setting).toBeChecked();
   const english = page.getByRole('tab', { name: 'English' });
   await english.click();
   const enTitle = page.getByRole('textbox', { name: '英語タイトル' });
@@ -31,13 +32,15 @@ test('blog English draft survives tab changes, restoration, disabling and reload
   await page.getByRole('button', { name: 'この版を新しい下書きに復元' }).click();
   await expect(page.getByRole('button', { name: '第3版 First' })).toBeVisible();
   await expect(body).toHaveText('Original text');
-  await setting.uncheck();
+  await setting.click();
+  await expect(setting).not.toBeChecked();
   await expect(save).toHaveCount(0);
   await page.reload();
   await expect(title).toHaveValue('日本語の確認');
   await english.click();
   await expect(save).toHaveCount(0);
-  await setting.check();
+  await setting.click();
+  await expect(setting).toBeChecked();
   await expect(enTitle).toHaveValue('First');
   await expect(body).toHaveText('Original text');
 });

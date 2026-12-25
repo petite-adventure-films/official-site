@@ -27,6 +27,7 @@ type Node = {
   marks?: Node[];
 };
 type Entry = {
+  english?: Pick<BlogDraft,'title'|'body'>;
   imported?: import('../../../packages/content-schema/types/cms-events').ImportedRoute;
   path: string;
   legacy?: { id: number; slug: string; publishedAt: string };
@@ -165,6 +166,7 @@ export async function readCmsRelease() {
   const file = process.env.CMS_BLOG_RELEASE_SNAPSHOT;
   if (!file)
     return {
+      preview: undefined,
       blogs: [],
       articles: [],
       taxonomy: undefined,
@@ -174,11 +176,13 @@ export async function readCmsRelease() {
       },
     };
   const {
+    preview,
     blogs,
     articles = [],
     assets,
     taxonomy,
   } = JSON.parse(await readFile(file, 'utf8')) as {
+    preview?: NonNullable<Entry['english']> & { publishedAt?: string };
     blogs: Entry[];
     articles?: import('./released-cms-articles').ArticleEntry[];
     assets: { id: string; extension: string; display?: string }[];
@@ -197,7 +201,7 @@ export async function readCmsRelease() {
     if (asset.display) display.set(asset.id, `/__cms-media/${asset.id}.${asset.display}.webp`);
   }
   const render = createBodyRenderer(assetPath, display);
-  return { blogs, articles, render, assetPath, taxonomy };
+  return { blogs, articles, render, assetPath, taxonomy, preview };
 }
 export async function releasedCmsBlogs() {
   const { blogs, render, taxonomy } = await readCmsRelease();
