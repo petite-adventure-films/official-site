@@ -4,10 +4,17 @@ interface ModalProps {
   open: boolean;
   onClose: () => void;
   ariaLabel: string;
+  closeLabel?: string;
   children: ReactNode;
 }
 
-export default function Modal({ open, onClose, ariaLabel, children }: ModalProps) {
+export default function Modal({
+  open,
+  onClose,
+  ariaLabel,
+  closeLabel = '閉じる',
+  children,
+}: ModalProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
@@ -61,7 +68,7 @@ export default function Modal({ open, onClose, ariaLabel, children }: ModalProps
     >
       <button
         type="button"
-        aria-label="閉じる"
+        aria-label={closeLabel}
         className="fixed top-4 right-0 z-10 flex size-14 items-center justify-center bg-transparent text-4xl leading-none text-black sm:hover:text-gray-500"
         onClick={onClose}
         autoFocus

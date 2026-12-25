@@ -1,0 +1,60 @@
+---
+import { paths, posts, page } from '@/i18n/site';
+import { archiveDescription } from '@/i18n/en';
+import { createMetaDescription } from '@/lib/seo';
+import HomeLayout from '@layouts/HomeLayout.astro';
+import PostLayout from '@layouts/PostLayout.astro';
+import BlogCard from '@components/blog/BlogCard.astro';
+import ArchiveList from '@components/ArchiveList.astro';
+import ArticleContents from '@components/ArticleContents.astro';
+import PublishedDate from '@components/PublishedDate.astro';
+import Section from '@components/Section.astro';
+
+export function getStaticPaths() {
+  return Array.from(paths, (path) => ({
+    params: { path: path.slice(1, -1) || undefined },
+  }));
+}
+const slug = Astro.params.path;
+const article = posts.find((p) => p.name === slug);
+const blog = slug === 'blog';
+const { t, nav } = page(Astro.url);
+const blogLink = nav('blog');
+---
+
+{
+  article ? (
+    <PostLayout
+      title={article.title}
+      description={createMetaDescription(article.content ?? '')}
+      ogType="article"
+      ogImage={article.thumbnail || undefined}
+      crumbs={[{ name: blogLink.label, to: blogLink.href }]}
+    >
+      <PublishedDate slot="lead" date={article.published} />
+      <ArticleContents contents={article.content} />
+    </PostLayout>
+  ) : blog ? (
+    <PostLayout title={blogLink.label} description={archiveDescription}>
+      <ArchiveList>
+        {posts.map((post) => (
+          <li>
+            <BlogCard {post} />
+          </li>
+        ))}
+      </ArchiveList>
+    </PostLayout>
+  ) : (
+    <HomeLayout description={t.description}>
+      <Section title={blogLink.label} viewMoreTo={blogLink.href}>
+        <ArchiveList>
+          {posts.map((post) => (
+            <li>
+              <BlogCard {post} />
+            </li>
+          ))}
+        </ArchiveList>
+      </Section>
+    </HomeLayout>
+  )
+}

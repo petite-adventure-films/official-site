@@ -1,7 +1,8 @@
 ---
 import JsonLd from '@components/JsonLd.astro';
-import { SITE_DESCRIPTION, SITE_NAME } from '@/constants/seo';
-
+import { SITE_NAME } from '@/constants/seo';
+import { page } from '@/i18n/site';
+const { t } = page(Astro.url);
 const siteUrl = new URL('/', Astro.site).href;
 const organizationId = `${siteUrl}#organization`;
 const websiteId = `${siteUrl}#website`;
@@ -14,19 +15,16 @@ const data = {
       '@id': organizationId,
       name: SITE_NAME,
       url: siteUrl,
-      sameAs: [
-        'https://x.com/brianandco',
-        'https://www.youtube.com/user/petiteadventurefilms',
-      ],
+      sameAs: ['https://x.com/brianandco', 'https://www.youtube.com/user/petiteadventurefilms'],
     },
     {
       '@type': 'WebSite',
       '@id': websiteId,
       url: siteUrl,
       name: SITE_NAME,
-      description: SITE_DESCRIPTION,
+      description: t.description,
       publisher: { '@id': organizationId },
-      inLanguage: 'ja-JP',
+      inLanguage: t.language,
     },
   ],
 };

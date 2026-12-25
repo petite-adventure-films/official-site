@@ -1,10 +1,11 @@
 ---
-const { currentPath } = Astro.props;
+import { page } from '@/i18n/site';
+const { t, nav } = page(Astro.url);
 ---
 
-<a href="/" class="hover:text-gray-500">
+<a href={nav('').href} class="hover:text-gray-500">
   <h1 class="text-center">
     <span class="font-site-name block text-2xl">Petite Adventure Films</span>
-    <span class="block leading-none">プチ・アドベンチャー・フィルムズ</span>
+    <span class="block leading-none">{t.siteName}</span>
   </h1>
 </a>
