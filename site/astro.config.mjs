@@ -15,6 +15,7 @@ const publicationPages = [];
 
 export default defineConfig({
   output: 'static',
+  i18n: { locales: ['ja', 'en'], defaultLocale: 'ja', routing: { prefixDefaultLocale: false } },
   site,
   integrations: [
     react(),
@@ -25,6 +26,7 @@ export default defineConfig({
       customPages: publicationPages,
       filter: (page) => {
         const pathname = new URL(page).pathname;
+        if (pathname.startsWith('/en/')) return false; // Review pages are not indexable.
         return ![
           '/404.html',
           '/contact/error/',

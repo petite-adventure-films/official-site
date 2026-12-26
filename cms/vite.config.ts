@@ -12,6 +12,6 @@ export default defineConfig({
     host: '127.0.0.1',
     port: 5174,
     strictPort: true,
-    proxy: { '/api': 'http://127.0.0.1:8787' },
+    proxy: { '/ja/':'http://127.0.0.1:8787','/en/':'http://127.0.0.1:8787','/api': 'http://127.0.0.1:8787' },
   },
 });

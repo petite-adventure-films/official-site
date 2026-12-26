@@ -1,13 +1,9 @@
 ---
 import { publicationKey } from '@/lib/publication-key';
-import Layout from '@layouts/Layout.astro';
+import HomeLayout from '@layouts/HomeLayout.astro';
 import { Image } from 'astro:assets';
 import ArticleContents from '@components/ArticleContents.astro';
-import ButtonLink from '@components/ButtonLink.astro';
 import H3 from '@components/H3.astro';
-import HomeHero from '@components/HomeHero.astro';
-import HomeOpening from '@components/HomeOpening.astro';
-import HomeVideoModal from '@components/HomeVideoModal';
 import PublishedDate from '@components/PublishedDate.astro';
 import Section from '@components/Section.astro';
 import bannerImage from '@assets/images/films/banner_takahatadai73.jpg';
@@ -25,46 +21,7 @@ const description =
   'インディペンデントのドキュメンタリー監督、早川由美子の作品と上映情報を紹介しています。';
 ---
 
-<Layout
-  title=""
-  description={description}
-  ogImage="/assets/images/op.png"
-  wrapperClass="home-content"
->
-  <Fragment slot="head">
-    <script is:inline>
-      (() => {
-        const key = 'paf:home-opening:v1';
-        let hasSeenOpening = false;
-        try {
-          hasSeenOpening = sessionStorage.getItem(key) === 'seen';
-        } catch {
-          // Storageが使えない場合は、通常どおりOPを再生する。
-        }
-        document.documentElement.dataset.homeOpening = hasSeenOpening ? 'skip' : 'pending';
-      })();
-    </script>
-  </Fragment>
-
-  <Fragment slot="background">
-    <HomeOpening />
-  </Fragment>
-
-  <HomeHero />
-  <HomeVideoModal client:load />
-
-  <nav aria-label="主要コンテンツ" class="mt-8 flex flex-wrap justify-center gap-2">
-    <ButtonLink href="/events/">📢 上映会・イベント</ButtonLink>
-    <ButtonLink href="/films/">🎬 映画</ButtonLink>
-    <ButtonLink href="/director/" type="secondary">😀 監督プロフィール</ButtonLink>
-    <ButtonLink href="/channel/" type="secondary">📺 チャンネル</ButtonLink>
-    <ButtonLink href="/media/" type="secondary">⭐ メディア紹介</ButtonLink>
-    <ButtonLink href="/four-walling/" type="secondary">🍿 自主上映について</ButtonLink>
-    <ButtonLink href="/workshop/" type="secondary">📹 映像制作を学びませんか？</ButtonLink>
-    <ButtonLink href="/blog/" type="secondary">📝 BLOG</ButtonLink>
-    <ButtonLink href="/pafshop/" type="shop">🛍️ SHOP</ButtonLink>
-  </nav>
-
+<HomeLayout {description}>
   <Section title="お知らせ" viewMoreTo="/news/">
     <ul>
       {
@@ -86,4 +43,4 @@ const description =
       class="block w-full sm:group-hover:opacity-75"
     />
   </a>
-</Layout>
+</HomeLayout>

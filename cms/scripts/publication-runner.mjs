@@ -2,7 +2,7 @@ import { validateStagingManifest } from './staging-manifest.mjs';
 import { createServer } from 'node:http';
 import { spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { mkdir, readFile, writeFile, rename, stat, readdir } from 'node:fs/promises';
+import { mkdtemp, rm, mkdir, readFile, writeFile, rename, stat, readdir } from 'node:fs/promises';
 import { resolve, join, extname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 const astro = fileURLToPath(new URL('../../site/', import.meta.url));
@@ -39,6 +39,24 @@ export async function writeBlogAssets(out, assets) {
     if (!/^asset_[a-f0-9]{32}$/.test(id) || !['png', 'jpg', 'gif', 'webp', 'pdf'].includes(extension)) throw new Error('invalid_blog_asset');
     await writeFile(join(dir, `${id}.${extension}`), Buffer.from(bytes, 'base64'), { flag: 'wx' });
   }
+}
+async function checkEnglish(out,body){
+  const expected=new Set((body.blogs??[]).filter(blog=>blog.english).map(blog=>decodeURIComponent(blog.path.slice(1,-1))));
+  const actual=await readdir(join(out,'en'),{withFileTypes:true});
+  for(const entry of actual) if(entry.isDirectory() && entry.name!=='blog' && !expected.has(entry.name))throw Error('unexpected_english_page');
+  const list=await readFile(join(out,'en/blog/index.html'),'utf8');
+  for(const blog of body.blogs??[]){
+    const slug=decodeURIComponent(blog.path.slice(1,-1));
+    if(!slug || /[/\\]/.test(slug) || slug==='.' || slug==='..') throw Error('invalid_english_path');
+    const original=await readFile(join(out,slug,'index.html'),'utf8');
+    if(original.includes('hreflang="en"')!==!!blog.english) throw Error('english_link_mismatch');
+    if(blog.english){
+      const html=await readFile(join(out,'en',slug,'index.html'),'utf8');
+      if(!html.includes('hreflang="ja"') || (!list.includes('href="/en/'+slug+'/"') && !list.includes('href="/en'+blog.path+'"')))throw Error('english_article_missing');
+    }
+  }
+  const change=body.englishChange;
+  if(change && expected.has(decodeURIComponent(change.path.slice(4,-1)))!==change.visible) throw Error('english_publication_mismatch');
 }
 export async function checkBlogPaths(out, blogs, redirects) {
   for (const { path } of blogs) {
@@ -96,28 +114,60 @@ export async function startPublicationRunner(root, { controlPort = 8789, sitePor
     return `${d.operationId}-${d.attempt}`;
   };
   const result = (d, status, hash) => ({ status, operationId: d.operationId, attempt: d.attempt, hash: d.hash, receipt: `${keyOf(d)}:${hash}` });
-  async function inspect(d) {
+  async function inspect(d,english=false) {
     const key = keyOf(d);
     const record = await readJson(join(root, key, 'record.json')).catch(() => null);
+    if(!record && english && !running.has(key))return {status:'missing'};
     if (record && record.hash !== d.hash) throw new Error('delivery_mismatch');
     if (record?.status === 'succeeded' || active?.key === key) return result(d, 'succeeded', record.releaseHash);
     if (record?.status === 'failed' || (record && !running.has(key))) return result(d, 'failed', record.releaseHash);
     return { status: 'unknown' };
   }
-  async function build(body, key, dir, releaseHash) {
-    const { delivery: d, redirects } = body;
-    try {
-      const out = join(dir, 'site');
+  async function renderSite(dir,out) {
       await new Promise((res, rej) => {
         child = spawn(process.execPath, [join(astro, 'node_modules/astro/bin/astro.mjs'), 'build', '--outDir', out], {
-          cwd: astro, env: { ...process.env, CMS_EVENT_SNAPSHOT: '', CMS_RELEASE_SNAPSHOT: join(dir, 'snapshot.json'), CMS_BLOG_RELEASE_SNAPSHOT: join(dir, 'blogs.json'), CMS_SITE_ORIGIN: siteOrigin, TZ: 'Asia/Tokyo' },
+          cwd: astro, env: { ...process.env, CMS_LOCAL_ENGLISH: '1', PAF_EN_REVIEW: '', CMS_EVENT_SNAPSHOT: '', CMS_RELEASE_SNAPSHOT: join(dir, 'snapshot.json'), CMS_BLOG_RELEASE_SNAPSHOT: join(dir, 'blogs.json'), CMS_SITE_ORIGIN: siteOrigin, TZ: 'Asia/Tokyo' },
           stdio: ['ignore', 'ignore', 'pipe'],
         });
         let error = ''; child.stderr.on('data', chunk => { error = (error + chunk).slice(-3000); });
         child.on('error', rej); child.on('exit', code => code === 0 ? res() : rej(new Error(`Astro build failed (${code}): ${error}`)));
       });
+  }
+  // Temporary drafts never become the active site and are not served from the site port.
+  async function preview({text,assets}) {
+    const dir=await mkdtemp(join(root,'preview-'));
+    try {
+      const out=join(dir,'site');
+      await atomic(join(dir,'snapshot.json'),{schemaVersion:'cms-events/v1',events:[],filmTags:[],eventTags:[]});
+      await atomic(join(dir,'blogs.json'),{preview:text,blogs:[],assets:assets.map(({id,extension})=>({id,extension}))});
+      await renderSite(dir,out);
+      let html=await readFile(join(out,'en/cms-preview/index.html'),'utf8');
+      // Inline only the generated local styles and referenced images for the sandboxed frame.
+      for(const [tag,file] of html.matchAll(/<link[^>]*href="\/(_astro\/[a-z0-9._-]+\.css)"[^>]*>/gi)){
+        const css=await readFile(join(out,file),'utf8');
+        html=html.replace(tag,()=>'<style>'+css+'</style>');
+      }
+      for(const {id,extension,bytes} of assets) {
+        if(mime['.'+extension]?.startsWith('image/')) {
+          html=html.replaceAll('src="/__cms-media/'+id+'.'+extension+'"','src="data:'+mime['.'+extension]+';base64,'+bytes+'"');
+        }
+      }
+      // No external requests, inline script execution or navigation from private copy.
+      html=html.replace(/<head[^>]*>/i,tag=>tag+`<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">`)
+        .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,'')
+        .replace(/<a\b[^>]*>/gi,'<a>');
+      return {html};
+    }finally{await rm(dir,{recursive:true,force:true});}
+  }
+  async function build(body, key, dir, releaseHash) {
+    const { delivery: d, redirects } = body;
+    try {
+      const out = join(dir, 'site');
+      await renderSite(dir,out);
+
       await checkWithdrawnPaths(out, body.withdrawn ?? []);
       await checkBlogPaths(out, body.blogs ?? [], redirects);
+      await checkEnglish(out,body);
       await checkArticlePaths(out, body.articles ?? []);
       await writeBlogAssets(out, body.assets ?? []);
       const target = resolve(out, `.${decodeURIComponent(d.routes.canonicalPath.split('#')[0])}`, 'index.html');
@@ -139,13 +189,27 @@ export async function startPublicationRunner(root, { controlPort = 8789, sitePor
       // No browser or cross-origin calls: only the loopback Worker may submit JSON.
       if (req.method !== 'POST' || req.headers.origin || req.headers['x-cms-runner'] !== 'local-publication' || req.headers['content-type'] !== 'application/json') { res.writeHead(403).end(); return; }
       let input = ''; for await (const chunk of req) { input += chunk; if (input.length > 64 * 1024 * 1024) throw new Error('too_large'); }
-      const body = JSON.parse(input); const d = body.delivery; const key = keyOf(d);
+      const body = JSON.parse(input);
+      if(req.url==='/english-preview'){
+        if(building){res.writeHead(409).end();return;}
+        building=true;
+        try {
+          const page=await preview(body);
+          res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'}).end(JSON.stringify(page));
+        }finally{building=false;child=undefined;}
+        return;
+      }
+      const d = body.delivery; const key = keyOf(d);
       if (req.url !== '/deploy' && req.url !== '/inspect') { res.writeHead(404).end(); return; }
       if (req.url === '/deploy') {
         const dir = join(root, key);
         const prior = await readJson(join(dir, 'record.json')).catch(() => null);
         if (!prior) {
-          if (building) { res.writeHead(409).end(); return; }
+          if (building) {
+            const outcome = running.has(key) ? {status:'unknown'} : result(d,'failed','busy');
+            res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify(outcome));
+            return;
+          }
           if (digest(JSON.stringify(d.payload)) !== d.hash || !Array.isArray(body.redirects)) throw new Error('invalid_payload');
           if(d.action==='withdraw') validateStagingManifest(body);
           building = true; running.add(key);
@@ -163,7 +227,7 @@ export async function startPublicationRunner(root, { controlPort = 8789, sitePor
           }
         }
       }
-      res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify(await inspect(d)));
+      res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify(await inspect(d,body.english)));
     } catch (error) { console.error('Local runner request:', error.message); res.writeHead(503).end(); }
   });
   const site = createServer(async (req, res) => {

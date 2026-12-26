@@ -8,6 +8,7 @@ export default {
   async fetch(request: Request, env: Partial<AuthConfig> & AppEnvironment & {
     PUBLICATION_TARGET?: string;
     STAGING_HOSTED_PUBLICATION?: string;
+    MIGRATION_ENGLISH?: string;
     MIGRATION_INCREMENTAL_PUBLICATION?: string;
     STAGING_DEPLOY_HOOK?: string;
     MIGRATION_ACTIONS_TOKEN?: string;
@@ -43,6 +44,9 @@ export default {
         }, actor, env.CMS_ORIGIN!));
       }
       const target = publicationTarget(env.PUBLICATION_TARGET);
+      if (env.PUBLICATION_TARGET === 'migration' && env.CMS_ORIGIN === target.cmsOrigin && env.DB && env.ASSETS && env.MIGRATION_ENGLISH === 'true') {
+        env = { ...env, EDITIONS: true };
+      }
       const temporaryRunner = target.cmsOrigin === stagingCmsOrigin && env.CMS_ORIGIN === stagingCmsOrigin && env.STAGING_RUNNER_URL && env.STAGING_RUNNER_SECRET && access ?
         stagingRunner(env.STAGING_RUNNER_URL, env.STAGING_RUNNER_SECRET) : null;
       const runner = env.CMS_ORIGIN === target.cmsOrigin && env.STAGING_HOSTED_PUBLICATION === 'true' && env.DB && env.MEDIA && access && publicationTrigger(env)

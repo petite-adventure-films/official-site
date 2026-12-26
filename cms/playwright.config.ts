@@ -13,7 +13,7 @@ export default defineConfig({
     viewport: { width: 1440, height: 1000 },
   },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 1000 } } }],
-  webServer: {
+  webServer: process.env.CMS_EDITION_E2E==='1'?undefined:{
     command: 'pnpm run dev',
     url: 'http://127.0.0.1:5174',
     reuseExistingServer: false,

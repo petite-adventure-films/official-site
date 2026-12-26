@@ -1,3 +1,4 @@
+import type { EnglishText } from '../../src/features/english/model';
 import { activePublicationReads } from './active-publications';
 import { bodyAssetReferences } from '../../../packages/content-schema/body-media';
 import { legacyBlogMetadata } from './legacy-blog';
@@ -17,7 +18,7 @@ import { publishedImportedRoutes } from './imported-routes';
 import { importedPublicationDates } from './imported-publication-dates';
 import { buildPublicationAssets } from './publication-assets';
 
-export async function buildPublicationManifest(db: Database, media: MediaBucket | undefined, delivery: Delivery, target?: string, onlyCandidate = false) {
+export async function buildPublicationManifest(db: Database, media: MediaBucket | undefined, delivery: Delivery, target?: string, onlyCandidate = false, english?: {entries: Map<string,EnglishText>; publishedAt?:string}) {
   db = await activePublicationReads(db);
   const isWithdrawal=delivery.action==='withdraw';
   const withdrawalTable=!onlyCandidate && await db.prepare("SELECT 1 FROM sqlite_master WHERE name='publication_withdrawals'").first();
@@ -69,17 +70,21 @@ export async function buildPublicationManifest(db: Database, media: MediaBucket 
   const redirects = [];
   for (const event of snapshot.events) redirects.push(...(event.id === delivery.contentId ? delivery.routes : routesById.get(event.id)!).redirects);
   const blogs = [];
+  function translation(id:string) {
+    const text=english?.entries.get(id);
+    return text ? { english: text } : {};
+  }
   for (const row of published.results) {
     const content = blogDraftFromPublication(JSON.parse(row.payload));
     if (!content || row.slug !== localBlogSlugPrefix + content.slug) throw new Error('invalid_blog_release');
     const routes = routesById.get(row.content_id)!;
     const legacy = legacyById.get(row.content_id);
-    blogs.push({ ...(imported.has(row.content_id) ? { imported: imported.get(row.content_id)! } : {}), path: routes.canonicalPath, content, publishedAt: legacy?.publishedAt ?? dates.get(row.content_id) ?? row.published_at, ...(legacy ? { legacy } : {}) });
+    blogs.push({ ...translation(row.content_id), ...(imported.has(row.content_id) ? { imported: imported.get(row.content_id)! } : {}), path: routes.canonicalPath, content, publishedAt: legacy?.publishedAt ?? dates.get(row.content_id) ?? row.published_at, ...(legacy ? { legacy } : {}) });
     redirects.push(...routes.redirects);
   }
   if (!isWithdrawal && delivery.payload.type === 'blog') {
     const legacy = legacyById.get(delivery.contentId);
-    blogs.push({ ...(imported.has(delivery.contentId) ? { imported: imported.get(delivery.contentId)! } : {}), path: delivery.routes.canonicalPath, content: delivery.payload.content, publishedAt: legacy?.publishedAt ?? dates.get(delivery.contentId) ?? operation!.created_at, ...(legacy ? { legacy } : {}) });
+    blogs.push({ ...translation(delivery.contentId), ...(imported.has(delivery.contentId) ? { imported: imported.get(delivery.contentId)! } : {}), path: delivery.routes.canonicalPath, content: delivery.payload.content, publishedAt: legacy?.publishedAt ?? dates.get(delivery.contentId) ?? english?.publishedAt ?? operation!.created_at, ...(legacy ? { legacy } : {}) });
     redirects.push(...delivery.routes.redirects);
   }
   const articles: { type: ArticleType; path: string; content: ArticleDraft; publishedAt: string; imported?: Awaited<ReturnType<typeof publishedImportedRoutes>>[number] }[] = [];
@@ -102,7 +107,7 @@ export async function buildPublicationManifest(db: Database, media: MediaBucket 
     function collect(node: BodyNode) {
       for (const { id } of bodyAssetReferences(node)) ids.add(id);
     }
-    for (const blog of blogs) collect(blog.content.body.doc);
+    for (const blog of blogs) { collect(blog.content.body.doc); if(blog.english) collect(blog.english.body.doc); }
     for (const article of articles) {
       collect(article.content.body.doc);
       if (article.content.articleBody) collect(article.content.articleBody.doc);

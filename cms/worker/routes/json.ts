@@ -1,5 +1,5 @@
 import { HttpError } from '../auth';
-export async function readJson(request: Request) {
+export async function readJson(request: Request, limit=256*1024) {
   const reader = request.body?.getReader();
   if (!reader) throw new HttpError(422, 'invalid_json');
   const chunks: Uint8Array[] = [];
@@ -8,7 +8,7 @@ export async function readJson(request: Request) {
     const { done, value } = await reader.read();
     if (done) break;
     length += value.byteLength;
-    if (length > 256 * 1024) { await reader.cancel(); throw new HttpError(413, 'payload_too_large'); }
+    if (length > limit) { await reader.cancel(); throw new HttpError(413, 'payload_too_large'); }
     chunks.push(value);
   }
   const bytes = new Uint8Array(length);

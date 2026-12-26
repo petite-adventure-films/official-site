@@ -1,161 +1,17 @@
-import {
-  imageTypes,
-  imageAttributes,
-  assetLinkAttributes,
-} from '../../../packages/content-schema/body-media';
-import {
-  semanticKeys,
-  preservedTypes,
-  semanticHtml,
-  containerHtml,
-  validBodyAnchors,
-} from '../../../packages/content-schema/legacy-containers';
-import { legacyStyleHtml } from '../../../packages/content-schema/legacy-text-style';
-import {
-  videoFrameAttributes,
-  validExternalVideo,
-} from '../../../packages/content-schema/external-video';
+import { createBodyRenderer } from './cms-body-renderer';
+export { createBodyRenderer };
 import { readFile } from 'node:fs/promises';
-import { validLink, type BlogDraft } from '../../../cms/src/features/blog/draft';
+import { type BlogDraft } from '../../../cms/src/features/blog/draft';
 import { legacyWordPressContent } from './legacy-wp-content';
 
-type Node = {
-  type: string;
-  text?: string;
-  attrs?: Record<string, unknown>;
-  content?: Node[];
-  marks?: Node[];
-};
 type Entry = {
+  english?: Pick<BlogDraft,'title'|'body'>;
   imported?: import('../../../packages/content-schema/types/cms-events').ImportedRoute;
   path: string;
   legacy?: { id: number; slug: string; publishedAt: string };
   publishedAt: string;
   content: BlogDraft & { slug: string };
 };
-const escape = (text: unknown) =>
-  (typeof text === 'string' ? text : '').replace(
-    /[&<>"']/g,
-    (character) =>
-      ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character] ??
-      character,
-  );
-const htmlAttributes = (attrs: Record<string, string | number>) =>
-  Object.entries(attrs)
-    .map(([k, v]) => ` ${k}="${escape(String(v))}"`)
-    .join('');
-const blocks = new Map(
-  Object.entries({
-    paragraph: 'p',
-    bulletList: 'ul',
-    orderedList: 'ol',
-    listItem: 'li',
-    blockquote: 'blockquote',
-    bold: 'strong',
-    italic: 'em',
-    strike: 's',
-    code: 'code',
-    codeBlock: 'pre',
-    underline: 'u',
-  }),
-);
-export function createBodyRenderer(
-  assetPath: (id: unknown) => string = () => {
-    throw new Error('unexpected_body_asset');
-  },
-  display = new Map<string, string>(),
-) {
-  function renderMarks(value: string, marks: Node[]): string {
-    return marks.reduce((value, mark) => {
-      if (mark.type === 'legacyTextStyle')
-        return `<span style="${escape(legacyStyleHtml(mark.attrs ?? {}).style)}">${value}</span>`;
-      if (mark.type === 'assetLink')
-        return `<a${htmlAttributes(assetLinkAttributes(mark.attrs ?? {}, assetPath))}>${value}</a>`;
-      if (mark.type === 'link') {
-        const { href, target, title } = mark.attrs ?? {};
-        if (
-          typeof href !== 'string' ||
-          !validLink(href) ||
-          (target !== undefined && target !== '_self' && target !== '_blank') ||
-          (title !== undefined && typeof title !== 'string')
-        )
-          throw new Error('invalid_blog_release_link');
-        const targetAttr = target === undefined ? '' : ` target="${target}"`;
-        const rel = target === '_blank' ? ' rel="noopener noreferrer"' : '';
-        const titleAttr = title === undefined ? '' : ` title="${escape(title)}"`;
-        return `<a href="${escape(href)}"${targetAttr}${rel}${titleAttr}>${value}</a>`;
-      }
-      const tag = blocks.get(mark.type);
-      return tag ? `<${tag}>${value}</${tag}>` : value;
-    }, value);
-  }
-  function render(node: Node): string {
-    if (node.type === 'doc' && !validBodyAnchors(node)) throw Error('duplicate_or_reserved_anchor');
-    if (['externalVideo', 'inlineExternalVideo'].includes(node.type)) {
-      if (!validExternalVideo(node.attrs)) throw new Error('invalid_blog_release_video');
-      const attrs = videoFrameAttributes(node.attrs, true);
-      const width = node.attrs.width ?? 560,
-        height = node.attrs.height ?? 315;
-      const htmlAttrs = Object.entries(attrs)
-        .map(([key, value]) => `${key}="${escape(String(value))}"`)
-        .join(' ');
-      const wrapper = node.type === 'inlineExternalVideo' ? 'span' : 'div';
-      const display = node.type === 'inlineExternalVideo' ? 'display:inline-block;' : '';
-      return `<${wrapper} style="${display}width:${String(width)}px;max-width:100%;aspect-ratio:${String(width)}/${String(height)}"><iframe ${htmlAttrs} ${node.attrs.loading === undefined ? 'loading="lazy" ' : ''}referrerpolicy="strict-origin-when-cross-origin" style="width:100%;height:100%"></iframe></${wrapper}>`;
-    }
-    if (imageTypes.includes(node.type)) {
-      const img = `<img${htmlAttributes({ ...imageAttributes(node.attrs ?? {}, assetPath), ...(node.type === 'inlineAssetImage' ? { style: 'display:inline' } : {}) })}>`;
-      const src = !(Array.isArray(node.attrs?.sources) && node.attrs.sources.length) && display.get(String(node.attrs?.assetId));
-      const picture = src ? `<picture><source type="image/webp" srcset="${escape(src)}">${img}</picture>` : img;
-return renderMarks(picture, node.marks ?? []);
-    }
-    if (node.type === 'hardBreak') return renderMarks('<br>', node.marks ?? []);
-    if (node.type === 'wordBreak') return renderMarks('<wbr>', node.marks ?? []);
-    if (node.type === 'horizontalRule') return '<hr>';
-    if (node.type === 'text') return renderMarks(escape(node.text), node.marks ?? []);
-    const level = Number(node.attrs?.level);
-    if (preservedTypes.includes(node.type)) {
-      const tag =
-        node.type === 'preservedStrong'
-          ? 'strong'
-          : node.type === 'preservedInline'
-            ? 'span'
-            : 'div';
-      const attrs = Object.entries(containerHtml(node.attrs ?? {}))
-        .map(([key, value]) => ` ${key}="${escape(value)}"`)
-        .join('');
-      return renderMarks(
-        `<${tag}${attrs}>${(node.content ?? []).map(render).join('')}</${tag}>`,
-        node.marks ?? [],
-      );
-    }
-    const tag =
-      node.type === 'heading'
-        ? [2, 3, 4, 5, 6].includes(level)
-          ? `h${String(level)}`
-          : 'h2'
-        : blocks.get(node.type);
-    const value = (node.content ?? []).map(render).join('');
-    const start = Number(node.attrs?.start);
-    const attribute =
-      node.type === 'orderedList' && Number.isSafeInteger(start) && start > 1
-        ? ` start="${String(start)}"`
-        : '';
-    const semantics = ['paragraph', 'heading'].includes(node.type)
-      ? Object.entries(
-          semanticHtml(
-            Object.fromEntries(
-              Object.entries(node.attrs ?? {}).filter(([key]) => semanticKeys.includes(key)),
-            ),
-          ),
-        )
-          .map(([key, value]) => ` ${key}="${escape(value)}"`)
-          .join('')
-      : '';
-    return tag ? `<${tag}${attribute}${semantics}>${value}</${tag}>` : value;
-  }
-  return render;
-}
 type ReleaseTaxonomy = {
   filmTags: { id: string; name: string }[];
   blogCategories: { id: string; name: string }[];
@@ -165,6 +21,7 @@ export async function readCmsRelease() {
   const file = process.env.CMS_BLOG_RELEASE_SNAPSHOT;
   if (!file)
     return {
+      preview: undefined,
       blogs: [],
       articles: [],
       taxonomy: undefined,
@@ -174,11 +31,13 @@ export async function readCmsRelease() {
       },
     };
   const {
+    preview,
     blogs,
     articles = [],
     assets,
     taxonomy,
   } = JSON.parse(await readFile(file, 'utf8')) as {
+    preview?: NonNullable<Entry['english']> & { publishedAt?: string };
     blogs: Entry[];
     articles?: import('./released-cms-articles').ArticleEntry[];
     assets: { id: string; extension: string; display?: string }[];
@@ -197,7 +56,7 @@ export async function readCmsRelease() {
     if (asset.display) display.set(asset.id, `/__cms-media/${asset.id}.${asset.display}.webp`);
   }
   const render = createBodyRenderer(assetPath, display);
-  return { blogs, articles, render, assetPath, taxonomy };
+  return { blogs, articles, render, assetPath, taxonomy, preview };
 }
 export async function releasedCmsBlogs() {
   const { blogs, render, taxonomy } = await readCmsRelease();

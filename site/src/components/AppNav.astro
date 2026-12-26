@@ -1,20 +1,7 @@
 ---
-const currentPath = Astro.url.pathname;
-
-const NAV = {
-  '': 'HOME',
-  news: 'お知らせ',
-  events: '上映会･イベント',
-  films: '映画',
-  channel: 'チャンネル',
-  media: 'メディア紹介',
-  director: '監督プロフィール',
-  'four-walling': '自主上映について',
-  workshop: '映像制作を学びませんか？',
-  blog: 'BLOG',
-  pafshop: 'SHOP',
-} as const;
-
+import { page } from '@/i18n/site';
+const { t, currentPath, nav } = page(Astro.url);
+const keys = Object.keys(t.navigation) as (keyof typeof t.navigation)[];
 const isActive = (key: string) => {
   if (key === '') return currentPath === '/';
   return currentPath.startsWith(`/${key}`);
@@ -29,7 +16,7 @@ const isActive = (key: string) => {
       aria-controls="nav-menu"
       class="relative z-10 flex size-12 flex-col items-center justify-center bg-black text-white sm:hover:border sm:hover:border-black sm:hover:bg-white sm:hover:text-black"
     >
-      <span class="text-xs">MENU</span>
+      <span class="text-xs">{t.menu}</span>
     </button>
     <nav
       id="nav-menu"
@@ -37,17 +24,20 @@ const isActive = (key: string) => {
       class="absolute top-0 left-1/2 w-48 min-w-max -translate-x-1/2 border border-black bg-white px-2 pt-12 pb-2 text-xs"
     >
       {
-        Object.entries(NAV).map(([key, name]) => (
-          <a
-            href={key === '' ? '/' : `/${key}/`}
-            class:list={[
-              'palt block border-t border-black px-4 py-2 text-center hover:bg-gray-100 hover:text-black',
-              isActive(key) ? 'bg-gray-100' : '',
-            ]}
-          >
-            {name}
-          </a>
-        ))
+        keys.map((key) => {
+          const { href, label } = nav(key);
+          return (
+            <a
+              href={href}
+              class:list={[
+                'palt block border-t border-black px-4 py-2 text-center hover:bg-gray-100 hover:text-black',
+                isActive(key) ? 'bg-gray-100' : '',
+              ]}
+            >
+              {label}
+            </a>
+          );
+        })
       }
     </nav>
   </div>
