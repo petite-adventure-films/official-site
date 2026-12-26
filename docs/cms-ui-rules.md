@@ -105,3 +105,7 @@ ListRowは `Show film tags` / `Show event tags` / `Show status` / `Show type` / 
 - 開催日・終了日は既存のMUI TextFieldにカレンダー起動ボタンを付け、ブラウザー標準の日付ピッカーを開く。手入力中の不完全・不正な文字列は下書きに残し、日付を選んだときだけYYYY/MM/DDに反映する。CalendarMonthの参照は [共通アイコン](https://www.figma.com/design/hk5yiH5HW5Es7RMSzzJIIa?node-id=121-1648)。
 - アクセスは既存の複数行入力を使用する。
 - 開催場所の備考は「開催場所の備考・配信URLなど」と表示し、オンラインのみでも同じ欄に案内やURLを入力できる。保存先は従来のvenueNotesで、新しいURL専用項目は作らない。
+
+## 日英ブログ編集（#345）
+
+日英編集を有効にしたブログには[承認済みの画面契約](../specs/013-cms-english/contracts/editor.md)を適用する。公開操作・状態・日時は本文側の上部にまとめ、右欄は記事全体に関わる項目と管理に限定する。ブログ以外の既存配置は維持する。

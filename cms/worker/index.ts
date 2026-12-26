@@ -45,10 +45,7 @@ export default {
       }
       const target = publicationTarget(env.PUBLICATION_TARGET);
       if (env.PUBLICATION_TARGET === 'migration' && env.CMS_ORIGIN === target.cmsOrigin && env.DB && env.ASSETS && env.MIGRATION_ENGLISH === 'true') {
-        const { MigrationEnglish } = await import('./adapters/migration-english');
-        const english = new MigrationEnglish(env.DB, env.ASSETS);
-        if (new URL(request.url).pathname.startsWith('/en/')) return secureResponse(await english.page(request));
-        env = { ...env, ENGLISH_DRAFTS: true, ENGLISH_PUBLICATION: english };
+        env = { ...env, EDITIONS: true };
       }
       const temporaryRunner = target.cmsOrigin === stagingCmsOrigin && env.CMS_ORIGIN === stagingCmsOrigin && env.STAGING_RUNNER_URL && env.STAGING_RUNNER_SECRET && access ?
         stagingRunner(env.STAGING_RUNNER_URL, env.STAGING_RUNNER_SECRET) : null;

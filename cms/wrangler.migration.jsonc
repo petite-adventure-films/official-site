@@ -20,6 +20,7 @@
     { "binding": "MEDIA", "bucket_name": "paf-cms-migration-media" },
   ],
   "build": { "command": "pnpm run build && node scripts/migration-english-template.mjs" },
+  "ai": { "binding": "AI" },
   "vars": {
     "MIGRATION_ENGLISH": "true",
     "PUBLICATION_TARGET": "migration",
